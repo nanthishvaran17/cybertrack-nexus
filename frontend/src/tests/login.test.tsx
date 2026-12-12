@@ -43,9 +43,12 @@ describe('LoginPage', () => {
     expect(screen.queryByText(/CSE \(Cyber Security\)/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/TLS 1\.3/i)).not.toBeInTheDocument();
 
-    // Department snapshot preview and copyright render cleanly
-    expect(screen.getByText(/Department Intelligence Snapshot/i)).toBeInTheDocument();
-    expect(screen.getByText(/TryHackMe & HTB Lab Sync/i)).toBeInTheDocument();
+    // Department capabilities showcase (without fake stats) and copyright render cleanly
+    expect(screen.queryByText(/87%/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/340\+/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/100%/i)).not.toBeInTheDocument();
+    expect(screen.getByText(/Department Platform Capabilities/i)).toBeInTheDocument();
+    expect(screen.getByText(/Automated Platform Sync/i)).toBeInTheDocument();
     expect(
       screen.getByText(/Nandha Engineering College \(Autonomous\)\. All rights reserved\./i)
     ).toBeInTheDocument();

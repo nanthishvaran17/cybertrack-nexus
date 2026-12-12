@@ -16,8 +16,8 @@ import {
   Users,
   BarChart3,
   CheckCircle2,
-  Award,
-  TrendingUp,
+  FileCheck2,
+  Globe,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useSEO } from '@/hooks/useSEO';
@@ -36,24 +36,27 @@ const CONNECTED_PLATFORMS = [
   { name: 'Cisco NetAcad', dot: 'bg-sky-400' },
 ] as const;
 
-const PREVIEW_ROWS = [
+const CAPABILITY_ROWS = [
   {
-    label: 'TryHackMe & HTB Lab Sync',
-    detail: 'Room streaks and challenge scores updated automatically',
-    status: 'Synced',
-    statusColor: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20',
+    icon: Globe,
+    label: 'Automated Platform Sync',
+    detail: 'Track TryHackMe, Hack The Box, PortSwigger & Cisco NetAcad progress together.',
+    tag: '4 Platforms',
+    tagColor: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20',
   },
   {
-    label: 'Student Certificate Verification',
-    detail: 'Faculty mentor review queue with approval history',
-    status: 'Reviewed',
-    statusColor: 'text-sky-300 bg-sky-500/10 border-sky-500/20',
+    icon: FileCheck2,
+    label: 'Certificate & Evidence Review',
+    detail: 'Structured faculty mentor verification queue with clear approval history.',
+    tag: 'Mentor Audit',
+    tagColor: 'text-sky-300 bg-sky-500/10 border-sky-500/20',
   },
   {
-    label: 'Batch Readiness Summary',
-    detail: 'Department-wide skill index for HOD oversight',
-    status: 'Active',
-    statusColor: 'text-indigo-300 bg-indigo-500/10 border-indigo-500/20',
+    icon: BarChart3,
+    label: 'Department & Batch Analytics',
+    detail: 'Cohort skill summaries and placement readiness tracking for HOD oversight.',
+    tag: 'HOD View',
+    tagColor: 'text-indigo-300 bg-indigo-500/10 border-indigo-500/20',
   },
 ] as const;
 
@@ -131,93 +134,85 @@ export default function LoginPage() {
           <div className="relative z-10 my-auto py-8 max-w-xl space-y-7">
             <div className="space-y-3">
               <h2 className="text-3xl xl:text-[34px] font-bold tracking-tight text-white leading-[1.18]">
-                Student cyber readiness, verified at a glance.
+                Track student cyber readiness in one unified portal.
               </h2>
               <p className="text-sm xl:text-[15px] text-slate-300 leading-relaxed">
-                Bring hands-on lab telemetry, faculty certificate approvals, and department-wide
-                placement insights together in one structured portal for HODs and mentors.
+                Centralize hands-on lab activity, faculty certificate approvals, and batch
+                analytics across semesters without manual spreadsheets.
               </p>
             </div>
 
-            {/* Product Preview Frame */}
+            {/* Clean Visual Capabilities Frame (No Fake Numbers) */}
             <div className="rounded-2xl bg-[#0d172c]/90 border border-white/10 shadow-2xl overflow-hidden">
-              {/* Preview Top Bar */}
+              {/* Frame Header */}
               <div className="px-5 py-3.5 bg-white/[0.03] border-b border-white/10 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
-                  <BarChart3 className="w-4 h-4 text-sky-400" />
+                  <CheckCircle2 className="w-4 h-4 text-sky-400" />
                   <span className="text-xs font-semibold text-white">
-                    Department Intelligence Snapshot
+                    Department Platform Capabilities
                   </span>
                 </div>
                 <span className="text-[11px] font-medium text-slate-300">
-                  HOD &amp; Mentor View
+                  HOD &amp; Faculty
                 </span>
               </div>
 
-              {/* Preview Metric Row */}
-              <div className="grid grid-cols-3 divide-x divide-white/10 border-b border-white/10">
-                <div className="p-4 space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-300">
-                    <span>Lab Progress</span>
-                    <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-                  </div>
-                  <div className="text-lg font-bold text-white">87%</div>
-                  <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                    <div className="h-full w-[87%] rounded-full bg-gradient-to-r from-[#3154f5] to-sky-400" />
-                  </div>
-                </div>
-
-                <div className="p-4 space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-300">
-                    <span>Verified Certs</span>
-                    <Award className="w-3.5 h-3.5 text-amber-400" />
-                  </div>
-                  <div className="text-lg font-bold text-white">340+</div>
-                  <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                    <div className="h-full w-[76%] rounded-full bg-emerald-400" />
-                  </div>
-                </div>
-
-                <div className="p-4 space-y-1.5">
-                  <div className="flex items-center justify-between text-[11px] text-slate-300">
-                    <span>Mentor Coverage</span>
-                    <Users className="w-3.5 h-3.5 text-sky-400" />
-                  </div>
-                  <div className="text-lg font-bold text-white">100%</div>
-                  <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                    <div className="h-full w-full rounded-full bg-sky-400" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Preview Workflow Rows */}
+              {/* Capability Rows */}
               <div className="divide-y divide-white/10">
-                {PREVIEW_ROWS.map((row) => (
+                {CAPABILITY_ROWS.map(({ icon: Icon, label, detail, tag, tagColor }) => (
                   <div
-                    key={row.label}
-                    className="px-5 py-3.5 flex items-center justify-between gap-4"
+                    key={label}
+                    className="px-5 py-4 flex items-start justify-between gap-4"
                   >
-                    <div className="flex items-start gap-3 min-w-0">
-                      <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 mt-0.5">
+                        <Icon className="w-4 h-4 text-sky-400" />
+                      </div>
                       <div className="min-w-0">
-                        <div className="text-xs font-semibold text-white truncate">
-                          {row.label}
+                        <div className="text-sm font-semibold text-white">
+                          {label}
                         </div>
-                        <div className="text-[11px] text-slate-300 truncate mt-0.5">
-                          {row.detail}
+                        <div className="text-xs text-slate-300 mt-1 leading-relaxed">
+                          {detail}
                         </div>
                       </div>
                     </div>
                     <span
                       className={cn(
-                        'text-[11px] font-medium px-2.5 py-0.5 rounded-md border shrink-0',
-                        row.statusColor
+                        'text-[11px] font-medium px-2.5 py-0.5 rounded-md border shrink-0 mt-0.5',
+                        tagColor
                       )}
                     >
-                      {row.status}
+                      {tag}
                     </span>
                   </div>
                 ))}
+              </div>
+
+              {/* Role Summary Band */}
+              <div className="grid grid-cols-2 divide-x divide-white/10 border-t border-white/10 bg-white/[0.02]">
+                <div className="px-5 py-3.5 flex items-center gap-3">
+                  <BarChart3 className="w-4 h-4 text-sky-400 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-white truncate">
+                      Head of Department
+                    </div>
+                    <div className="text-[11px] text-slate-300 truncate">
+                      Cohort oversight &amp; reports
+                    </div>
+                  </div>
+                </div>
+                <div className="px-5 py-3.5 flex items-center gap-3">
+                  <Users className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-xs font-semibold text-white truncate">
+                      Faculty Mentors
+                    </div>
+                    <div className="text-[11px] text-slate-300 truncate">
+                      Student progress &amp; reviews
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
