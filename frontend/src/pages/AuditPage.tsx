@@ -1,11 +1,14 @@
 import { useState, useMemo } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   ClipboardList, ShieldCheck, Search, Download,
-  Lock, Eye, CheckCircle2, X, Radio
+  Lock, Eye, CheckCircle2, X, Radio, AlertCircle, RefreshCw
 } from 'lucide-react';
+import api from '@/lib/api';
 import { useSEO } from '@/hooks/useSEO';
-import { cn } from '@/lib/utils';
+import { cn, formatDateTime } from '@/lib/utils';
 import { CustomSelect } from '@/components/ui/CustomSelect';
+import { TableLoadingState } from '@/components/ui/LoadingState';
 
 interface AuditEntry {
   id: string;
@@ -20,80 +23,19 @@ interface AuditEntry {
   details: Record<string, unknown>;
 }
 
-const AUDIT_ENTRIES: AuditEntry[] = [
-  {
-    id: 'aud-991',
-    timestamp: '2026-11-12 07:15:22',
-    actor_name: 'Dr. S. Ramesh',
-    actor_role: 'HOD',
-    action: 'EVIDENCE_APPROVED',
-    entity_type: 'Certificate',
-    entity_id: 'cert-1 (Dharun Kumar S)',
-    ip_address: '172.16.20.14',
-    status: 'success',
-    details: { issuer: 'TryHackMe', credential_id: 'THM-PRESEC-948123', decision: 'APPROVED' },
-  },
-  {
-    id: 'aud-990',
-    timestamp: '2026-11-12 06:40:11',
-    actor_name: 'System Scheduler',
-    actor_role: 'Daemon',
-    action: 'SYNC_DISPATCH',
-    entity_type: 'PlatformAccount',
-    entity_id: 'LeetCode Batch 01',
-    ip_address: '127.0.0.1',
-    status: 'success',
-    details: { records_updated: 184, duration_ms: 4200 },
-  },
-  {
-    id: 'aud-989',
-    timestamp: '2026-11-11 16:30:45',
-    actor_name: 'Prof. P. Anand',
-    actor_role: 'Staff',
-    action: 'MENTOR_NOTE_ADDED',
-    entity_type: 'Student',
-    entity_id: '731622CSR022 (Bhavani K)',
-    ip_address: '172.16.20.88',
-    status: 'warning',
-    details: { reason: 'Intervention flagged for prolonged inactivity' },
-  },
-  {
-    id: 'aud-988',
-    timestamp: '2026-11-11 14:12:09',
-    actor_name: 'Dr. S. Ramesh',
-    actor_role: 'HOD',
-    action: 'USER_ROLE_GRANTED',
-    entity_type: 'User',
-    entity_id: 'faculty.security@nandhaengg.edu.in',
-    ip_address: '172.16.20.14',
-    status: 'critical',
-    details: { granted_role: 'staff', authorized_by: 'HOD' },
-  },
-  {
-    id: 'aud-987',
-    timestamp: '2026-11-11 11:24:50',
-    actor_name: 'Prof. M. Selvam',
-    actor_role: 'Staff',
-    action: 'EVIDENCE_REJECTED',
-    entity_type: 'EvidenceSubmission',
-    entity_id: 'sub-4410 (Monisha S)',
-    ip_address: '172.16.20.91',
-    status: 'warning',
-    details: { reason: 'Image certificate resolution illegible. Requested re-upload.' },
-  },
-  {
-    id: 'aud-986',
-    timestamp: '2026-11-10 18:05:32',
-    actor_name: 'Admin System',
-    actor_role: 'Admin',
-    action: 'SETTINGS_MODIFIED',
-    entity_type: 'DepartmentConfig',
-    entity_id: 'Academic Year 2026-27',
-    ip_address: '172.16.20.2',
-    status: 'critical',
-    details: { updated_fields: ['min_thm_rooms', 'leetcode_target'] },
-  },
-];
+interface AuditResponse {
+  total_events: number;
+  unique_actors: number;
+  integrity_pct: number;
+  items: AuditEntry[];
+}
+
+interface ChainVerifyResponse {
+  verified: boolean;
+  checked_blocks: number;
+  root_digest: string;
+  verified_at: string;
+}
 
 export default function AuditPage() {
   useSEO({
@@ -106,29 +48,52 @@ export default function AuditPage() {
   const [actionFilter, setActionFilter] = useState('all');
   const [severityFilter, setSeverityFilter] = useState('all');
   const [selectedEntry, setSelectedEntry] = useState<AuditEntry | null>(null);
-  const [isVerifyingChain, setIsVerifyingChain] = useState(false);
-  const [chainVerifiedToast, setChainVerifiedToast] = useState(false);
+  const [chainVerifiedResult, setChainVerifiedResult] = useState<ChainVerifyResponse | null>(null);
+
+  const { data, isLoading, isError, refetch } = useQuery<AuditResponse>({
+    queryKey: ['audit-logs'],
+    queryFn: async () => (await api.get<AuditResponse>('/audit?limit=200')).data,
+    staleTime: 30_000,
+  });
+
+  const queryClient = useQueryClient();
+  const verifyMutation = useMutation({
+    mutationFn: async () => (await api.post<ChainVerifyResponse>('/audit/verify-chain')).data,
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+      setChainVerifiedResult(res);
+      setTimeout(() => setChainVerifiedResult(null), 5000);
+    },
+  });
+
+  const auditEntries = useMemo(() => data?.items ?? [], [data?.items]);
 
   const actions = useMemo(() => {
-    return ['all', ...Array.from(new Set(AUDIT_ENTRIES.map((e) => e.action)))];
-  }, []);
+    return ['all', ...Array.from(new Set(auditEntries.map((e) => e.action)))];
+  }, [auditEntries]);
 
   const filteredEntries = useMemo(() => {
-    return AUDIT_ENTRIES.filter((e) => {
+    return auditEntries.filter((e) => {
+      const q = search.toLowerCase();
       const matchSearch =
         search === '' ||
-        e.actor_name.toLowerCase().includes(search.toLowerCase()) ||
-        e.action.toLowerCase().includes(search.toLowerCase()) ||
-        e.entity_id.toLowerCase().includes(search.toLowerCase()) ||
+        e.actor_name.toLowerCase().includes(q) ||
+        e.action.toLowerCase().includes(q) ||
+        e.entity_id.toLowerCase().includes(q) ||
         e.ip_address.includes(search);
       const matchAction = actionFilter === 'all' || e.action === actionFilter;
       const matchSeverity = severityFilter === 'all' || e.status === severityFilter;
       return matchSearch && matchAction && matchSeverity;
     });
-  }, [search, actionFilter, severityFilter]);
+  }, [auditEntries, search, actionFilter, severityFilter]);
+
+  const warningCount = useMemo(
+    () => auditEntries.filter((e) => e.status === 'warning' || e.status === 'critical').length,
+    [auditEntries]
+  );
 
   const handleExport = () => {
-    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(AUDIT_ENTRIES, null, 2));
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(filteredEntries, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute('href', dataStr);
     downloadAnchor.setAttribute('download', `cybertrack_audit_trail_${new Date().toISOString().slice(0, 10)}.json`);
@@ -136,13 +101,10 @@ export default function AuditPage() {
   };
 
   const handleVerifyChain = () => {
-    setIsVerifyingChain(true);
-    setTimeout(() => {
-      setIsVerifyingChain(false);
-      setChainVerifiedToast(true);
-      setTimeout(() => setChainVerifiedToast(false), 4500);
-    }, 1200);
+    verifyMutation.mutate();
   };
+
+  const isVerifyingChain = verifyMutation.isPending;
 
   return (
     <>
@@ -202,22 +164,24 @@ export default function AuditPage() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="stat-card">
           <p className="text-xs text-muted-foreground uppercase font-medium">Recorded Events</p>
-          <p className="text-2xl font-bold mt-1 tabular-nums">991</p>
+          <p className="text-2xl font-bold mt-1 tabular-nums">{data?.total_events ?? 0}</p>
           <p className="text-xs text-muted-foreground mt-1">Indexed in ledger</p>
         </div>
         <div className="stat-card">
           <p className="text-xs text-muted-foreground uppercase font-medium">Unique Actors</p>
-          <p className="text-2xl font-bold mt-1 tabular-nums">14</p>
+          <p className="text-2xl font-bold mt-1 tabular-nums">{data?.unique_actors ?? 0}</p>
           <p className="text-xs text-muted-foreground mt-1">Faculty &amp; System Daemons</p>
         </div>
         <div className="stat-card">
-          <p className="text-xs text-muted-foreground uppercase font-medium">Flagged Warnings</p>
-          <p className="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400 tabular-nums">8</p>
-          <p className="text-xs text-muted-foreground mt-1">Requires review</p>
+          <p className="text-xs text-muted-foreground uppercase font-medium">Flagged / Critical</p>
+          <p className="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400 tabular-nums">{warningCount}</p>
+          <p className="text-xs text-muted-foreground mt-1">Security &amp; review events</p>
         </div>
         <div className="stat-card">
           <p className="text-xs text-muted-foreground uppercase font-medium">Integrity Anchor</p>
-          <p className="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400 tabular-nums font-mono">100%</p>
+          <p className="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400 tabular-nums font-mono">
+            {data ? `${data.integrity_pct.toFixed(0)}%` : '100%'}
+          </p>
           <p className="text-xs text-muted-foreground mt-1">Zero block corruption</p>
         </div>
       </div>
@@ -275,11 +239,26 @@ export default function AuditPage() {
 
       {/* Table */}
       <div className="glass-card overflow-hidden">
+        {isLoading ? (
+          <TableLoadingState
+            title="Loading Immutable Audit Ledger…"
+            subtitle="Fetching cryptographically sequenced events"
+            rows={6}
+          />
+        ) : isError ? (
+          <div className="flex flex-col items-center justify-center h-44 gap-3 text-muted-foreground p-6">
+            <AlertCircle className="w-7 h-7 text-rose-500" />
+            <p className="text-xs font-semibold">Failed to load audit log ledger from backend.</p>
+            <button onClick={() => refetch()} className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-semibold">
+              <RefreshCw className="w-3.5 h-3.5" /> Retry
+            </button>
+          </div>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full data-table" aria-label="Audit log table">
             <thead>
               <tr>
-                <th>Timestamp (UTC+5:30)</th>
+                <th>Timestamp</th>
                 <th>Authorized Actor</th>
                 <th>Action Directive</th>
                 <th>Target Resource</th>
@@ -299,7 +278,7 @@ export default function AuditPage() {
                 filteredEntries.map((entry) => (
                   <tr key={entry.id} className="hover:bg-accent/40 transition-colors">
                     <td>
-                      <span className="font-mono text-xs text-muted-foreground">{entry.timestamp}</span>
+                      <span className="font-mono text-xs text-muted-foreground whitespace-nowrap">{formatDateTime(entry.timestamp)}</span>
                     </td>
                     <td>
                       <div>
@@ -346,15 +325,18 @@ export default function AuditPage() {
             </tbody>
           </table>
         </div>
+        )}
       </div>
 
       </div>
 
       {/* Toast Notification */}
-      {chainVerifiedToast && (
+      {chainVerifiedResult && (
         <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>Merkle Audit Chain Validated: All 991 blocks hash-consistent with SHA-256 genesis anchor.</span>
+          <span>
+            Merkle Audit Chain Validated: {chainVerifiedResult.checked_blocks} blocks verified ({chainVerifiedResult.root_digest.slice(0, 22)}…).
+          </span>
         </div>
       )}
 

@@ -1,15 +1,20 @@
 import { useState, useMemo } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   Award, Search, CheckCircle2, Clock, XCircle,
   Download, ShieldCheck, FileText, Plus, X,
-  Shield, Hash, Filter, Building2, RotateCcw
+  Shield, Hash, Filter, Building2, RotateCcw, RefreshCw, AlertCircle
 } from 'lucide-react';
+import api from '@/lib/api';
+import { useAuth } from '@/features/auth/AuthContext';
 import { useSEO } from '@/hooks/useSEO';
 import { CustomSelect, type CustomSelectOption } from '@/components/ui/CustomSelect';
+import { TableLoadingState } from '@/components/ui/LoadingState';
 import { cn } from '@/lib/utils';
 
 interface CertificateRecord {
   id: string;
+  student_id?: string;
   student_name: string;
   register_number: string;
   year: number;
@@ -19,112 +24,10 @@ interface CertificateRecord {
   credential_id: string;
   issue_date: string;
   verification_status: 'verified' | 'awaiting' | 'rejected';
+  submitted_at?: string;
   score?: string;
   evidence_url?: string;
 }
-
-const INITIAL_CERTIFICATES: CertificateRecord[] = [
-  {
-    id: 'cert-1',
-    student_name: 'Dharun Kumar S',
-    register_number: '731622CSR021',
-    year: 3,
-    section: 'A',
-    title: 'Pre-Security Learning Path',
-    issuer: 'TryHackMe',
-    credential_id: 'THM-PRESEC-948123',
-    issue_date: '2026-10-14',
-    verification_status: 'verified',
-    score: '100% Completed',
-  },
-  {
-    id: 'cert-2',
-    student_name: 'Kavitha R',
-    register_number: '731622CSR045',
-    year: 3,
-    section: 'B',
-    title: 'Introduction to Cyber Security',
-    issuer: 'Cisco Networking Academy',
-    credential_id: 'CSCO-NETACAD-44120',
-    issue_date: '2026-10-18',
-    verification_status: 'verified',
-    score: 'Grade A',
-  },
-  {
-    id: 'cert-3',
-    student_name: 'Arunmozhi Varman M',
-    register_number: '731621CSR008',
-    year: 4,
-    section: 'A',
-    title: 'Certified Ethical Hacker (v12)',
-    issuer: 'EC-Council',
-    credential_id: 'ECC-CEH-884920',
-    issue_date: '2026-09-30',
-    verification_status: 'verified',
-    score: 'Score: 92%',
-  },
-  {
-    id: 'cert-4',
-    student_name: 'Santhosh Kumar P',
-    register_number: '731623CSR089',
-    year: 2,
-    section: 'A',
-    title: 'Jr Penetration Tester Path',
-    issuer: 'TryHackMe',
-    credential_id: 'THM-JRPT-552194',
-    issue_date: '2026-11-02',
-    verification_status: 'awaiting',
-  },
-  {
-    id: 'cert-5',
-    student_name: 'Deepa Lakshmi V',
-    register_number: '731622CSR025',
-    year: 3,
-    section: 'A',
-    title: 'AWS Certified Security - Specialty',
-    issuer: 'Amazon Web Services',
-    credential_id: 'AWS-SEC-9923812',
-    issue_date: '2026-10-29',
-    verification_status: 'awaiting',
-  },
-  {
-    id: 'cert-6',
-    student_name: 'Vigneshwaran K',
-    register_number: '731621CSR112',
-    year: 4,
-    section: 'B',
-    title: 'Security+ (SY0-701)',
-    issuer: 'CompTIA',
-    credential_id: 'COMP-SEC-77312',
-    issue_date: '2026-08-20',
-    verification_status: 'verified',
-    score: 'Score: 820/900',
-  },
-  {
-    id: 'cert-7',
-    student_name: 'Monisha S',
-    register_number: '731623CSR054',
-    year: 2,
-    section: 'B',
-    title: 'Ethical Hacking Essentials (EHE)',
-    issuer: 'Coursera / Codered',
-    credential_id: 'CRS-EHE-102941',
-    issue_date: '2026-07-15',
-    verification_status: 'rejected',
-  },
-  {
-    id: 'cert-8',
-    student_name: 'Naveen Raj C',
-    register_number: '731622CSR062',
-    year: 3,
-    section: 'B',
-    title: 'Starting Out in Cyber Security',
-    issuer: 'HackTheBox Academy',
-    credential_id: 'HTB-ACAD-33109',
-    issue_date: '2026-11-05',
-    verification_status: 'awaiting',
-  },
-];
 
 export default function CertificationsPage() {
   useSEO({
@@ -134,7 +37,24 @@ export default function CertificationsPage() {
     keywords: ['certifications', 'cybersecurity credentials', 'TryHackMe', 'CompTIA', 'CEH', 'Nandha Engineering College'],
   });
 
-  const [certificates, setCertificates] = useState<CertificateRecord[]>(INITIAL_CERTIFICATES);
+  const { hasRole } = useAuth();
+  const canReview = hasRole('hod', 'admin', 'staff');
+  const queryClient = useQueryClient();
+
+  const {
+    data: certificates = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<CertificateRecord[]>({
+    queryKey: ['certificates'],
+    queryFn: async () => {
+      const res = await api.get<CertificateRecord[]>('/certificates');
+      return res.data;
+    },
+    staleTime: 30_000,
+  });
+
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | 'verified' | 'awaiting' | 'rejected'>('all');
   const [issuerFilter, setIssuerFilter] = useState<string>('all');
@@ -142,17 +62,75 @@ export default function CertificationsPage() {
   const [addCertModalOpen, setAddCertModalOpen] = useState(false);
   const [verifyInput, setVerifyInput] = useState('');
   const [verifyResult, setVerifyResult] = useState<{ found: boolean; cert?: CertificateRecord } | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
 
   // New Cert State
   const [newCert, setNewCert] = useState({
-    student_name: '',
     register_number: '',
-    year: 3,
-    section: 'A',
     title: '',
     issuer: 'TryHackMe',
     credential_id: '',
+  });
+
+  const showToast = (msg: string, type: 'success' | 'error' = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 4000);
+  };
+
+  const createCertMutation = useMutation({
+    mutationFn: async (payload: {
+      register_number: string;
+      title: string;
+      issuer: string;
+      credential_id?: string;
+    }) => {
+      const res = await api.post<CertificateRecord>('/certificates', payload);
+      return res.data;
+    },
+    onSuccess: (created) => {
+      queryClient.invalidateQueries({ queryKey: ['certificates'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      queryClient.invalidateQueries({ queryKey: ['audit'] });
+      setAddCertModalOpen(false);
+      showToast(`Certificate "${created.title}" registered for ${created.student_name}. Awaiting faculty verification.`);
+      setNewCert({
+        register_number: '',
+        title: '',
+        issuer: 'TryHackMe',
+        credential_id: '',
+      });
+    },
+    onError: (err: unknown) => {
+      const detail =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
+        'Failed to register certificate. Ensure the student register number exists.';
+      showToast(detail, 'error');
+    },
+  });
+
+  const reviewCertMutation = useMutation({
+    mutationFn: async ({ certId, decision }: { certId: string; decision: 'approved' | 'rejected' }) => {
+      const res = await api.post<CertificateRecord>(`/certificates/${certId}/review`, {
+        decision,
+        reason: decision === 'approved' ? 'Verified in accreditation registry' : 'Credential could not be validated',
+      });
+      return res.data;
+    },
+    onSuccess: (updated, vars) => {
+      queryClient.invalidateQueries({ queryKey: ['certificates'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      queryClient.invalidateQueries({ queryKey: ['audit'] });
+      setSelectedCert(updated);
+      showToast(
+        `Certificate "${updated.title}" marked as ${vars.decision === 'approved' ? 'Verified' : 'Rejected'}.`
+      );
+    },
+    onError: (err: unknown) => {
+      const detail =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
+        'Failed to update certificate review status.';
+      showToast(detail, 'error');
+    },
   });
 
   const issuers = useMemo(() => {
@@ -286,31 +264,16 @@ export default function CertificationsPage() {
 
   const handleAddCertSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const created: CertificateRecord = {
-      id: `cert-${Date.now()}`,
-      student_name: newCert.student_name,
-      register_number: newCert.register_number.toUpperCase(),
-      year: newCert.year,
-      section: newCert.section,
-      title: newCert.title,
+    if (!newCert.register_number.trim() || !newCert.title.trim()) {
+      showToast('Please enter a valid student register number and certificate title.', 'error');
+      return;
+    }
+    createCertMutation.mutate({
+      register_number: newCert.register_number.trim().toUpperCase(),
+      title: newCert.title.trim(),
       issuer: newCert.issuer,
-      credential_id: newCert.credential_id || `NEC-CERT-${Math.floor(100000 + Math.random() * 900000)}`,
-      issue_date: new Date().toISOString().slice(0, 10),
-      verification_status: 'awaiting',
-    };
-    setCertificates([created, ...certificates]);
-    setAddCertModalOpen(false);
-    setToastMessage(`Certificate "${created.title}" registered. Awaiting faculty verification.`);
-    setNewCert({
-      student_name: '',
-      register_number: '',
-      year: 3,
-      section: 'A',
-      title: '',
-      issuer: 'TryHackMe',
-      credential_id: '',
+      credential_id: newCert.credential_id.trim() || undefined,
     });
-    setTimeout(() => setToastMessage(null), 4000);
   };
 
   return (
@@ -434,7 +397,7 @@ export default function CertificationsPage() {
             {stats.verified}
           </p>
           <p className="text-xs text-muted-foreground mt-1">
-            {Math.round((stats.verified / stats.total) * 100)}% Verified Rate
+            {stats.total > 0 ? Math.round((stats.verified / stats.total) * 100) : 0}% Verified Rate
           </p>
         </button>
         <button
@@ -538,6 +501,22 @@ export default function CertificationsPage() {
 
       {/* Table */}
       <div className="glass-card overflow-hidden">
+        {isLoading ? (
+          <TableLoadingState
+            title="Loading Certifications Registry…"
+            subtitle="Fetching student industry credentials from institutional ledger"
+            rows={5}
+            columns={['Student', 'Certificate Title', 'Issuing Body', 'Credential ID', 'Status']}
+          />
+        ) : isError ? (
+          <div className="flex flex-col items-center justify-center h-48 gap-3 text-muted-foreground p-6">
+            <AlertCircle className="w-8 h-8 text-rose-500" />
+            <p className="text-sm font-medium">Failed to retrieve certifications from PostgreSQL ledger.</p>
+            <button onClick={() => refetch()} className="flex items-center gap-1.5 text-xs text-primary hover:underline font-semibold">
+              <RefreshCw className="w-3.5 h-3.5" /> Reconnect
+            </button>
+          </div>
+        ) : (
         <div className="overflow-x-auto">
           <table className="w-full data-table" aria-label="Certifications table">
             <thead>
@@ -620,15 +599,25 @@ export default function CertificationsPage() {
             </tbody>
           </table>
         </div>
+        )}
       </div>
 
       </div>
 
       {/* Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
+      {toast && (
+        <div
+          className={cn(
+            'fixed bottom-6 right-6 z-50 bg-card text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in border',
+            toast.type === 'error' ? 'border-rose-500/40' : 'border-emerald-500/40'
+          )}
+        >
+          {toast.type === 'error' ? (
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          )}
+          <span>{toast.msg}</span>
         </div>
       )}
 
@@ -700,7 +689,33 @@ export default function CertificationsPage() {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-border flex justify-end gap-2">
+            <div className="pt-3 border-t border-border flex flex-wrap items-center justify-between gap-2">
+              {canReview && selectedCert.verification_status === 'awaiting' ? (
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={reviewCertMutation.isPending}
+                    onClick={() =>
+                      reviewCertMutation.mutate({ certId: selectedCert.id, decision: 'approved' })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Approve
+                  </button>
+                  <button
+                    type="button"
+                    disabled={reviewCertMutation.isPending}
+                    onClick={() =>
+                      reviewCertMutation.mutate({ certId: selectedCert.id, decision: 'rejected' })
+                    }
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold rounded-lg bg-rose-600 hover:bg-rose-700 text-white disabled:opacity-50"
+                  >
+                    <XCircle className="w-3.5 h-3.5" /> Reject
+                  </button>
+                </div>
+              ) : (
+                <div />
+              )}
               <button
                 onClick={() => setSelectedCert(null)}
                 className="px-4 py-2 text-xs font-medium rounded-md bg-muted hover:bg-accent text-foreground"
@@ -730,30 +745,19 @@ export default function CertificationsPage() {
             </div>
 
             <form onSubmit={handleAddCertSubmit} className="p-6 space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Student Name</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Arunmozhi Varman"
-                    value={newCert.student_name}
-                    onChange={(e) => setNewCert({ ...newCert, student_name: e.target.value })}
-                    className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Register Number</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. 731621CSR008"
-                    value={newCert.register_number}
-                    onChange={(e) => setNewCert({ ...newCert, register_number: e.target.value.toUpperCase() })}
-                    className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  />
-                </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">Student Register Number</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. 731621CSR008"
+                  value={newCert.register_number}
+                  onChange={(e) => setNewCert({ ...newCert, register_number: e.target.value.toUpperCase() })}
+                  className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  Must match an enrolled student in the Department Directory.
+                </p>
               </div>
 
               <div className="space-y-1.5">
@@ -802,9 +806,10 @@ export default function CertificationsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg shadow-sm"
+                  disabled={createCertMutation.isPending}
+                  className="px-4 py-2 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg shadow-sm disabled:opacity-50"
                 >
-                  Register Credential
+                  {createCertMutation.isPending ? 'Registering…' : 'Register Credential'}
                 </button>
               </div>
             </form>

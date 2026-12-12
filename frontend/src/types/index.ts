@@ -63,6 +63,8 @@ export type EvidenceType = 'certificate' | 'lab_completion' | 'course_completion
 export interface EvidenceSubmission {
   id: string;
   student_id: string;
+  student_name?: string | null;
+  register_number?: string | null;
   evidence_type: EvidenceType;
   original_filename?: string | null;
   submission_status: VerificationStatus;

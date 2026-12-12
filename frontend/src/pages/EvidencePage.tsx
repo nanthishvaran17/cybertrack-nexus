@@ -7,7 +7,7 @@ import {
   Shield, Upload, Check, Hash, Search
 } from 'lucide-react';
 import api from '@/lib/api';
-import type { EvidenceSubmission, EvidenceType } from '@/types';
+import type { EvidenceSubmission, EvidenceType, PaginatedResponse, Student } from '@/types';
 import { cn, formatDateTime, statusBadgeClass, statusLabel } from '@/lib/utils';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useSEO } from '@/hooks/useSEO';
@@ -32,7 +32,13 @@ export default function EvidencePage() {
   const [inspectModalItem, setInspectModalItem] = useState<EvidenceSubmission | null>(null);
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
   const [rejectConfirmItem, setRejectConfirmItem] = useState<EvidenceSubmission | null>(null);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
+
+  const showToast = (msg: string, type: 'success' | 'error' = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 4000);
+  };
 
   // Submit Evidence Form
   const [submitForm, setSubmitForm] = useState({
@@ -60,11 +66,18 @@ export default function EvidencePage() {
     },
     onSuccess: (_, variables) => {
       qc.invalidateQueries({ queryKey: ['evidence'] });
+      qc.invalidateQueries({ queryKey: ['analytics'] });
+      qc.invalidateQueries({ queryKey: ['audit'] });
       setReviewingId(null);
       setReviewReason('');
       setInspectModalItem(null);
-      setToastMessage(`Evidence decision recorded: ${variables.decision.toUpperCase()}. Audit trail committed.`);
-      setTimeout(() => setToastMessage(null), 3500);
+      showToast(`Evidence decision recorded: ${variables.decision.toUpperCase()}. Audit trail committed.`);
+    },
+    onError: (err: unknown) => {
+      const detail =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
+        'Failed to record verification decision.';
+      showToast(detail, 'error');
     },
   });
 
@@ -78,28 +91,87 @@ export default function EvidencePage() {
     if (!searchQuery) return true;
     const name = sub.original_filename?.toLowerCase() || '';
     const type = sub.evidence_type.toLowerCase();
+    const stuName = sub.student_name?.toLowerCase() || '';
+    const reg = sub.register_number?.toLowerCase() || '';
     const q = searchQuery.toLowerCase();
-    return name.includes(q) || type.includes(q);
+    return name.includes(q) || type.includes(q) || stuName.includes(q) || reg.includes(q);
+  });
+
+  const submitMutation = useMutation({
+    mutationFn: async () => {
+      const reg = submitForm.studentRegisterNumber.trim().toUpperCase();
+      const studentRes = await api.get<PaginatedResponse<Student>>('/students', {
+        params: { search: reg, page: 1, page_size: 20 },
+      });
+      const matched = studentRes.data.items.find(
+        (s) => s.register_number.toUpperCase() === reg
+      );
+      if (!matched) {
+        throw new Error(`No enrolled student found with register number ${reg}.`);
+      }
+
+      const allowedExt = /\.(pdf|png|jpe?g)$/i;
+      let fileToUpload = selectedFile;
+      if (!fileToUpload) {
+        const rawName = submitForm.fileName.trim() || `${reg}_${submitForm.evidenceType}.pdf`;
+        const safeName = allowedExt.test(rawName) ? rawName : `${rawName}.pdf`;
+        const summary = [
+          'CyberTrack Nexus — Evidence Proof Manifest',
+          `Student: ${matched.full_name} (${matched.register_number})`,
+          `Category: ${submitForm.evidenceType}`,
+          `Platform: ${submitForm.platform}`,
+          submitForm.credentialId ? `Credential ID: ${submitForm.credentialId}` : null,
+        ]
+          .filter(Boolean)
+          .join('\n');
+        fileToUpload = new File([summary], safeName, { type: 'application/pdf' });
+      }
+
+      const formData = new FormData();
+      formData.append('file', fileToUpload);
+
+      const res = await api.post<EvidenceSubmission>('/evidence', formData, {
+        params: {
+          student_id: matched.id,
+          evidence_type: submitForm.evidenceType,
+        },
+      });
+      return { submission: res.data, student: matched };
+    },
+    onSuccess: ({ submission, student }) => {
+      qc.invalidateQueries({ queryKey: ['evidence'] });
+      qc.invalidateQueries({ queryKey: ['analytics'] });
+      qc.invalidateQueries({ queryKey: ['audit'] });
+      setStatusFilter('awaiting');
+      showToast(
+        `Evidence "${submission.original_filename || submitForm.fileName}" submitted for ${student.full_name}. Awaiting faculty review.`
+      );
+      setSubmitModalOpen(false);
+      setSelectedFile(null);
+      setSubmitForm({
+        studentRegisterNumber: '',
+        evidenceType: 'certificate',
+        fileName: '',
+        platform: 'TryHackMe',
+        credentialId: '',
+      });
+    },
+    onError: (err: unknown) => {
+      const detail =
+        (err as { response?: { data?: { detail?: string } }; message?: string })?.response?.data?.detail ||
+        (err as { message?: string })?.message ||
+        'Failed to upload evidence proof.';
+      showToast(detail, 'error');
+    },
   });
 
   const handleSubmitEvidence = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!submitForm.studentRegisterNumber || !submitForm.fileName) {
-      setToastMessage('Please fill student register number and filename.');
-      setTimeout(() => setToastMessage(null), 3500);
+    if (!submitForm.studentRegisterNumber.trim() || (!submitForm.fileName.trim() && !selectedFile)) {
+      showToast('Please fill student register number and select or name a proof document.', 'error');
       return;
     }
-
-    setToastMessage(`Evidence document "${submitForm.fileName}" submitted and hashed (SHA-256). Awaiting faculty review.`);
-    setSubmitModalOpen(false);
-    setSubmitForm({
-      studentRegisterNumber: '',
-      evidenceType: 'certificate',
-      fileName: '',
-      platform: 'TryHackMe',
-      credentialId: '',
-    });
-    setTimeout(() => setToastMessage(null), 4000);
+    submitMutation.mutate();
   };
 
   return (
@@ -208,7 +280,16 @@ export default function EvidencePage() {
                       <p className="text-sm font-bold text-foreground truncate">
                         {sub.original_filename ?? 'Evidence document'}
                       </p>
-                      <p className="text-xs text-muted-foreground mt-0.5 capitalize flex items-center gap-2">
+                      <p className="text-xs text-muted-foreground mt-0.5 capitalize flex flex-wrap items-center gap-2">
+                        {sub.student_name && (
+                          <>
+                            <span className="font-semibold text-foreground">{sub.student_name}</span>
+                            {sub.register_number && (
+                              <span className="font-mono text-[11px] text-muted-foreground">({sub.register_number})</span>
+                            )}
+                            <span>•</span>
+                          </>
+                        )}
                         <span className="font-semibold text-primary">{sub.evidence_type.replace(/_/g, ' ')}</span>
                         <span>•</span>
                         <span>Submitted {formatDateTime(sub.submitted_at)}</span>
@@ -284,10 +365,19 @@ export default function EvidencePage() {
       </div>
 
       {/* Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
+      {toast && (
+        <div
+          className={cn(
+            'fixed bottom-6 right-6 z-50 bg-card text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in border',
+            toast.type === 'error' ? 'border-rose-500/40' : 'border-emerald-500/40'
+          )}
+        >
+          {toast.type === 'error' ? (
+            <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          )}
+          <span>{toast.msg}</span>
         </div>
       )}
 
@@ -439,25 +529,47 @@ export default function EvidencePage() {
                 />
               </div>
 
-              <div className="border-2 border-dashed border-border/80 rounded-xl p-5 text-center space-y-2 hover:border-primary/50 transition-colors cursor-pointer bg-muted/10">
-                <Upload className="w-6 h-6 mx-auto text-primary animate-bounce" />
-                <p className="text-xs font-semibold text-foreground">Click to browse or drop certificate PDF/PNG here</p>
-                <p className="text-[10px] text-muted-foreground font-mono">Max size: 10MB • Cryptographic SHA-256 seal applied on ingest</p>
-              </div>
+              <label className="block border-2 border-dashed border-border/80 rounded-xl p-5 text-center space-y-2 hover:border-primary/50 transition-colors cursor-pointer bg-muted/10">
+                <input
+                  type="file"
+                  accept=".pdf,.png,.jpg,.jpeg"
+                  className="sr-only"
+                  onChange={(e) => {
+                    const picked = e.target.files?.[0] ?? null;
+                    setSelectedFile(picked);
+                    if (picked) {
+                      setSubmitForm((prev) => ({ ...prev, fileName: picked.name }));
+                    }
+                  }}
+                />
+                <Upload className="w-6 h-6 mx-auto text-primary" />
+                <p className="text-xs font-semibold text-foreground">
+                  {selectedFile
+                    ? `Selected: ${selectedFile.name} (${Math.max(1, Math.round(selectedFile.size / 1024))} KB)`
+                    : 'Click to browse certificate PDF/PNG/JPG here'}
+                </p>
+                <p className="text-[10px] text-muted-foreground font-mono">
+                  Allowed: .pdf, .png, .jpg, .jpeg • Max size: 10MB • SHA-256 anchored on ingest
+                </p>
+              </label>
 
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">
                 <button
                   type="button"
-                  onClick={() => setSubmitModalOpen(false)}
+                  onClick={() => {
+                    setSubmitModalOpen(false);
+                    setSelectedFile(null);
+                  }}
                   className="px-4 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-accent rounded-lg"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg shadow-sm"
+                  disabled={submitMutation.isPending}
+                  className="px-4 py-2 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg shadow-sm disabled:opacity-50"
                 >
-                  Submit &amp; Seal Proof
+                  {submitMutation.isPending ? 'Uploading & Sealing…' : 'Submit & Seal Proof'}
                 </button>
               </div>
             </form>

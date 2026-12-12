@@ -32,6 +32,8 @@ MAX_BYTES = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
 class EvidenceOut(BaseModel):
     id: str
     student_id: str
+    student_name: str | None = None
+    register_number: str | None = None
     evidence_type: str
     original_filename: str | None
     submission_status: str
@@ -128,7 +130,11 @@ async def list_evidence(
     student_id: str | None = Query(None),
     submission_status: str | None = Query(None),
 ) -> list[EvidenceOut]:
-    stmt = select(EvidenceSubmission).order_by(EvidenceSubmission.submitted_at.desc())
+    stmt = (
+        select(EvidenceSubmission)
+        .options(selectinload(EvidenceSubmission.student))
+        .order_by(EvidenceSubmission.submitted_at.desc())
+    )
     if student_id:
         stmt = stmt.where(EvidenceSubmission.student_id == uuid.UUID(student_id))
     if submission_status:
@@ -140,6 +146,8 @@ async def list_evidence(
         EvidenceOut(
             id=str(s.id),
             student_id=str(s.student_id),
+            student_name=s.student.full_name if s.student else None,
+            register_number=s.student.register_number if s.student else None,
             evidence_type=s.evidence_type.value,
             original_filename=s.original_filename,
             submission_status=s.submission_status.value,

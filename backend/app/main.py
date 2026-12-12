@@ -17,7 +17,9 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.util import get_remote_address
 
 from app.api.v1.endpoints.analytics import router as analytics_router
+from app.api.v1.endpoints.audit import router as audit_router
 from app.api.v1.endpoints.auth import router as auth_router
+from app.api.v1.endpoints.certificates import router as certificates_router
 from app.api.v1.endpoints.evidence import router as evidence_router
 from app.api.v1.endpoints.platforms import accounts_router, platforms_router
 from app.api.v1.endpoints.settings import router as settings_router
@@ -74,6 +76,8 @@ app.include_router(platforms_router, prefix=V1)
 app.include_router(accounts_router, prefix=V1)
 app.include_router(analytics_router, prefix=V1)
 app.include_router(evidence_router, prefix=V1)
+app.include_router(certificates_router, prefix=V1)
+app.include_router(audit_router, prefix=V1)
 app.include_router(settings_router, prefix=V1)
 
 # ─── health checks ────────────────────────────────────────────────────────────

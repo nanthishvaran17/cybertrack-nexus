@@ -5,13 +5,13 @@ import uuid
 from datetime import datetime
 from typing import Any
 
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
 from pydantic import BaseModel, EmailStr, field_validator
 from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 
 from app.core.dependencies import CurrentUser, DbSession, RequireAdminOrHOD
-from app.models.models import Department, MentorAssignment, Student, User, UserRole
+from app.models.models import AuditLog, Department, MentorAssignment, Student, User, UserRole
 
 router = APIRouter(prefix="/students", tags=["students"])
 
@@ -33,6 +33,30 @@ class StudentOut(BaseModel):
     updated_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class StudentCreateIn(BaseModel):
+    register_number: str
+    full_name: str
+    institutional_email: EmailStr
+    academic_year: int = 3
+    section: str = "A"
+    department_id: str | None = None
+
+    @field_validator("register_number", mode="before")
+    @classmethod
+    def clean_regnum(cls, v: str) -> str:
+        return v.strip().upper()
+
+    @field_validator("full_name", "section", mode="before")
+    @classmethod
+    def clean_text(cls, v: str) -> str:
+        return v.strip()
+
+    @field_validator("institutional_email", mode="before")
+    @classmethod
+    def clean_email(cls, v: str) -> str:
+        return v.strip().lower()
 
 
 class StudentPatch(BaseModel):
@@ -163,6 +187,98 @@ async def list_students(
         )
 
     return PaginatedStudents(total=total, page=page, page_size=page_size, items=items)
+
+
+@router.post("", response_model=StudentOut, status_code=status.HTTP_201_CREATED)
+async def create_student(
+    body: StudentCreateIn,
+    request: Request,
+    current_user: RequireAdminOrHOD,
+    db: DbSession,
+) -> StudentOut:
+    if body.academic_year < 1 or body.academic_year > 4:
+        raise HTTPException(status_code=422, detail="Academic year must be between 1 and 4.")
+    if not body.register_number or not body.full_name:
+        raise HTTPException(status_code=422, detail="Register number and full name are required.")
+
+    if body.department_id:
+        dept = (
+            await db.execute(select(Department).where(Department.id == uuid.UUID(body.department_id)))
+        ).scalar_one_or_none()
+    else:
+        dept = (
+            await db.execute(select(Department).where(Department.is_active.is_(True)).limit(1))
+        ).scalar_one_or_none()
+    if dept is None:
+        raise HTTPException(status_code=400, detail="Active department not found.")
+
+    dup_reg = (
+        await db.execute(
+            select(Student).where(
+                Student.register_number == body.register_number,
+                Student.department_id == dept.id,
+            )
+        )
+    ).scalar_one_or_none()
+    if dup_reg is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Student with register number {body.register_number} already exists.",
+        )
+
+    dup_email = (
+        await db.execute(
+            select(Student).where(Student.institutional_email == str(body.institutional_email))
+        )
+    ).scalar_one_or_none()
+    if dup_email is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=f"Institutional email {body.institutional_email} is already registered.",
+        )
+
+    student = Student(
+        register_number=body.register_number,
+        full_name=body.full_name,
+        institutional_email=str(body.institutional_email),
+        academic_year=body.academic_year,
+        section=body.section.upper()[:8] or "A",
+        department_id=dept.id,
+        is_active=True,
+    )
+    db.add(student)
+    await db.flush()
+
+    db.add(
+        AuditLog(
+            actor_user_id=current_user.id,
+            action="STUDENT_ENROLLED",
+            entity_type="Student",
+            entity_id=f"{student.register_number} ({student.full_name})",
+            request_id=request.headers.get("X-Request-ID"),
+            permitted_context={
+                "academic_year": student.academic_year,
+                "section": student.section,
+                "ip_address": request.client.host if request.client else "127.0.0.1",
+            },
+        )
+    )
+    await db.commit()
+    await db.refresh(student)
+
+    return StudentOut(
+        id=str(student.id),
+        register_number=student.register_number,
+        full_name=student.full_name,
+        institutional_email=student.institutional_email,
+        academic_year=student.academic_year,
+        section=student.section,
+        department_id=str(student.department_id),
+        is_active=student.is_active,
+        mentor_name=None,
+        created_at=student.created_at,
+        updated_at=student.updated_at,
+    )
 
 
 @router.get("/{student_id}", response_model=StudentOut)

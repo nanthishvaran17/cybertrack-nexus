@@ -1,6 +1,6 @@
 // Student directory with search, filters, pagination, enroll modal, and profile navigation
 import { useState, useEffect } from 'react';
-import { useQuery, keepPreviousData } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient, keepPreviousData } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
   Search, Filter, ChevronLeft, ChevronRight,
@@ -26,6 +26,7 @@ function useDebounce<T>(value: T, delay: number): T {
 
 export default function StudentsPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   useSEO({
     title: 'Student Directory & Performance Roster',
@@ -38,7 +39,6 @@ export default function StudentsPage() {
   const [yearFilter, setYearFilter] = useState('');
   const [sectionFilter, setSectionFilter] = useState('');
   const [enrollModalOpen, setEnrollModalOpen] = useState(false);
-  const [enrolledLocal, setEnrolledLocal] = useState<Student[]>([]);
   const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
 
   // New Student Form State
@@ -75,40 +75,56 @@ export default function StudentsPage() {
     setTimeout(() => setToast(null), 4000);
   };
 
-  const displayedItems = [...enrolledLocal, ...(data?.items ?? [])];
-  const totalStudentsCount = (data?.total ?? 0) + enrolledLocal.length;
+  const displayedItems = data?.items ?? [];
+  const totalStudentsCount = data?.total ?? 0;
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 1;
+
+  const enrollMutation = useMutation({
+    mutationFn: async (payload: {
+      full_name: string;
+      register_number: string;
+      institutional_email: string;
+      academic_year: number;
+      section: string;
+    }) => {
+      const res = await api.post<Student>('/students', payload);
+      return res.data;
+    },
+    onSuccess: (created) => {
+      queryClient.invalidateQueries({ queryKey: ['students'] });
+      queryClient.invalidateQueries({ queryKey: ['analytics'] });
+      queryClient.invalidateQueries({ queryKey: ['audit'] });
+      showToast(`Student ${created.full_name} enrolled into Department Ledger.`);
+      setEnrollModalOpen(false);
+      setNewStudent({
+        full_name: '',
+        register_number: '',
+        institutional_email: '',
+        academic_year: 3,
+        section: 'A',
+      });
+    },
+    onError: (err: unknown) => {
+      const detail =
+        (err as { response?: { data?: { detail?: string } } })?.response?.data?.detail ||
+        'Failed to enroll student. Verify register number and email are unique.';
+      showToast(detail, 'error');
+    },
+  });
 
   const handleEnrollSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newStudent.full_name || !newStudent.register_number || !newStudent.institutional_email) {
+    if (!newStudent.full_name.trim() || !newStudent.register_number.trim() || !newStudent.institutional_email.trim()) {
       showToast('Please fill all required student details.', 'error');
       return;
     }
 
-    const created: Student = {
-      id: `local-${Date.now()}`,
-      register_number: newStudent.register_number.toUpperCase(),
+    enrollMutation.mutate({
       full_name: newStudent.full_name.trim(),
+      register_number: newStudent.register_number.trim().toUpperCase(),
       institutional_email: newStudent.institutional_email.trim().toLowerCase(),
       academic_year: newStudent.academic_year,
       section: newStudent.section,
-      department_id: 'dept-cse-cs',
-      is_active: true,
-      mentor_name: 'Assigned to CSE Mentor Group',
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    };
-
-    setEnrolledLocal((prev) => [created, ...prev]);
-    showToast(`Student ${created.full_name} enrolled into Department Ledger.`);
-    setEnrollModalOpen(false);
-    setNewStudent({
-      full_name: '',
-      register_number: '',
-      institutional_email: '',
-      academic_year: 3,
-      section: 'A',
     });
   };
 
@@ -561,9 +577,10 @@ export default function StudentsPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg shadow-sm"
+                  disabled={enrollMutation.isPending}
+                  className="px-4 py-2 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 rounded-lg shadow-sm disabled:opacity-50"
                 >
-                  Enroll Student
+                  {enrollMutation.isPending ? 'Enrolling…' : 'Enroll Student'}
                 </button>
               </div>
             </form>
