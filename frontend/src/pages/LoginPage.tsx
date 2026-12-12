@@ -177,7 +177,7 @@ export default function LoginPage() {
                 Student Cyber Growth, Verified.
               </h2>
               <p className="text-sm xl:text-base text-slate-300 leading-relaxed max-w-md mx-auto">
-                Unified lab tracking and faculty certificate review built for HODs and mentors.
+                Track student lab progress, approve verified certificates, and mentor every batch with clarity.
               </p>
             </div>
 
