@@ -16,6 +16,7 @@ let mockUser: AuthUser = {
   is_active: true,
 };
 
+const mockLogout = vi.fn();
 const mockSetDisplayNameLocal = vi.fn((name: string) => {
   mockUser = { ...mockUser, display_name: name };
 });
@@ -26,7 +27,7 @@ vi.mock('@/features/auth/AuthContext', () => ({
     token: 'test-token',
     isLoading: false,
     login: vi.fn(),
-    logout: vi.fn(),
+    logout: mockLogout,
     refreshUser: vi.fn(),
     setDisplayNameLocal: mockSetDisplayNameLocal,
     hasRole: (...roles: AuthUser['roles']) => roles.some((r) => mockUser.roles.includes(r)),
@@ -53,6 +54,7 @@ function renderWithQuery(ui: React.ReactElement) {
 describe('Role-Based Settings & Profile Pages', () => {
   beforeEach(() => {
     localStorage.clear();
+    mockLogout.mockReset();
     mockSetDisplayNameLocal.mockClear();
   });
 
@@ -123,9 +125,22 @@ describe('Role-Based Settings & Profile Pages', () => {
     expect(screen.getAllByText('Granted').length).toBe(2);
     expect(screen.getAllByText('Restricted').length).toBe(2);
 
-    // Revoke secondary session works
+    // Revoke secondary session requires confirmation popup
     await user.click(screen.getByRole('button', { name: /Active Sessions \(2\)/i }));
     await user.click(screen.getByRole('button', { name: /^Revoke$/i }));
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(/Revoke device session\?/i);
+    await user.click(screen.getByRole('button', { name: /Revoke Session/i }));
     expect(screen.getByRole('button', { name: /Active Sessions \(1\)/i })).toBeInTheDocument();
+
+    // Sign out opens confirmation popup and cancels cleanly before confirming
+    await user.click(screen.getByRole('button', { name: /Sign Out/i }));
+    expect(screen.getByRole('alertdialog')).toHaveTextContent(/Sign out of CyberTrack Nexus\?/i);
+    await user.click(screen.getByRole('button', { name: /^Cancel$/i }));
+    expect(mockLogout).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /^Sign Out$/i }));
+    const dialogButtons = screen.getAllByRole('button', { name: /^Sign Out$/i });
+    await user.click(dialogButtons[dialogButtons.length - 1]);
+    expect(mockLogout).toHaveBeenCalledTimes(1);
   });
 });

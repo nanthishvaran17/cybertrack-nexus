@@ -36,7 +36,7 @@ export interface Platform {
   slug: string;
   display_name: string;
   enabled: boolean;
-  supported_capabilities: Record<string, boolean>;
+  supported_capabilities: Record<string, boolean | string>;
   website_url?: string | null;
 }
 
@@ -46,6 +46,8 @@ export type SyncStatus = 'not_linked' | 'awaiting_verification' | 'connected' | 
 export interface PlatformAccount {
   id: string;
   student_id: string;
+  student_name?: string | null;
+  register_number?: string | null;
   platform_id: string;
   platform_name: string;
   external_username?: string | null;

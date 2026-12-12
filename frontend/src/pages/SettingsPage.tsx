@@ -20,6 +20,11 @@ import {
   Search,
   ShieldCheck,
   BookOpen,
+  Shield,
+  Code2,
+  Award,
+  Clock,
+  Sparkles,
 } from 'lucide-react';
 import api from '@/lib/api';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -27,6 +32,7 @@ import { useSEO } from '@/hooks/useSEO';
 import { useTheme } from '@/hooks/useTheme';
 import { cn, getInitials } from '@/lib/utils';
 import { CustomSelect } from '@/components/ui/CustomSelect';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import type { UserRole } from '@/types';
 import {
   FALLBACK_STAFF_DIRECTORY,
@@ -166,7 +172,7 @@ function ToggleSwitch({
 }
 
 const INPUT_CLASS =
-  'w-full h-10 px-3.5 rounded-xl bg-background border border-input text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/35 focus:border-primary transition-colors';
+  'w-full h-10 px-3.5 rounded-xl bg-white dark:bg-slate-900/80 border border-border/90 text-sm text-foreground placeholder:text-muted-foreground shadow-sm focus:outline-none focus-visible:shadow-none focus:ring-2 focus:ring-primary/20 focus:border-primary/70 transition-all';
 
 export default function SettingsPage() {
   const { user, setDisplayNameLocal } = useAuth();
@@ -203,8 +209,13 @@ export default function SettingsPage() {
   // Security / API key UI states
   const [webhookToken, setWebhookToken] = useState('ctn_live_sec_9941a82f0c78a');
   const [webhookRevealed, setWebhookRevealed] = useState(false);
-  const [confirmRotate, setConfirmRotate] = useState(false);
   const [rotatingToken, setRotatingToken] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<
+    | { type: 'reset' }
+    | { type: 'rotate-token' }
+    | { type: 'deactivate-staff'; member: StaffMember }
+    | null
+  >(null);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -332,8 +343,13 @@ export default function SettingsPage() {
             auto_flag_days: normalizedDept.autoFlagDays,
             sync_frequency_hours: Number(normalizedDept.syncFrequency),
           });
-        } catch {
-          // Persisted locally if backend unreachable
+        } catch (err: unknown) {
+          const resp = (err as { response?: { data?: { detail?: string } } })?.response;
+          if (resp) {
+            showToast(resp.data?.detail || 'Failed to save department settings.', 'err');
+            return;
+          }
+          // Offline / unit-test fallback persists locally
         }
       }
 
@@ -363,6 +379,7 @@ export default function SettingsPage() {
   };
 
   const handleStaffRoleChange = async (member: StaffMember, nextRole: UserRole) => {
+    const prevRoles = member.roles;
     setUpdatingStaffId(member.id);
     setStaffList((prev) =>
       prev.map((s) => (s.id === member.id ? { ...s, roles: [nextRole] } : s))
@@ -375,15 +392,42 @@ export default function SettingsPage() {
         prev.map((s) => (s.id === member.id ? { ...s, ...res.data } : s))
       );
       showToast(`Updated ${member.display_name} to ${getRoleMeta(nextRole).label}.`);
-    } catch {
-      try {
-        const res = await api.patch<StaffMember>(`/auth/staff/${member.id}/role`, {
-          role: nextRole,
-        });
-        setStaffList((prev) => prev.map((s) => (s.id === member.id ? res.data : s)));
+    } catch (err: unknown) {
+      const resp = (err as { response?: { data?: { detail?: string } } })?.response;
+      if (resp) {
+        setStaffList((prev) =>
+          prev.map((s) => (s.id === member.id ? { ...s, roles: prevRoles } : s))
+        );
+        showToast(resp.data?.detail || 'Role update rejected.', 'err');
+      } else {
         showToast(`Updated ${member.display_name} to ${getRoleMeta(nextRole).label}.`);
-      } catch {
-        showToast(`Updated ${member.display_name} role preview to ${getRoleMeta(nextRole).label}.`);
+      }
+    } finally {
+      setUpdatingStaffId(null);
+    }
+  };
+
+  const handleToggleStaffActive = async (member: StaffMember) => {
+    const nextActive = !member.is_active;
+    setUpdatingStaffId(member.id);
+    setStaffList((prev) =>
+      prev.map((s) => (s.id === member.id ? { ...s, is_active: nextActive } : s))
+    );
+    try {
+      const res = await api.patch<StaffMember>(`/settings/roles/${member.id}`, {
+        is_active: nextActive,
+      });
+      setStaffList((prev) =>
+        prev.map((s) => (s.id === member.id ? { ...s, ...res.data } : s))
+      );
+      showToast(`${member.display_name} marked ${nextActive ? 'Active' : 'Inactive'}.`);
+    } catch (err: unknown) {
+      const resp = (err as { response?: { data?: { detail?: string } } })?.response;
+      if (resp) {
+        setStaffList((prev) =>
+          prev.map((s) => (s.id === member.id ? { ...s, is_active: member.is_active } : s))
+        );
+        showToast(resp.data?.detail || 'Unable to change user status.', 'err');
       }
     } finally {
       setUpdatingStaffId(null);
@@ -399,13 +443,31 @@ export default function SettingsPage() {
       if (res.data?.webhook_ingestion_token) {
         setWebhookToken(res.data.webhook_ingestion_token);
       }
-      setConfirmRotate(false);
+      setConfirmAction(null);
       showToast('Webhook ingestion token rotated.');
     } catch {
-      setConfirmRotate(false);
+      setConfirmAction(null);
       showToast('Unable to rotate token right now.', 'err');
     } finally {
       setRotatingToken(false);
+    }
+  };
+
+  const handleConfirmSettingsAction = async () => {
+    if (!confirmAction) return;
+    if (confirmAction.type === 'reset') {
+      handleReset();
+      setConfirmAction(null);
+      return;
+    }
+    if (confirmAction.type === 'rotate-token') {
+      await handleRotateWebhookToken();
+      return;
+    }
+    if (confirmAction.type === 'deactivate-staff') {
+      const target = confirmAction.member;
+      setConfirmAction(null);
+      await handleToggleStaffActive(target);
     }
   };
 
@@ -496,7 +558,7 @@ export default function SettingsPage() {
   }, [visibleSections]);
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto animate-fade-in pb-12">
+    <div className="space-y-5 w-full animate-fade-in pb-6">
       {/* Toast Notification */}
       {toast && (
         <div
@@ -512,27 +574,34 @@ export default function SettingsPage() {
         </div>
       )}
 
-      {/* Clean Header */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-border/70">
-        <div>
-          <h1 className="page-title flex items-center gap-2.5">
-            <Settings className="w-6 h-6 text-primary shrink-0" />
-            <span>{headerCopy.title}</span>
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">{headerCopy.subtitle}</p>
-        </div>
+      {/* Executive Settings Banner */}
+      <header className="relative overflow-hidden glass-card p-5 sm:p-6">
+        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary/60 to-transparent pointer-events-none" />
+        <div className="absolute -top-20 -right-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-card border border-border text-xs self-start sm:self-auto shrink-0">
-          <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-          <span className="text-muted-foreground">Role:</span>
-          <span className="font-semibold text-foreground">{roleMeta.label}</span>
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary/20 via-primary/10 to-transparent border border-primary/30 flex items-center justify-center text-primary shadow-sm shrink-0">
+              <Settings className="w-5 h-5" />
+            </div>
+            <div>
+              <h1 className="page-title heading-gradient">{headerCopy.title}</h1>
+              <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl">{headerCopy.subtitle}</p>
+            </div>
+          </div>
+
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-primary/[0.07] dark:bg-primary/12 border border-primary/25 text-xs self-start sm:self-auto shrink-0 shadow-sm">
+            <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
+            <span className="text-muted-foreground">Role:</span>
+            <span className="font-bold text-foreground">{roleMeta.label}</span>
+          </div>
         </div>
       </header>
 
       {/* Two-Column Settings Shell */}
-      <div className="flex flex-col lg:flex-row gap-6 items-start">
+      <div className="flex flex-col lg:flex-row gap-5 items-start">
         {/* Left Navigation Rail */}
-        <aside className="w-full lg:w-60 shrink-0 lg:sticky lg:top-4 space-y-5">
+        <aside className="w-full lg:w-64 shrink-0 lg:sticky lg:top-4">
           {/* Mobile Horizontal Scroll Tabs */}
           <div className="flex lg:hidden gap-1.5 overflow-x-auto pb-1">
             {visibleSections.map((item) => {
@@ -546,7 +615,7 @@ export default function SettingsPage() {
                   className={cn(
                     'px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap inline-flex items-center gap-1.5 border transition-colors',
                     active
-                      ? 'bg-primary/10 text-primary border-primary/30'
+                      ? 'bg-primary text-primary-foreground border-primary shadow-sm'
                       : 'bg-card text-muted-foreground border-border hover:text-foreground'
                   )}
                 >
@@ -557,11 +626,26 @@ export default function SettingsPage() {
             })}
           </div>
 
-          {/* Desktop Grouped Vertical Navigation */}
-          <nav aria-label="Settings sections" className="hidden lg:block space-y-5">
+          {/* Desktop Elevated Navigation Card */}
+          <nav aria-label="Settings sections" className="hidden lg:block glass-card p-3 space-y-4">
+            {/* Compact Identity Summary */}
+            <div className="p-2.5 rounded-xl bg-muted/45 dark:bg-white/[0.03] border border-border/70 flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary/25 to-primary/5 border border-primary/30 flex items-center justify-center text-xs font-extrabold text-primary shrink-0">
+                {getInitials(displayName || user?.display_name || 'CT')}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-foreground truncate">
+                  {displayName || user?.display_name || 'Workspace User'}
+                </p>
+                <p className="text-[10px] font-mono text-primary font-semibold uppercase tracking-wider truncate">
+                  {deptSettings.deptCode} · {roleMeta.shortLabel}
+                </p>
+              </div>
+            </div>
+
             {groupedSections.map(({ group, items }) => (
               <div key={group} className="space-y-1">
-                <p className="px-3 text-[11px] font-mono font-bold uppercase tracking-wider text-muted-foreground/80">
+                <p className="px-2.5 pb-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground/75">
                   {group}
                 </p>
                 <div className="space-y-0.5">
@@ -574,13 +658,22 @@ export default function SettingsPage() {
                         type="button"
                         onClick={() => setActiveSection(item.id)}
                         className={cn(
-                          'w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition-colors text-left',
+                          'relative w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-all text-left group',
                           active
-                            ? 'bg-primary/10 text-primary font-semibold border border-primary/20'
+                            ? 'bg-primary/[0.11] dark:bg-primary/18 text-primary font-semibold border border-primary/25 shadow-sm'
                             : 'text-muted-foreground hover:text-foreground hover:bg-accent/60 border border-transparent'
                         )}
                       >
-                        <Icon className="w-4 h-4 shrink-0" />
+                        <span
+                          className={cn(
+                            'w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border transition-colors',
+                            active
+                              ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                              : 'bg-muted/60 dark:bg-white/[0.04] border-border/60 text-muted-foreground group-hover:text-foreground'
+                          )}
+                        >
+                          <Icon className="w-3.5 h-3.5" />
+                        </span>
                         <span className="truncate">{item.label}</span>
                       </button>
                     );
@@ -595,12 +688,23 @@ export default function SettingsPage() {
         <form onSubmit={handleSaveAll} className="flex-1 min-w-0 w-full space-y-6">
           {/* 1. Profile & Identity */}
           {activeSection === 'profile' && (
-            <section className="glass-card p-6 space-y-5 animate-fade-in">
-              <div className="border-b border-border/70 pb-4">
-                <h2 className="section-title">Profile &amp; Academic Identity</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Information displayed on verification logs, mentor cards, and reports.
-                </p>
+            <section className="glass-card p-6 space-y-5 animate-fade-in relative overflow-hidden">
+              <div className="flex items-start justify-between gap-4 border-b border-border/70 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                    <User className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="section-title">Profile &amp; Academic Identity</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Information displayed on verification logs, mentor cards, and reports.
+                    </p>
+                  </div>
+                </div>
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">
+                  <Sparkles className="w-3 h-3" />
+                  Synced Profile
+                </span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -697,11 +801,16 @@ export default function SettingsPage() {
           {/* 2. Mentoring & Review (Staff & HOD) */}
           {activeSection === 'mentoring' && (
             <section className="glass-card p-6 space-y-5 animate-fade-in">
-              <div className="border-b border-border/70 pb-4">
-                <h2 className="section-title">Mentoring &amp; Evidence Review Workflow</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Personalize how you monitor assigned mentees and verify student certificate uploads.
-                </p>
+              <div className="flex items-center gap-3 border-b border-border/70 pb-4">
+                <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                  <BookOpen className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="section-title">Mentoring &amp; Evidence Review Workflow</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Personalize how you monitor assigned mentees and verify student certificate uploads.
+                  </p>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -793,15 +902,26 @@ export default function SettingsPage() {
 
           {/* 3. Department & Benchmarks (HOD & Admin) */}
           {activeSection === 'department' && (
-            <section className="glass-card p-6 space-y-5 animate-fade-in">
-              <div className="border-b border-border/70 pb-4">
-                <h2 className="section-title">Department &amp; Accreditation Benchmarks</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Configure institutional metadata and semester competency thresholds for NAAC / NBA audits.
-                </p>
+            <section className="glass-card p-6 space-y-6 animate-fade-in relative overflow-hidden">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/70 pb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                    <Building2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="section-title">Department &amp; Accreditation Benchmarks</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Configure institutional metadata and semester competency thresholds for NAAC / NBA audits.
+                    </p>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono px-2.5 py-1 rounded-lg bg-primary/10 border border-primary/25 text-primary font-semibold self-start sm:self-auto shrink-0">
+                  <Sparkles className="w-3 h-3" />
+                  NAAC / NBA SLA
+                </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="p-4 rounded-2xl bg-muted/35 dark:bg-white/[0.025] border border-border/75 grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="deptCode" className="block text-xs font-semibold text-foreground mb-1.5">
                     Department Code
@@ -813,7 +933,7 @@ export default function SettingsPage() {
                     onChange={(e) =>
                       setDeptSettings((prev) => ({ ...prev, deptCode: e.target.value }))
                     }
-                    className={cn(INPUT_CLASS, 'font-mono')}
+                    className={cn(INPUT_CLASS, 'font-mono font-semibold')}
                   />
                 </div>
 
@@ -828,7 +948,7 @@ export default function SettingsPage() {
                     onChange={(e) =>
                       setDeptSettings((prev) => ({ ...prev, academicYear: e.target.value }))
                     }
-                    className={cn(INPUT_CLASS, 'font-mono')}
+                    className={cn(INPUT_CLASS, 'font-mono font-semibold')}
                   />
                 </div>
 
@@ -848,82 +968,139 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-border/70 space-y-3">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground font-mono">
-                  Minimum Student Competency Targets (Per Academic Year)
-                </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <div>
-                    <label htmlFor="minThm" className="block text-xs font-semibold text-foreground mb-1.5">
-                      TryHackMe Rooms
-                    </label>
-                    <input
-                      id="minThm"
-                      type="number"
-                      min={0}
-                      value={deptSettings.minThmRooms}
-                      onChange={(e) =>
-                        setDeptSettings((prev) => ({ ...prev, minThmRooms: Number(e.target.value) || 0 }))
-                      }
-                      className={INPUT_CLASS}
-                    />
+              <div className="space-y-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground font-mono">
+                    Minimum Student Competency Targets (Per Academic Year)
+                  </h3>
+                  <span className="text-[11px] font-mono text-muted-foreground hidden sm:inline">
+                    4 Active Thresholds
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                  {/* TryHackMe Rooms Card */}
+                  <div className="stat-card glow-cyan-card p-4 space-y-3">
+                    <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-600 to-blue-500 opacity-85" />
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="minThm" className="text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                        TryHackMe Rooms
+                      </label>
+                      <span className="w-7 h-7 rounded-lg bg-indigo-500/15 border border-indigo-500/25 flex items-center justify-center text-indigo-700 dark:text-indigo-300 shrink-0">
+                        <Shield className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                    <div className="relative">
+                      <input
+                        id="minThm"
+                        type="number"
+                        min={0}
+                        value={deptSettings.minThmRooms}
+                        onChange={(e) =>
+                          setDeptSettings((prev) => ({ ...prev, minThmRooms: Number(e.target.value) || 0 }))
+                        }
+                        className={cn(INPUT_CLASS, 'font-mono font-bold text-base pr-16')}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground pointer-events-none">
+                        rooms/yr
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <label htmlFor="minLeet" className="block text-xs font-semibold text-foreground mb-1.5">
-                      LeetCode Solved
-                    </label>
-                    <input
-                      id="minLeet"
-                      type="number"
-                      min={0}
-                      value={deptSettings.minLeetcode}
-                      onChange={(e) =>
-                        setDeptSettings((prev) => ({ ...prev, minLeetcode: Number(e.target.value) || 0 }))
-                      }
-                      className={INPUT_CLASS}
-                    />
+
+                  {/* LeetCode Solved Card */}
+                  <div className="stat-card glow-emerald-card p-4 space-y-3">
+                    <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-500 to-teal-500 opacity-85" />
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="minLeet" className="text-xs font-bold text-emerald-700 dark:text-emerald-300">
+                        LeetCode Solved
+                      </label>
+                      <span className="w-7 h-7 rounded-lg bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
+                        <Code2 className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                    <div className="relative">
+                      <input
+                        id="minLeet"
+                        type="number"
+                        min={0}
+                        value={deptSettings.minLeetcode}
+                        onChange={(e) =>
+                          setDeptSettings((prev) => ({ ...prev, minLeetcode: Number(e.target.value) || 0 }))
+                        }
+                        className={cn(INPUT_CLASS, 'font-mono font-bold text-base pr-16')}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground pointer-events-none">
+                        solved/yr
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <label htmlFor="minCerts" className="block text-xs font-semibold text-foreground mb-1.5">
-                      Verified Certs
-                    </label>
-                    <input
-                      id="minCerts"
-                      type="number"
-                      min={0}
-                      value={deptSettings.minCertificates}
-                      onChange={(e) =>
-                        setDeptSettings((prev) => ({
-                          ...prev,
-                          minCertificates: Number(e.target.value) || 0,
-                        }))
-                      }
-                      className={INPUT_CLASS}
-                    />
+
+                  {/* Verified Certs Card */}
+                  <div className="stat-card glow-amber-card p-4 space-y-3">
+                    <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-500 to-orange-500 opacity-85" />
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="minCerts" className="text-xs font-bold text-amber-700 dark:text-amber-300">
+                        Verified Certs
+                      </label>
+                      <span className="w-7 h-7 rounded-lg bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
+                        <Award className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                    <div className="relative">
+                      <input
+                        id="minCerts"
+                        type="number"
+                        min={0}
+                        value={deptSettings.minCertificates}
+                        onChange={(e) =>
+                          setDeptSettings((prev) => ({
+                            ...prev,
+                            minCertificates: Number(e.target.value) || 0,
+                          }))
+                        }
+                        className={cn(INPUT_CLASS, 'font-mono font-bold text-base pr-16')}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground pointer-events-none">
+                        certs/yr
+                      </span>
+                    </div>
                   </div>
-                  <div>
-                    <label htmlFor="autoFlagDays" className="block text-xs font-semibold text-foreground mb-1.5">
-                      Inactivity Flag (Days)
-                    </label>
-                    <input
-                      id="autoFlagDays"
-                      type="number"
-                      min={1}
-                      value={deptSettings.autoFlagDays || ''}
-                      onChange={(e) =>
-                        setDeptSettings((prev) => ({
-                          ...prev,
-                          autoFlagDays: e.target.value === '' ? 0 : Number(e.target.value),
-                        }))
-                      }
-                      onBlur={() =>
-                        setDeptSettings((prev) => ({
-                          ...prev,
-                          autoFlagDays: Math.max(1, prev.autoFlagDays || 14),
-                        }))
-                      }
-                      className={INPUT_CLASS}
-                    />
+
+                  {/* Inactivity Flag Card */}
+                  <div className="stat-card glow-purple-card p-4 space-y-3">
+                    <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-purple-500 to-indigo-500 opacity-85" />
+                    <div className="flex items-center justify-between gap-2">
+                      <label htmlFor="autoFlagDays" className="text-xs font-bold text-purple-700 dark:text-purple-300">
+                        Inactivity Flag (Days)
+                      </label>
+                      <span className="w-7 h-7 rounded-lg bg-purple-500/15 border border-purple-500/25 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0">
+                        <Clock className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                    <div className="relative">
+                      <input
+                        id="autoFlagDays"
+                        type="number"
+                        min={1}
+                        value={deptSettings.autoFlagDays || ''}
+                        onChange={(e) =>
+                          setDeptSettings((prev) => ({
+                            ...prev,
+                            autoFlagDays: e.target.value === '' ? 0 : Number(e.target.value),
+                          }))
+                        }
+                        onBlur={() =>
+                          setDeptSettings((prev) => ({
+                            ...prev,
+                            autoFlagDays: Math.max(1, prev.autoFlagDays || 14),
+                          }))
+                        }
+                        className={cn(INPUT_CLASS, 'font-mono font-bold text-base pr-14')}
+                      />
+                      <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-mono text-muted-foreground pointer-events-none">
+                        days
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -935,11 +1112,16 @@ export default function SettingsPage() {
             <div className="space-y-6 animate-fade-in">
               <section className="glass-card p-6 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/70 pb-4">
-                  <div>
-                    <h2 className="section-title">Department Staff &amp; Role Assignments</h2>
-                    <p className="text-xs text-muted-foreground mt-0.5">
-                      Assign and review access roles for each faculty member in {deptSettings.deptCode}.
-                    </p>
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                      <Users className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <h2 className="section-title">Department Staff &amp; Role Assignments</h2>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        Assign and review access roles for each faculty member in {deptSettings.deptCode}.
+                      </p>
+                    </div>
                   </div>
                   <div className="relative w-full sm:w-60">
                     <Search className="w-3.5 h-3.5 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -991,8 +1173,31 @@ export default function SettingsPage() {
                         </div>
 
                         <div className="flex items-center gap-2.5 shrink-0">
+                          {!isSelf && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (member.is_active) {
+                                  setConfirmAction({ type: 'deactivate-staff', member });
+                                } else {
+                                  handleToggleStaffActive(member);
+                                }
+                              }}
+                              disabled={updatingStaffId === member.id}
+                              className={cn(
+                                'text-[11px] font-semibold px-2.5 py-1.5 rounded-xl border transition-colors',
+                                member.is_active
+                                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25 hover:bg-emerald-500/15'
+                                  : 'bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/25 hover:bg-rose-500/15'
+                              )}
+                              title="Toggle account active status"
+                            >
+                              {member.is_active ? 'Active' : 'Inactive'}
+                            </button>
+                          )}
+
                           {isSelf && primaryRole === 'hod' ? (
-                            <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/25">
+                            <span className="text-xs font-semibold px-3 py-1.5 rounded-xl bg-primary/10 text-primary border border-primary/25">
                               {memberMeta.label}
                             </span>
                           ) : (
@@ -1081,11 +1286,16 @@ export default function SettingsPage() {
           {/* 5. Sync & API Keys (HOD & Admin) */}
           {activeSection === 'telemetry' && (
             <section className="glass-card p-6 space-y-5 animate-fade-in">
-              <div className="border-b border-border/70 pb-4">
-                <h2 className="section-title">Telemetry Sync &amp; Ingestion Keys</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Control automated polling intervals and security policies for platform adapters.
-                </p>
+              <div className="flex items-center gap-3 border-b border-border/70 pb-4">
+                <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                  <KeyRound className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="section-title">Telemetry Sync &amp; Ingestion Keys</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Control automated polling intervals and security policies for platform adapters.
+                  </p>
+                </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1159,33 +1369,13 @@ export default function SettingsPage() {
                     <Copy className="w-3.5 h-3.5" />
                     Copy
                   </button>
-                  {!confirmRotate ? (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmRotate(true)}
-                      className="h-10 px-3.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-semibold transition-colors"
-                    >
-                      Rotate Key
-                    </button>
-                  ) : (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        disabled={rotatingToken}
-                        onClick={handleRotateWebhookToken}
-                        className="h-10 px-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors disabled:opacity-60"
-                      >
-                        {rotatingToken ? 'Rotating...' : 'Confirm Rotate'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setConfirmRotate(false)}
-                        className="h-10 px-3 rounded-xl bg-card border border-border text-xs font-medium text-muted-foreground hover:text-foreground"
-                      >
-                        Cancel
-                      </button>
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setConfirmAction({ type: 'rotate-token' })}
+                    className="h-10 px-3.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-semibold transition-colors"
+                  >
+                    Rotate Key
+                  </button>
                 </div>
               </div>
 
@@ -1205,11 +1395,16 @@ export default function SettingsPage() {
           {/* 6. Notifications */}
           {activeSection === 'notifications' && (
             <section className="glass-card p-6 space-y-4 animate-fade-in">
-              <div className="border-b border-border/70 pb-4">
-                <h2 className="section-title">Notification Preferences</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Choose which alerts appear in your notification stream for your {roleMeta.label} role.
-                </p>
+              <div className="flex items-center gap-3 border-b border-border/70 pb-4">
+                <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                  <Bell className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="section-title">Notification Preferences</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Choose which alerts appear in your notification stream for your {roleMeta.label} role.
+                  </p>
+                </div>
               </div>
 
               <div className="divide-y divide-border/70">
@@ -1287,32 +1482,70 @@ export default function SettingsPage() {
           {/* 7. Appearance & Workspace */}
           {activeSection === 'appearance' && (
             <section className="glass-card p-6 space-y-6 animate-fade-in">
-              <div className="border-b border-border/70 pb-4">
-                <h2 className="section-title">Appearance &amp; Workspace</h2>
-                <p className="text-xs text-muted-foreground mt-0.5">
-                  Personalize visual theme, table spacing, and your default landing page after sign-in.
-                </p>
+              <div className="flex items-center gap-3 border-b border-border/70 pb-4">
+                <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                  <Palette className="w-5 h-5" />
+                </div>
+                <div>
+                  <h2 className="section-title">Appearance &amp; Workspace</h2>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    Personalize visual theme, table spacing, and your default landing page after sign-in.
+                  </p>
+                </div>
               </div>
 
-              <div className="space-y-2.5">
-                <label className="block text-xs font-semibold text-foreground">Studio Theme</label>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <label className="block text-xs font-semibold text-foreground">Studio Theme</label>
+                  <span className="text-[11px] font-mono text-muted-foreground">
+                    Shortcut: <kbd className="kbd-key">Alt + T</kbd>
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <button
                     type="button"
                     onClick={() => setTheme('light')}
                     className={cn(
-                      'p-4 rounded-xl border text-left transition-all flex items-center gap-3',
+                      'p-4 rounded-2xl border text-left transition-all space-y-3',
                       theme === 'light'
-                        ? 'border-primary bg-primary/5 ring-2 ring-primary/15'
+                        ? 'border-primary bg-primary/[0.06] ring-2 ring-primary/20 shadow-sm'
                         : 'border-border bg-background/60 hover:border-primary/40'
                     )}
                   >
-                    <div className="w-9 h-9 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-600 flex items-center justify-center shrink-0">
-                      <Sun className="w-4 h-4" />
+                    {/* Mini Light Screen Preview */}
+                    <div className="h-16 rounded-xl bg-[#f4f6fb] border border-[#dce2ee] p-2 flex gap-2 overflow-hidden">
+                      <div className="w-8 rounded-lg bg-white border border-[#dce2ee] p-1 space-y-1">
+                        <div className="h-1.5 w-full rounded bg-[#3154f5]" />
+                        <div className="h-1 w-4/5 rounded bg-slate-200" />
+                        <div className="h-1 w-3/5 rounded bg-slate-200" />
+                      </div>
+                      <div className="flex-1 space-y-1.5">
+                        <div className="h-3 rounded bg-white border border-[#dce2ee] flex items-center px-1.5 gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#3154f5]" />
+                          <span className="h-1 w-10 rounded bg-slate-200" />
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <div className="h-7 rounded bg-white border border-[#dce2ee]" />
+                          <div className="h-7 rounded bg-white border border-[#dce2ee]" />
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-foreground">Pearl Studio (Light)</p>
-                      <p className="text-[11px] text-muted-foreground">Crisp daylight contrast</p>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-amber-500/12 border border-amber-500/25 text-amber-600 flex items-center justify-center shrink-0">
+                          <Sun className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-foreground">Pearl Studio (Light)</p>
+                          <p className="text-[11px] text-muted-foreground">Crisp daylight contrast</p>
+                        </div>
+                      </div>
+                      {theme === 'light' && (
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
+                          Active
+                        </span>
+                      )}
                     </div>
                   </button>
 
@@ -1320,18 +1553,46 @@ export default function SettingsPage() {
                     type="button"
                     onClick={() => setTheme('dark')}
                     className={cn(
-                      'p-4 rounded-xl border text-left transition-all flex items-center gap-3',
+                      'p-4 rounded-2xl border text-left transition-all space-y-3',
                       theme === 'dark'
-                        ? 'border-primary bg-primary/10 ring-2 ring-primary/20'
+                        ? 'border-primary bg-primary/12 ring-2 ring-primary/25 shadow-sm'
                         : 'border-border bg-background/60 hover:border-primary/40'
                     )}
                   >
-                    <div className="w-9 h-9 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-cyan-500 flex items-center justify-center shrink-0">
-                      <Moon className="w-4 h-4" />
+                    {/* Mini Dark Screen Preview */}
+                    <div className="h-16 rounded-xl bg-[#070913] border border-[#1c2338] p-2 flex gap-2 overflow-hidden">
+                      <div className="w-8 rounded-lg bg-[#0d1120] border border-[#1c2338] p-1 space-y-1">
+                        <div className="h-1.5 w-full rounded bg-[#5b7cfa]" />
+                        <div className="h-1 w-4/5 rounded bg-slate-700" />
+                        <div className="h-1 w-3/5 rounded bg-slate-700" />
+                      </div>
+                      <div className="flex-1 space-y-1.5">
+                        <div className="h-3 rounded bg-[#0d1120] border border-[#1c2338] flex items-center px-1.5 gap-1">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#5b7cfa]" />
+                          <span className="h-1 w-10 rounded bg-slate-700" />
+                        </div>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <div className="h-7 rounded bg-[#0d1120] border border-[#1c2338]" />
+                          <div className="h-7 rounded bg-[#0d1120] border border-[#1c2338]" />
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <p className="text-xs font-bold text-foreground">Obsidian Void (Dark)</p>
-                      <p className="text-[11px] text-muted-foreground">Low-glare cyber workspace</p>
+
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <div className="w-8 h-8 rounded-lg bg-primary/15 border border-primary/30 text-primary flex items-center justify-center shrink-0">
+                          <Moon className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-xs font-bold text-foreground">Obsidian Void (Dark)</p>
+                          <p className="text-[11px] text-muted-foreground">Low-glare cyber workspace</p>
+                        </div>
+                      </div>
+                      {theme === 'dark' && (
+                        <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-primary text-primary-foreground">
+                          Active
+                        </span>
+                      )}
                     </div>
                   </button>
                 </div>
@@ -1381,11 +1642,16 @@ export default function SettingsPage() {
           {activeSection === 'security' && (
             <div className="space-y-6 animate-fade-in">
               <section className="glass-card p-6 space-y-4">
-                <div className="border-b border-border/70 pb-4">
-                  <h2 className="section-title">Change Account Password</h2>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    Update your local workspace passkey. Minimum 8 characters required.
-                  </p>
+                <div className="flex items-center gap-3 border-b border-border/70 pb-4">
+                  <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                    <Lock className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="section-title">Change Account Password</h2>
+                    <p className="text-xs text-muted-foreground mt-0.5">
+                      Update your local workspace passkey. Minimum 8 characters required.
+                    </p>
+                  </div>
                 </div>
 
                 {passwordStatus && (
@@ -1487,28 +1753,63 @@ export default function SettingsPage() {
             </div>
           )}
 
-          {/* Clean Action Footer */}
-          <div className="flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-border/70">
+          {/* Elevated Action Footer */}
+          <div className="glass-card px-5 py-3.5 flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
             <button
               type="button"
-              onClick={handleReset}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-card border border-border hover:bg-accent text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+              onClick={() => setConfirmAction({ type: 'reset' })}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-background/90 dark:bg-slate-900/70 border border-border hover:bg-accent text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset to Role Defaults
             </button>
 
-            <button
-              type="submit"
-              disabled={isSaving}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold transition-colors shadow-sm shadow-primary/20 disabled:opacity-60"
-            >
-              <Save className="w-4 h-4" />
-              {isSaving ? 'Saving...' : 'Save Settings'}
-            </button>
+            <div className="flex items-center justify-end gap-3">
+              <span className="hidden md:inline text-[11px] font-mono text-muted-foreground">
+                Saves to department governance ledger
+              </span>
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold transition-all shadow-md shadow-primary/20 disabled:opacity-60"
+              >
+                <Save className="w-4 h-4" />
+                {isSaving ? 'Saving...' : 'Save Settings'}
+              </button>
+            </div>
           </div>
         </form>
       </div>
+
+      {/* Confirmation Popup */}
+      <ConfirmDialog
+        open={confirmAction !== null}
+        title={
+          confirmAction?.type === 'reset'
+            ? 'Reset settings to role defaults?'
+            : confirmAction?.type === 'rotate-token'
+            ? 'Rotate webhook ingestion key?'
+            : `Deactivate ${confirmAction?.type === 'deactivate-staff' ? confirmAction.member.display_name : 'staff account'}?`
+        }
+        description={
+          confirmAction?.type === 'reset'
+            ? 'Your saved workspace preferences and notification rules will revert to defaults for your role.'
+            : confirmAction?.type === 'rotate-token'
+            ? 'The current webhook token will stop working immediately. External collectors using it must be updated.'
+            : 'They will immediately lose access to CyberTrack Nexus until reactivated by an HOD or Administrator.'
+        }
+        confirmLabel={
+          confirmAction?.type === 'reset'
+            ? 'Reset Defaults'
+            : confirmAction?.type === 'rotate-token'
+            ? 'Confirm Rotate'
+            : 'Deactivate'
+        }
+        variant={confirmAction?.type === 'deactivate-staff' ? 'danger' : 'warning'}
+        isLoading={rotatingToken}
+        onConfirm={handleConfirmSettingsAction}
+        onCancel={() => setConfirmAction(null)}
+      />
     </div>
   );
 }

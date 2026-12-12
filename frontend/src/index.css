@@ -19,13 +19,13 @@
     --primary: 229 84% 56%;         /* #3154f5 - luxury electric sapphire */
     --primary-foreground: 0 0% 100%;
     
-    --secondary: 224 28% 94%;       /* #eceff7 */
+    --secondary: 225 55% 96%;       /* #f0f4ff - crisp sapphire-tinted pearl */
     --secondary-foreground: 224 42% 11%;
     
-    --muted: 224 25% 94%;           /* #eceff7 */
-    --muted-foreground: 222 15% 44%;/* #5f6a82 - refined cool slate */
+    --muted: 225 48% 96%;           /* #f1f4fc - clean airy pearl tint, no dull gray */
+    --muted-foreground: 222 18% 42%;/* #58647d - crisp readable slate */
     
-    --accent: 226 35% 92%;          /* #e3e8f6 */
+    --accent: 226 60% 94%;          /* #e6ecfc - luminous soft sapphire hover */
     --accent-foreground: 224 42% 11%;
     
     --destructive: 0 84% 58%;
@@ -38,34 +38,32 @@
   }
 
   .dark {
-    /* ── Midnight Obsidian Void — Rich, Deep & Luminous ── */
-    --background: 228 45% 5%;       /* #070913 - deep midnight obsidian */
-    --foreground: 220 33% 97%;      /* #f4f6fb - crisp alabaster text */
-    
-    /* Elevated Obsidian Glass Surfaces */
-    --card: 227 36% 8%;             /* #0d1120 - luxury obsidian slate */
-    --card-foreground: 220 33% 97%;
-    
-    /* Luminous Electric Sapphire Accents */
-    --primary: 226 92% 66%;         /* #5b7cfa - glowing electric sapphire */
+    /* ── Clean Neutral Slate Dark Mode ── */
+    --background: 222 33% 7%;       /* #0c1018 - clean dark slate */
+    --foreground: 210 30% 96%;      /* #f1f5f9 - crisp text */
+
+    --card: 222 30% 10%;            /* #121722 - clean elevated card */
+    --card-foreground: 210 30% 96%;
+
+    --primary: 224 85% 63%;         /* #4f75f5 - clean sapphire blue */
     --primary-foreground: 0 0% 100%;
-    
-    --secondary: 227 30% 12%;       /* #151b2e */
-    --secondary-foreground: 220 33% 96%;
-    
-    --muted: 227 26% 13%;           /* #181e31 */
-    --muted-foreground: 222 18% 66%;/* #9aa5be */
-    
-    --accent: 227 28% 16%;          /* #1d243a */
-    --accent-foreground: 220 33% 98%;
-    
-    --destructive: 0 84% 60%;
+
+    --secondary: 222 25% 14%;       /* #1b2230 */
+    --secondary-foreground: 210 30% 94%;
+
+    --muted: 222 23% 14%;           /* #1b212e */
+    --muted-foreground: 218 15% 64%;/* #94a3b8 */
+
+    --accent: 222 24% 17%;          /* #21293a */
+    --accent-foreground: 210 30% 96%;
+
+    --destructive: 0 78% 58%;
     --destructive-foreground: 210 40% 98%;
-    
-    --border: 227 25% 15%;          /* #1c2338 */
-    --input: 227 25% 17%;
-    --ring: 226 92% 66%;
-    --radius: 0.875rem;
+
+    --border: 222 22% 17%;          /* #222a3a - crisp hairline */
+    --input: 222 22% 19%;
+    --ring: 224 85% 63%;
+    --radius: 0.75rem;
   }
 
   * {
@@ -91,32 +89,47 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    overflow: hidden;
-    height: 100%;
+    overflow-x: clip;
+    overflow-y: auto;
+    min-height: 100%;
+    height: auto;
     width: 100%;
     transition: background-color 0.25s ease, color 0.25s ease;
   }
 
-  /* Universal smooth scrollbar */
+  /* Crisp visible scrollbar for light & dark surfaces */
   * {
     scrollbar-width: thin;
-    scrollbar-color: hsl(var(--muted-foreground) / 0.25) transparent;
+    scrollbar-color: rgba(100, 116, 139, 0.38) transparent;
+  }
+
+  .dark * {
+    scrollbar-color: rgba(148, 163, 184, 0.28) transparent;
   }
 
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--muted-foreground) / 0.25);
+    background: rgba(100, 116, 139, 0.36);
     border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
     transition: background-color 0.2s ease;
   }
+  .dark ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.28);
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--primary) / 0.5);
+    background: hsl(var(--primary) / 0.75);
+    border: 2px solid transparent;
+    background-clip: padding-box;
   }
 
   :focus-visible {
@@ -207,27 +220,13 @@
 }
 
 @layer components {
-  /* ── Porcelain Alabaster Light & Midnight Obsidian Dark Backdrop ── */
+  /* ── Clean Studio Canvas Backdrop (Light & Dark) ────────────────── */
   .cyber-grid {
     background-color: hsl(var(--background));
-    background-image:
-      radial-gradient(circle at 50% -12%, rgba(49, 84, 245, 0.085) 0%, transparent 52%),
-      radial-gradient(circle at 88% 12%, rgba(124, 58, 237, 0.05) 0%, transparent 40%),
-      radial-gradient(circle at 10% 85%, rgba(16, 185, 129, 0.04) 0%, transparent 38%),
-      linear-gradient(rgba(16, 22, 38, 0.024) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(16, 22, 38, 0.024) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
   }
 
   .dark .cyber-grid {
-    background-color: #070913;
-    background-image: 
-      radial-gradient(circle at 50% -5%, rgba(91, 124, 250, 0.16) 0%, transparent 58%),
-      radial-gradient(circle at 88% 15%, rgba(139, 92, 246, 0.08) 0%, transparent 45%),
-      radial-gradient(circle at 15% 88%, rgba(16, 185, 129, 0.05) 0%, transparent 42%),
-      linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    background-color: hsl(var(--background));
   }
 
   /* ── Page & Section Typography + Loading Skeleton ───────────────── */
@@ -253,145 +252,107 @@
     color: hsl(var(--foreground));
   }
 
-  .skeleton {
-    background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--accent)) 50%, hsl(var(--muted)) 75%);
-    background-size: 200% 100%;
-    animation: pulse 1.8s ease-in-out infinite;
+  @keyframes skeleton-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
   }
 
-  /* ── Executive Gradient Heading ─────────────────────────────────── */
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgba(49, 84, 245, 0.05) 25%,
+      rgba(49, 84, 245, 0.13) 50%,
+      rgba(49, 84, 245, 0.05) 75%
+    );
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  }
+
+  .dark .skeleton {
+    background: linear-gradient(
+      90deg,
+      rgba(91, 124, 250, 0.08) 25%,
+      rgba(91, 124, 250, 0.18) 50%,
+      rgba(91, 124, 250, 0.08) 75%
+    );
+    background-size: 200% 100%;
+  }
+
+  /* ── Clean Heading Typography ───────────────────────────────────── */
   .heading-gradient {
-    background: linear-gradient(135deg, #101626 15%, #1e293b 55%, #3154f5 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    letter-spacing: -0.03em;
+    color: hsl(var(--foreground));
+    letter-spacing: -0.025em;
   }
 
   .dark .heading-gradient {
-    background: linear-gradient(135deg, #ffffff 20%, #e0e7ff 68%, #93c5fd 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: hsl(var(--foreground));
   }
 
-  /* ── Ultra-Sleek Executive Cards (Light & Dark) ─────────────────── */
+  /* ── Clean Elevated Surface Cards (Light & Dark) ────────────────── */
   .glass-card {
-    background: rgba(255, 255, 255, 0.96);
+    background: hsl(var(--card));
     border: 1px solid hsl(var(--border));
-    border-radius: 1rem;
-    box-shadow: 0 1px 2px rgba(16, 22, 38, 0.04), 0 8px 24px -8px rgba(16, 22, 38, 0.06);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 0.95rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -8px rgba(15, 23, 42, 0.05);
+    transition: border-color 0.18s ease, box-shadow 0.2s ease;
   }
   .glass-card:hover {
-    border-color: hsl(var(--primary) / 0.35);
-    box-shadow: 0 4px 14px -2px rgba(16, 22, 38, 0.06), 0 12px 28px -8px hsl(var(--primary) / 0.1);
+    border-color: hsl(var(--primary) / 0.24);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05), 0 12px 28px -10px rgba(15, 23, 42, 0.08);
   }
 
   .dark .glass-card {
-    background: rgba(13, 17, 32, 0.82);
-    backdrop-filter: blur(22px);
-    -webkit-backdrop-filter: blur(22px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
   }
   .dark .glass-card:hover {
-    border-color: rgba(91, 124, 250, 0.38);
-    box-shadow: 0 18px 45px -10px rgba(0, 0, 0, 0.8), 0 0 28px -6px rgba(91, 124, 250, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    border-color: hsl(222 24% 26%);
+    box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.48);
   }
 
-  /* ── Jewel-Tone Radial Glow Overlays for Stat Cards ─────────────── */
-  .glow-cyan-card {
-    background: radial-gradient(circle at 95% 5%, rgba(49, 84, 245, 0.07) 0%, transparent 55%), hsl(var(--card));
-    border: 1px solid rgba(49, 84, 245, 0.2);
-  }
-  .glow-cyan-card:hover {
-    border-color: rgba(49, 84, 245, 0.45);
-  }
-  .dark .glow-cyan-card {
-    background: radial-gradient(circle at 95% 5%, rgba(91, 124, 250, 0.2) 0%, transparent 58%),
-                linear-gradient(180deg, rgba(19, 27, 56, 0.9) 0%, rgba(11, 15, 29, 0.96) 100%);
-    border: 1px solid rgba(91, 124, 250, 0.28);
-  }
-  .dark .glow-cyan-card:hover {
-    border-color: rgba(91, 124, 250, 0.6);
-    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.8), 0 0 25px -4px rgba(91, 124, 250, 0.3);
-  }
-
-  .glow-emerald-card {
-    background: radial-gradient(circle at 95% 5%, rgba(16, 185, 129, 0.07) 0%, transparent 55%), hsl(var(--card));
-    border: 1px solid rgba(5, 150, 105, 0.2);
-  }
-  .glow-emerald-card:hover {
-    border-color: rgba(5, 150, 105, 0.45);
-  }
-  .dark .glow-emerald-card {
-    background: radial-gradient(circle at 95% 5%, rgba(16, 185, 129, 0.18) 0%, transparent 58%),
-                linear-gradient(180deg, rgba(13, 30, 34, 0.9) 0%, rgba(10, 14, 26, 0.96) 100%);
-    border: 1px solid rgba(16, 185, 129, 0.28);
-  }
-  .dark .glow-emerald-card:hover {
-    border-color: rgba(16, 185, 129, 0.6);
-    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.8), 0 0 25px -4px rgba(16, 185, 129, 0.28);
-  }
-
-  .glow-amber-card {
-    background: radial-gradient(circle at 95% 5%, rgba(245, 158, 11, 0.08) 0%, transparent 55%), hsl(var(--card));
-    border: 1px solid rgba(217, 119, 6, 0.22);
-  }
-  .glow-amber-card:hover {
-    border-color: rgba(217, 119, 6, 0.45);
-  }
-  .dark .glow-amber-card {
-    background: radial-gradient(circle at 95% 5%, rgba(245, 158, 11, 0.17) 0%, transparent 58%),
-                linear-gradient(180deg, rgba(34, 24, 16, 0.9) 0%, rgba(10, 14, 26, 0.96) 100%);
-    border: 1px solid rgba(245, 158, 11, 0.28);
-  }
-  .dark .glow-amber-card:hover {
-    border-color: rgba(245, 158, 11, 0.6);
-    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.8), 0 0 25px -4px rgba(245, 158, 11, 0.28);
-  }
-
+  /* ── Uniform Clean Stat Card Variants (No Neon Glows) ───────────── */
+  .glow-cyan-card,
+  .glow-emerald-card,
+  .glow-amber-card,
   .glow-purple-card {
-    background: radial-gradient(circle at 95% 5%, rgba(124, 58, 237, 0.08) 0%, transparent 55%), hsl(var(--card));
-    border: 1px solid rgba(124, 58, 237, 0.22);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
   }
-  .glow-purple-card:hover {
-    border-color: rgba(124, 58, 237, 0.45);
-  }
+  .dark .glow-cyan-card,
+  .dark .glow-emerald-card,
+  .dark .glow-amber-card,
   .dark .glow-purple-card {
-    background: radial-gradient(circle at 95% 5%, rgba(139, 92, 246, 0.2) 0%, transparent 58%),
-                linear-gradient(180deg, rgba(28, 18, 52, 0.9) 0%, rgba(10, 14, 26, 0.96) 100%);
-    border: 1px solid rgba(139, 92, 246, 0.28);
-  }
-  .dark .glow-purple-card:hover {
-    border-color: rgba(139, 92, 246, 0.6);
-    box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.8), 0 0 25px -4px rgba(139, 92, 246, 0.28);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
   }
 
-  /* ── High-Performance KPI Stat Card ─────────────────────────────── */
+  /* ── Clean KPI Stat Card ────────────────────────────────────────── */
   .stat-card {
     position: relative;
     overflow: hidden;
     background: hsl(var(--card));
     border: 1px solid hsl(var(--border));
-    border-radius: 1rem;
+    border-radius: 0.95rem;
     padding: 1.25rem;
-    box-shadow: 0 1px 2px rgba(16, 22, 38, 0.04), 0 6px 18px -6px rgba(16, 22, 38, 0.06);
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 18px -6px rgba(15, 23, 42, 0.04);
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .stat-card:hover {
     transform: translateY(-2px);
-    border-color: hsl(var(--primary) / 0.42);
-    box-shadow: 0 10px 26px -8px rgba(16, 22, 38, 0.1);
+    border-color: hsl(var(--primary) / 0.38);
+    box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.1);
   }
 
   .dark .stat-card {
-    background: linear-gradient(180deg, rgba(16, 22, 42, 0.88) 0%, rgba(10, 14, 28, 0.96) 100%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    background: hsl(var(--card));
+    border: 1px solid hsl(var(--border));
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32);
   }
   .dark .stat-card:hover {
-    border-color: rgba(91, 124, 250, 0.42);
-    box-shadow: 0 16px 34px -8px rgba(0, 0, 0, 0.72), 0 0 22px -4px rgba(91, 124, 250, 0.2);
+    transform: translateY(-2px);
+    border-color: hsl(var(--primary) / 0.45);
+    box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.55);
   }
 
   /* ── Precision Sidebar Navigation (Linear Grade) ─────────────────── */
@@ -422,20 +383,18 @@
   }
   .sidebar-link.active {
     color: hsl(var(--primary));
-    background: linear-gradient(90deg, hsl(var(--primary) / 0.13) 0%, hsl(var(--primary) / 0.04) 100%);
+    background: hsl(var(--primary) / 0.1);
     font-weight: 600;
-    box-shadow: inset 0 0 0 1px hsl(var(--primary) / 0.14);
   }
   .sidebar-link.active::before {
     content: '';
     position: absolute;
     left: 0;
-    top: 25%;
-    bottom: 25%;
+    top: 22%;
+    bottom: 22%;
     width: 3px;
-    border-radius: 0 4px 4px 0;
+    border-radius: 0 3px 3px 0;
     background: hsl(var(--primary));
-    box-shadow: 0 0 8px hsl(var(--primary));
   }
 
   /* ── Precision Status Badges ────────────────────────────────────── */

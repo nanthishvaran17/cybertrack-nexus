@@ -170,7 +170,6 @@ export default function CertificationsPage() {
         label: 'All Statuses',
         description: 'Show every submitted credential',
         badge: certificates.length,
-        dotColor: 'cyan',
       },
       {
         value: 'verified',
@@ -315,7 +314,7 @@ export default function CertificationsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
+    <div className="space-y-5 w-full animate-fade-in pb-6">
       {/* Toast */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">

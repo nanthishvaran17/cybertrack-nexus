@@ -14,16 +14,16 @@ import {
   Clock,
   Sliders,
   ArrowRight,
-  Mail,
-  BadgeCheck,
   Zap,
   Globe,
+  BadgeCheck,
 } from 'lucide-react';
 import api from '@/lib/api';
 import type { OverviewMetrics } from '@/types';
 import { useAuth } from '@/features/auth/AuthContext';
 import { getInitials, cn } from '@/lib/utils';
 import { useSEO } from '@/hooks/useSEO';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import {
   getPrimaryRole,
   getRoleMeta,
@@ -77,10 +77,17 @@ export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState<'permissions' | 'sessions' | 'activity'>('permissions');
   const [sessions, setSessions] = useState<SessionItem[]>(INITIAL_SESSIONS);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [confirmState, setConfirmState] = useState<
+    | { type: 'logout' }
+    | { type: 'revoke-one'; id: string; device: string }
+    | { type: 'revoke-all' }
+    | null
+  >(null);
+  const [confirmLoading, setConfirmLoading] = useState(false);
 
   const isStaffOrAbove = primaryRole === 'hod' || primaryRole === 'admin' || primaryRole === 'staff';
 
-  const { data: overview } = useQuery<OverviewMetrics>({
+  const { data: overview, isLoading: overviewLoading } = useQuery<OverviewMetrics>({
     queryKey: ['analytics', 'overview'],
     queryFn: async () => {
       const res = await api.get<OverviewMetrics>('/analytics/overview');
@@ -91,51 +98,88 @@ export default function ProfilePage() {
     retry: 1,
   });
 
+  const { data: liveDept } = useQuery<{
+    dept_code: string;
+    dept_name: string;
+    sync_frequency_hours: number;
+    academic_year: string;
+  }>({
+    queryKey: ['settings', 'department'],
+    queryFn: async () => {
+      const res = await api.get('/settings/department');
+      return res.data;
+    },
+    staleTime: 60_000,
+    retry: 1,
+  });
+
+  const activeDeptCode = liveDept?.dept_code || deptSettings.deptCode;
+  const activeDeptName = liveDept?.dept_name || deptSettings.deptName;
+  const activeSyncHours = liveDept?.sync_frequency_hours ?? Number(deptSettings.syncFrequency || 6);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const handleRevokeSession = (id: string, device: string) => {
-    setSessions((prev) => prev.filter((s) => s.id !== id));
-    showToast(`Signed out session on ${device}.`);
-  };
-
-  const handleRevokeOtherSessions = () => {
-    setSessions((prev) => prev.filter((s) => s.isCurrent));
-    showToast('All secondary sessions have been signed out.');
+  const handleConfirmAction = async () => {
+    if (!confirmState) return;
+    if (confirmState.type === 'logout') {
+      setConfirmLoading(true);
+      try {
+        setConfirmState(null);
+        await logout();
+      } finally {
+        setConfirmLoading(false);
+      }
+      return;
+    }
+    if (confirmState.type === 'revoke-one') {
+      setSessions((prev) => prev.filter((s) => s.id !== confirmState.id));
+      showToast(`Signed out session on ${confirmState.device}.`);
+      setConfirmState(null);
+      return;
+    }
+    if (confirmState.type === 'revoke-all') {
+      setSessions((prev) => prev.filter((s) => s.isCurrent));
+      showToast('All secondary sessions have been signed out.');
+      setConfirmState(null);
+    }
   };
 
   const statCards = useMemo(() => {
+    const fmtCount = (val: number | undefined) =>
+      overviewLoading ? '...' : val !== undefined ? String(val) : '—';
+
     if (primaryRole === 'hod' || primaryRole === 'admin') {
       return [
         {
           label: 'Active Students',
-          value: String(overview?.total_active_students ?? 128),
-          note: `${deptSettings.deptCode} enrolled roster`,
+          value: fmtCount(overview?.total_active_students),
+          note: `${activeDeptCode} enrolled roster`,
           icon: Users,
-          tone: 'text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border-cyan-500/20',
+          tone: 'text-cyan-600 dark:text-cyan-400 bg-cyan-500/10',
         },
         {
           label: 'Verified Certs',
-          value: String(overview?.verified_certificates ?? 42),
-          note: 'Audited department credentials',
+          value: fmtCount(overview?.verified_certificates),
+          note: 'Audited credentials',
           icon: FileCheck,
-          tone: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+          tone: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
         },
         {
           label: 'Pending Evidence',
-          value: String(overview?.pending_evidence ?? 4),
-          note: 'Awaiting faculty verification',
+          value: fmtCount(overview?.pending_evidence),
+          note: 'Awaiting verification',
           icon: Activity,
-          tone: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
+          tone: 'text-amber-600 dark:text-amber-400 bg-amber-500/10',
         },
         {
           label: 'Sync Cadence',
-          value: `Every ${deptSettings.syncFrequency}h`,
-          note: 'Platform telemetry scheduler',
+          value: `Every ${activeSyncHours}h`,
+          note: 'Telemetry scheduler',
           icon: Zap,
-          tone: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
+          tone: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10',
         },
       ];
     }
@@ -147,28 +191,28 @@ export default function ProfilePage() {
           value: 'Level 2',
           note: 'Faculty Mentor access',
           icon: Shield,
-          tone: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+          tone: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
         },
         {
           label: 'Inactivity SLA',
           value: `${userSettings.menteeInactivityDays} Days`,
           note: 'Mentee alert threshold',
           icon: Clock,
-          tone: 'text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border-cyan-500/20',
+          tone: 'text-cyan-600 dark:text-cyan-400 bg-cyan-500/10',
         },
         {
           label: 'Pending Queue',
-          value: String(overview?.pending_evidence ?? 4),
+          value: fmtCount(overview?.pending_evidence),
           note: 'Submissions to verify',
           icon: FileCheck,
-          tone: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
+          tone: 'text-amber-600 dark:text-amber-400 bg-amber-500/10',
         },
         {
           label: 'Review Flow',
           value: userSettings.autoAdvanceReview ? 'Auto-Next' : 'Standard',
-          note: 'Evidence verification desk',
+          note: 'Evidence desk mode',
           icon: Sliders,
-          tone: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
+          tone: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10',
         },
       ];
     }
@@ -177,33 +221,33 @@ export default function ProfilePage() {
       {
         label: 'Account Role',
         value: 'Student',
-        note: 'B.E. CSE (Cyber Security)',
+        note: activeDeptCode,
         icon: Shield,
-        tone: 'text-cyan-600 dark:text-cyan-400 bg-cyan-500/10 border-cyan-500/20',
+        tone: 'text-cyan-600 dark:text-cyan-400 bg-cyan-500/10',
       },
       {
         label: 'Linked Platforms',
         value: 'Active',
-        note: 'TryHackMe & Cisco NetAcad',
+        note: 'TryHackMe & NetAcad',
         icon: Globe,
-        tone: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/20',
+        tone: 'text-emerald-600 dark:text-emerald-400 bg-emerald-500/10',
       },
       {
         label: 'Notifications',
         value: userSettings.notifications.newEvidence ? 'Enabled' : 'Paused',
-        note: 'Verification status updates',
+        note: 'Verification updates',
         icon: Activity,
-        tone: 'text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-500/20',
+        tone: 'text-amber-600 dark:text-amber-400 bg-amber-500/10',
       },
       {
-        label: 'Security Status',
+        label: 'Account Status',
         value: 'Verified',
-        note: 'Institutional account active',
+        note: 'Institutional access',
         icon: BadgeCheck,
-        tone: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10 border-indigo-500/20',
+        tone: 'text-indigo-600 dark:text-indigo-400 bg-indigo-500/10',
       },
     ];
-  }, [primaryRole, overview, deptSettings, userSettings]);
+  }, [primaryRole, overview, overviewLoading, activeDeptCode, activeSyncHours, userSettings]);
 
   const roleActivities = useMemo(() => {
     if (primaryRole === 'hod') {
@@ -217,7 +261,7 @@ export default function ProfilePage() {
         {
           id: 'a2',
           action: 'Exported Accreditation Summary',
-          target: `NAAC Criteria 2.6.2 Report · ${deptSettings.academicYear}`,
+          target: `NAAC Criteria 2.6.2 Report · ${liveDept?.academic_year || deptSettings.academicYear}`,
           time: 'Yesterday',
         },
         {
@@ -264,7 +308,7 @@ export default function ProfilePage() {
         time: '3 days ago',
       },
     ];
-  }, [primaryRole, deptSettings.academicYear]);
+  }, [primaryRole, liveDept?.academic_year, deptSettings.academicYear]);
 
   const rolePillStyle =
     primaryRole === 'hod'
@@ -277,7 +321,7 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto animate-fade-in pb-12">
-      {/* Clean Toast */}
+      {/* Toast */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 popover-surface text-foreground px-4 py-3 rounded-xl flex items-center gap-2.5 text-xs animate-slide-in">
           <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
@@ -285,61 +329,50 @@ export default function ProfilePage() {
         </div>
       )}
 
-      {/* Clean Identity Header */}
-      <section className="glass-card p-6 sm:p-7">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="flex items-start sm:items-center gap-4 sm:gap-5">
-            <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-xl font-extrabold text-primary shrink-0">
+      {/* Clean Header Card */}
+      <section className="glass-card p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="flex items-center gap-4 min-w-0">
+            <div className="relative w-14 h-14 rounded-2xl bg-primary/10 border border-primary/25 flex items-center justify-center text-lg font-extrabold text-primary shrink-0">
               {user ? getInitials(user.display_name) : 'CT'}
+              <span
+                title="Active Account"
+                className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 ring-2 ring-card"
+              />
             </div>
 
-            <div className="space-y-1.5 min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight">
+            <div className="min-w-0 space-y-1">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-xl sm:text-2xl font-extrabold text-foreground tracking-tight truncate">
                   {user?.display_name || 'Staff Member'}
                 </h1>
-                <span className={cn('text-xs font-semibold px-2.5 py-0.5 rounded-full border', rolePillStyle)}>
+                <span className={cn('text-[11px] font-semibold px-2.5 py-0.5 rounded-full border', rolePillStyle)}>
                   {roleMeta.label}
                 </span>
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  Active
-                </span>
               </div>
 
-              <p className="text-sm text-muted-foreground">
-                {userSettings.designation} · {deptSettings.deptName}
+              <p className="text-xs sm:text-sm text-muted-foreground truncate">
+                {userSettings.designation} · {activeDeptName}
               </p>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-xs text-muted-foreground">
-                <span className="inline-flex items-center gap-1.5 font-mono">
-                  <Mail className="w-3.5 h-3.5 text-muted-foreground/80" />
-                  {user?.email}
-                </span>
-                <span className="inline-flex items-center gap-1.5 font-mono">
-                  <BadgeCheck className="w-3.5 h-3.5 text-primary" />
-                  ID: <strong className="text-foreground font-semibold">{userSettings.employeeId}</strong>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Shield className="w-3.5 h-3.5 text-primary" />
-                  <strong className="text-foreground font-semibold">{roleMeta.clearanceLevel}</strong>
-                </span>
-              </div>
+              <p className="text-xs text-muted-foreground font-mono truncate">
+                {user?.email} · {userSettings.employeeId} · {roleMeta.clearanceLevel}
+              </p>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               onClick={() => navigate('/settings')}
-              className="px-4 py-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-semibold transition-colors inline-flex items-center gap-2 shadow-sm shadow-primary/20"
+              className="px-4 py-2 rounded-xl bg-primary/10 hover:bg-primary/15 border border-primary/25 text-primary text-xs font-semibold transition-colors inline-flex items-center gap-2"
             >
               <Settings className="w-3.5 h-3.5" />
               Role Settings
             </button>
             <button
               type="button"
-              onClick={logout}
+              onClick={() => setConfirmState({ type: 'logout' })}
               className="px-3.5 py-2 rounded-xl bg-card border border-border hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-500/30 text-xs font-semibold text-muted-foreground transition-colors inline-flex items-center gap-1.5"
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -349,21 +382,21 @@ export default function ProfilePage() {
         </div>
       </section>
 
-      {/* Clean 4-Card Summary Grid */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 4 Clean Summary Cards */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
-            <div key={card.label} className="glass-card p-5 flex flex-col justify-between gap-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-muted-foreground">{card.label}</span>
-                <div className={cn('w-8 h-8 rounded-lg border flex items-center justify-center', card.tone)}>
+            <div key={card.label} className="glass-card p-5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted-foreground">{card.label}</span>
+                <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center shrink-0', card.tone)}>
                   <Icon className="w-4 h-4" />
                 </div>
               </div>
               <div>
                 <p className="text-2xl font-bold tracking-tight text-foreground">{card.value}</p>
-                <p className="text-xs text-muted-foreground mt-0.5">{card.note}</p>
+                <p className="text-[11px] text-muted-foreground mt-0.5">{card.note}</p>
               </div>
             </div>
           );
@@ -398,30 +431,32 @@ export default function ProfilePage() {
         })}
       </div>
 
-      {/* Tab 1: Role & Permissions */}
+      {/* Tab 1: Balanced 2-Column Role & Account Overview */}
       {activeTab === 'permissions' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
-          <div className="lg:col-span-7 glass-card p-6 space-y-4">
-            <div className="space-y-1">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch animate-fade-in">
+          <div className="lg:col-span-7 glass-card p-6 flex flex-col">
+            <div className="pb-4 border-b border-border/70">
               <h2 className="text-base font-bold text-foreground">Role Permissions &amp; Access Scope</h2>
-              <p className="text-xs text-muted-foreground leading-relaxed">{roleMeta.summary}</p>
+              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{roleMeta.summary}</p>
             </div>
 
-            <div className="divide-y divide-border/70 border border-border/80 rounded-xl overflow-hidden bg-background/50">
+            <div className="divide-y divide-border/60 flex-1">
               {roleMeta.permissions.map((perm) => (
-                <div key={perm.id} className="p-4 flex items-start justify-between gap-4">
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2">
+                <div key={perm.id} className="py-3.5 flex items-center justify-between gap-4">
+                  <div className="flex items-start gap-3 min-w-0">
+                    {perm.granted ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                    ) : (
+                      <Lock className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
+                    )}
+                    <div className="min-w-0">
                       <p className="text-xs font-semibold text-foreground">{perm.title}</p>
-                      <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-muted text-muted-foreground">
-                        {perm.category}
-                      </span>
+                      <p className="text-xs text-muted-foreground mt-0.5">{perm.description}</p>
                     </div>
-                    <p className="text-xs text-muted-foreground">{perm.description}</p>
                   </div>
                   <span
                     className={cn(
-                      'shrink-0 text-[11px] font-semibold px-2.5 py-1 rounded-full border',
+                      'shrink-0 text-[11px] font-semibold px-2.5 py-0.5 rounded-full border',
                       perm.granted
                         ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
                         : 'bg-muted text-muted-foreground border-border'
@@ -434,13 +469,23 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="lg:col-span-5 space-y-5">
-            <div className="glass-card p-6 space-y-4">
-              <h2 className="text-base font-bold text-foreground">Account Summary</h2>
-              <dl className="divide-y divide-border/70 text-xs">
+          <div className="lg:col-span-5 glass-card p-6 flex flex-col justify-between gap-5">
+            <div className="space-y-4">
+              <div className="pb-4 border-b border-border/70">
+                <h2 className="text-base font-bold text-foreground">Account Summary</h2>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Department details and active security posture.
+                </p>
+              </div>
+
+              <dl className="divide-y divide-border/60 text-xs">
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <dt className="text-muted-foreground">Primary Role</dt>
                   <dd className="font-semibold text-foreground">{roleMeta.label}</dd>
+                </div>
+                <div className="py-2.5 flex items-center justify-between gap-4">
+                  <dt className="text-muted-foreground">Department</dt>
+                  <dd className="font-medium text-foreground">{activeDeptCode}</dd>
                 </div>
                 <div className="py-2.5 flex items-center justify-between gap-4">
                   <dt className="text-muted-foreground">Specialization</dt>
@@ -460,22 +505,14 @@ export default function ProfilePage() {
               </dl>
             </div>
 
-            <div className="glass-card p-5 flex items-center justify-between gap-4">
-              <div className="space-y-1">
-                <p className="text-xs font-bold text-foreground">Customize Your Role Workspace</p>
-                <p className="text-xs text-muted-foreground">
-                  Update notification alerts, review preferences, and theme settings.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => navigate('/settings')}
-                className="shrink-0 px-3.5 py-2 rounded-xl bg-secondary hover:bg-accent border border-border text-xs font-semibold text-foreground inline-flex items-center gap-1.5 transition-colors"
-              >
-                Open Settings
-                <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => navigate('/settings')}
+              className="w-full px-4 py-2.5 rounded-xl bg-secondary/70 hover:bg-accent border border-border text-xs font-semibold text-foreground inline-flex items-center justify-between transition-colors"
+            >
+              <span>Customize role preferences &amp; notifications</span>
+              <ArrowRight className="w-3.5 h-3.5 text-primary" />
+            </button>
           </div>
         </div>
       )}
@@ -493,7 +530,7 @@ export default function ProfilePage() {
             {sessions.some((s) => !s.isCurrent) && (
               <button
                 type="button"
-                onClick={handleRevokeOtherSessions}
+                onClick={() => setConfirmState({ type: 'revoke-all' })}
                 className="px-3.5 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/25 text-rose-700 dark:text-rose-400 hover:bg-rose-500/20 text-xs font-semibold transition-colors self-start sm:self-auto"
               >
                 Sign Out Other Devices
@@ -526,7 +563,7 @@ export default function ProfilePage() {
                 {!sess.isCurrent && (
                   <button
                     type="button"
-                    onClick={() => handleRevokeSession(sess.id, sess.device)}
+                    onClick={() => setConfirmState({ type: 'revoke-one', id: sess.id, device: sess.device })}
                     className="px-3 py-1.5 rounded-lg bg-card border border-border hover:bg-rose-500/10 hover:text-rose-600 dark:hover:text-rose-400 hover:border-rose-500/30 text-xs font-medium text-muted-foreground transition-colors self-start sm:self-center"
                   >
                     Revoke
@@ -565,6 +602,37 @@ export default function ProfilePage() {
           </div>
         </div>
       )}
+
+      {/* Confirmation Popup */}
+      <ConfirmDialog
+        open={confirmState !== null}
+        title={
+          confirmState?.type === 'logout'
+            ? 'Sign out of CyberTrack Nexus?'
+            : confirmState?.type === 'revoke-all'
+            ? 'Sign out all other devices?'
+            : 'Revoke device session?'
+        }
+        description={
+          confirmState?.type === 'logout'
+            ? 'You will be signed out of your current session and redirected to the sign-in screen.'
+            : confirmState?.type === 'revoke-all'
+            ? 'All secondary device sessions will be terminated immediately. Your current session will remain active.'
+            : `This will immediately sign out ${confirmState?.type === 'revoke-one' ? confirmState.device : 'this device'}.`
+        }
+        confirmLabel={
+          confirmState?.type === 'logout'
+            ? 'Sign Out'
+            : confirmState?.type === 'revoke-all'
+            ? 'Sign Out All'
+            : 'Revoke Session'
+        }
+        variant="danger"
+        icon={confirmState?.type === 'logout' ? 'logout' : 'alert'}
+        isLoading={confirmLoading}
+        onConfirm={handleConfirmAction}
+        onCancel={() => setConfirmState(null)}
+      />
     </div>
   );
 }

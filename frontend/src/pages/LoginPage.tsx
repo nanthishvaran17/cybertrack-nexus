@@ -136,8 +136,8 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-surface h-[100dvh] w-full overflow-y-auto overflow-x-hidden bg-[#eef2f7] text-slate-900">
-      <div className="min-h-full lg:grid lg:grid-cols-12">
+    <div className="login-surface min-h-[100dvh] w-full overflow-x-clip bg-[#eef2f7] text-slate-900">
+      <div className="min-h-[100dvh] lg:grid lg:grid-cols-12">
         {/* ── Left Animated Visual Showcase (Desktop) ───────────────────────── */}
         <aside className="hidden lg:flex lg:col-span-6 relative flex-col justify-between bg-[#071021] text-slate-100 p-10 xl:p-14 overflow-hidden">
           {/* Clean Architectural Grid & Soft Ambient Depth */}

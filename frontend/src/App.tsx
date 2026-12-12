@@ -31,8 +31,8 @@ const queryClient = new QueryClient({
 function PageLoader() {
   return (
     <div className="min-h-[50vh] flex flex-col items-center justify-center gap-3">
-      <div className="animate-spin w-7 h-7 border-2 border-primary border-t-transparent rounded-full" />
-      <span className="text-xs font-mono text-muted-foreground animate-pulse">Initializing Nexus Node...</span>
+      <div className="animate-spin w-6 h-6 border-2 border-primary border-t-transparent rounded-full" />
+      <span className="text-xs text-muted-foreground">Loading...</span>
     </div>
   );
 }

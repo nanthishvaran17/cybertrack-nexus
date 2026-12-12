@@ -13,6 +13,7 @@ import api from '@/lib/api';
 import type { OverviewMetrics } from '@/types';
 import { useSEO } from '@/hooks/useSEO';
 import { ExecutiveReportModal } from '@/components/analytics/ExecutiveReportModal';
+import { PageLoadingState } from '@/components/ui/LoadingState';
 
 const PIE_COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#8b5cf6', '#f43f5e'];
 
@@ -42,13 +43,11 @@ export default function AnalyticsPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-6 max-w-7xl mx-auto">
-        <div className="skeleton h-12 w-64 rounded-xl" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="skeleton h-80 rounded-xl" />
-          <div className="skeleton h-80 rounded-xl" />
-        </div>
-      </div>
+      <PageLoadingState
+        title="Loading Analytics & NAAC Reports…"
+        subtitle="Computing outcome metrics and platform adoption charts"
+        cards={4}
+      />
     );
   }
 
@@ -74,7 +73,7 @@ export default function AnalyticsPage() {
     : 84;
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
+    <div className="space-y-5 w-full animate-fade-in pb-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>

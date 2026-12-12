@@ -179,7 +179,7 @@ export function CustomSelect<T extends string | number = string>({
 
         <span className="flex items-center gap-1.5 shrink-0">
           {selectedOption?.badge !== undefined && isActiveFilter && (
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-md bg-primary/15 text-primary">
+            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-primary/15 text-primary">
               {selectedOption.badge}
             </span>
           )}

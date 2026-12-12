@@ -145,7 +145,7 @@ export default function AuditPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
+    <div className="space-y-5 w-full animate-fade-in pb-6">
       {/* Toast Notification */}
       {chainVerifiedToast && (
         <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
@@ -251,7 +251,7 @@ export default function AuditPage() {
             searchable
             isActiveFilter={actionFilter !== 'all'}
             options={[
-              { value: 'all', label: 'All Action Types', dotColor: 'cyan' },
+              { value: 'all', label: 'All Action Types' },
               ...actions.filter((a) => a !== 'all').map((act) => ({
                 value: act,
                 label: act,
@@ -269,7 +269,7 @@ export default function AuditPage() {
             align="right"
             isActiveFilter={severityFilter !== 'all'}
             options={[
-              { value: 'all', label: 'All Severities', dotColor: 'cyan' },
+              { value: 'all', label: 'All Severities' },
               { value: 'success', label: 'Success', dotColor: 'emerald' },
               { value: 'warning', label: 'Warning', dotColor: 'amber' },
               { value: 'critical', label: 'Critical', dotColor: 'rose' },

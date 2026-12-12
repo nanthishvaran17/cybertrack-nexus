@@ -129,16 +129,23 @@ async def list_students(
     result = await db.execute(stmt)
     students = result.scalars().all()
 
+    mentor_ids = {
+        a.mentor_user_id
+        for s in students
+        for a in s.mentor_assignments
+        if a.is_active
+    }
+    mentor_map: dict[uuid.UUID, str] = {}
+    if mentor_ids:
+        mentor_rows = (
+            await db.execute(select(User.id, User.display_name).where(User.id.in_(mentor_ids)))
+        ).all()
+        mentor_map = {row[0]: row[1] for row in mentor_rows}
+
     items = []
     for s in students:
         active_assignment = next((a for a in s.mentor_assignments if a.is_active), None)
-        mentor_name: str | None = None
-        if active_assignment:
-            mentor_result = await db.execute(
-                select(User).where(User.id == active_assignment.mentor_user_id)
-            )
-            mentor = mentor_result.scalar_one_or_none()
-            mentor_name = mentor.display_name if mentor else None
+        mentor_name = mentor_map.get(active_assignment.mentor_user_id) if active_assignment else None
         items.append(
             StudentOut(
                 id=str(s.id),

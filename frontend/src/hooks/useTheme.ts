@@ -27,14 +27,18 @@ export function applyTheme(mode: ThemeMode): void {
   }
 }
 
+export function dispatchThemeSet(mode: ThemeMode): void {
+  applyTheme(mode);
+  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: mode }));
+}
+
 export function dispatchThemeToggle(): void {
   const next: ThemeMode = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
-  applyTheme(next);
-  window.dispatchEvent(new CustomEvent(THEME_EVENT, { detail: next }));
+  dispatchThemeSet(next);
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
+  const [theme, setThemeState] = useState<ThemeMode>(getInitialTheme);
 
   useEffect(() => {
     applyTheme(theme);
@@ -44,15 +48,29 @@ export function useTheme() {
     const onThemeEvent = (e: Event) => {
       const next = (e as CustomEvent<ThemeMode>).detail;
       if (next === 'light' || next === 'dark') {
-        setTheme(next);
+        setThemeState(next);
+      }
+    };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && (e.newValue === 'light' || e.newValue === 'dark')) {
+        applyTheme(e.newValue);
+        setThemeState(e.newValue);
       }
     };
     window.addEventListener(THEME_EVENT, onThemeEvent);
-    return () => window.removeEventListener(THEME_EVENT, onThemeEvent);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.removeEventListener(THEME_EVENT, onThemeEvent);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, []);
+
+  const setTheme = useCallback((mode: ThemeMode) => {
+    dispatchThemeSet(mode);
   }, []);
 
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    dispatchThemeToggle();
   }, []);
 
   return {

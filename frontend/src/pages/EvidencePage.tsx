@@ -11,7 +11,9 @@ import type { EvidenceSubmission, EvidenceType } from '@/types';
 import { cn, formatDateTime, statusBadgeClass, statusLabel } from '@/lib/utils';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useSEO } from '@/hooks/useSEO';
+import { TableLoadingState } from '@/components/ui/LoadingState';
 import { CustomSelect } from '@/components/ui/CustomSelect';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 export default function EvidencePage() {
   const { hasRole } = useAuth();
@@ -29,6 +31,7 @@ export default function EvidencePage() {
   const [reviewReason, setReviewReason] = useState('');
   const [inspectModalItem, setInspectModalItem] = useState<EvidenceSubmission | null>(null);
   const [submitModalOpen, setSubmitModalOpen] = useState(false);
+  const [rejectConfirmItem, setRejectConfirmItem] = useState<EvidenceSubmission | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Submit Evidence Form
@@ -100,7 +103,7 @@ export default function EvidencePage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
+    <div className="space-y-5 w-full animate-fade-in pb-6">
       {/* Toast */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
@@ -178,9 +181,11 @@ export default function EvidencePage() {
       {/* List */}
       <div className="glass-card overflow-hidden shadow-xl">
         {isLoading ? (
-          <div className="p-6 space-y-3">
-            {Array.from({ length: 5 }).map((_, i) => <div key={i} className="skeleton h-16 rounded" />)}
-          </div>
+          <TableLoadingState
+            title="Loading Evidence Verification Queue…"
+            subtitle="Retrieving submitted certificates and lab proofs"
+            rows={5}
+          />
         ) : isError ? (
           <div className="flex flex-col items-center justify-center h-40 gap-3 text-muted-foreground">
             <AlertCircle className="w-7 h-7 text-destructive" />
@@ -250,7 +255,7 @@ export default function EvidencePage() {
                                 <CheckCircle2 className="w-3.5 h-3.5" /> Approve
                               </button>
                               <button
-                                onClick={() => reviewMutation.mutate({ id: sub.id, decision: 'rejected', reason: reviewReason })}
+                                onClick={() => setRejectConfirmItem(sub)}
                                 disabled={reviewMutation.isPending}
                                 className="flex items-center gap-1 px-3 py-1.5 text-xs rounded-md bg-red-500/15 text-rose-400 hover:bg-red-500/25 font-bold"
                               >
@@ -455,6 +460,24 @@ export default function EvidencePage() {
           </div>
         </div>
       )}
+
+      {/* Reject Evidence Confirmation */}
+      <ConfirmDialog
+        open={rejectConfirmItem !== null}
+        title="Reject evidence submission?"
+        description={`This will mark "${rejectConfirmItem?.original_filename || 'this evidence file'}" as rejected and record the decision in the audit trail.`}
+        confirmLabel="Reject Submission"
+        variant="danger"
+        isLoading={reviewMutation.isPending}
+        onConfirm={() => {
+          if (!rejectConfirmItem) return;
+          reviewMutation.mutate(
+            { id: rejectConfirmItem.id, decision: 'rejected', reason: reviewReason },
+            { onSettled: () => setRejectConfirmItem(null) }
+          );
+        }}
+        onCancel={() => setRejectConfirmItem(null)}
+      />
     </div>
   );
 }

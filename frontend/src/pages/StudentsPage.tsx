@@ -13,6 +13,7 @@ import type { PaginatedResponse, Student } from '@/types';
 import { cn, getInitials } from '@/lib/utils';
 import { useSEO } from '@/hooks/useSEO';
 import { CustomSelect } from '@/components/ui/CustomSelect';
+import { TableLoadingState } from '@/components/ui/LoadingState';
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -137,7 +138,7 @@ export default function StudentsPage() {
   };
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
+    <div className="space-y-5 w-full animate-fade-in pb-6">
       {/* Toast Notification */}
       {toast && (
         <div
@@ -287,7 +288,7 @@ export default function StudentsPage() {
             onChange={(val) => { setYearFilter(val); setPage(1); }}
             isActiveFilter={yearFilter !== ''}
             options={[
-              { value: '', label: 'All Academic Years', dotColor: 'cyan' },
+              { value: '', label: 'All Academic Years' },
               { value: '1', label: 'Year 1', description: 'First year cohort' },
               { value: '2', label: 'Year 2', description: 'Second year cohort' },
               { value: '3', label: 'Year 3', description: 'Third year cohort' },
@@ -304,7 +305,7 @@ export default function StudentsPage() {
             align="right"
             isActiveFilter={sectionFilter !== ''}
             options={[
-              { value: '', label: 'All Sections', dotColor: 'cyan' },
+              { value: '', label: 'All Sections' },
               { value: 'A', label: 'Section A' },
               { value: 'B', label: 'Section B' },
               { value: 'C', label: 'Section C' },
@@ -329,11 +330,12 @@ export default function StudentsPage() {
       {/* Data Table */}
       <div className="glass-card overflow-hidden shadow-sm">
         {isLoading ? (
-          <div className="p-8 space-y-3">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <div key={i} className="skeleton h-12 w-full rounded-lg" />
-            ))}
-          </div>
+          <TableLoadingState
+            title="Loading Student Cohort Directory…"
+            subtitle="Fetching student profiles and assigned faculty mentors"
+            rows={6}
+            columns={['Student Identification', 'Institutional Email', 'Cohort', 'Status']}
+          />
         ) : isError ? (
           <div className="flex flex-col items-center justify-center h-52 gap-3 text-muted-foreground p-6">
             <AlertCircle className="w-8 h-8 text-rose-500" />

@@ -15,6 +15,7 @@ import api from '@/lib/api';
 import type { Student, PlatformAccount, EvidenceSubmission } from '@/types';
 import { cn, getInitials } from '@/lib/utils';
 import { useSEO } from '@/hooks/useSEO';
+import { PageLoadingState } from '@/components/ui/LoadingState';
 
 export default function StudentDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -157,13 +158,11 @@ export default function StudentDetailPage() {
 
   if (isStudentLoading) {
     return (
-      <div className="space-y-6 max-w-7xl mx-auto">
-        <div className="skeleton h-8 w-40 rounded" />
-        <div className="skeleton h-48 w-full rounded-2xl" />
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="skeleton h-24 rounded-xl" />)}
-        </div>
-      </div>
+      <PageLoadingState
+        title="Loading Student Dossier…"
+        subtitle="Fetching platform accounts, certificates, and mentor notes"
+        cards={4}
+      />
     );
   }
 
@@ -180,7 +179,7 @@ export default function StudentDetailPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
+    <div className="space-y-5 w-full animate-fade-in pb-6">
       {/* Back and Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link

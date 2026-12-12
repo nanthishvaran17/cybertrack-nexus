@@ -30,11 +30,12 @@ export function Breadcrumbs() {
     <nav aria-label="Breadcrumb" className="flex items-center space-x-1.5 text-xs text-muted-foreground">
       <Link
         to="/"
-        className="flex items-center gap-1 hover:text-foreground transition-colors p-1 rounded"
-        title="Go to Overview"
+        className="group flex items-center justify-center w-7 h-7 text-muted-foreground hover:text-primary hover:bg-accent/70 transition-colors rounded-lg"
+        title={pathnames.length === 0 ? 'Overview (Current Page)' : 'Go to Overview'}
+        aria-label="Overview Home"
+        aria-current={pathnames.length === 0 ? 'page' : undefined}
       >
-        <Home className="w-3.5 h-3.5 text-muted-foreground" />
-        <span className="hidden sm:inline">CyberTrack</span>
+        <Home className="w-3.5 h-3.5 transition-colors group-hover:text-primary" />
       </Link>
 
       {pathnames.length === 0 ? (
