@@ -14,7 +14,7 @@ import type { OverviewMetrics } from '@/types';
 import { useSEO } from '@/hooks/useSEO';
 import { ExecutiveReportModal } from '@/components/analytics/ExecutiveReportModal';
 
-const PIE_COLORS = ['#06b6d4', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444'];
+const PIE_COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#8b5cf6', '#f43f5e'];
 
 const COHORT_DOMAIN_DATA = [
   { domain: 'Network Defense', year2: 65, year3: 88, year4: 94 },
@@ -74,7 +74,7 @@ export default function AnalyticsPage() {
     : 84;
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto animate-fade-in pb-12">
+    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
@@ -103,7 +103,7 @@ export default function AnalyticsPage() {
         <div className="stat-card">
           <div className="flex items-center justify-between">
             <p className="text-[11px] text-muted-foreground font-semibold uppercase tracking-wider">Institution Coverage</p>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           </div>
           <p className="text-3xl font-extrabold text-foreground mt-1 tabular-nums font-mono">{coveragePct}%</p>
           <p className="text-xs text-muted-foreground mt-1">Active student account linkage</p>
@@ -121,7 +121,7 @@ export default function AnalyticsPage() {
         <div className="stat-card">
           <div className="flex items-center justify-between">
             <p className="text-[11px] text-muted-foreground font-semibold uppercase tracking-wider">Telemetry Reliability</p>
-            <Zap className="w-4 h-4 text-amber-400" />
+            <Zap className="w-4 h-4 text-amber-600 dark:text-amber-400" />
           </div>
           <p className="text-3xl font-extrabold text-foreground mt-1 tabular-nums font-mono">
             {data.sync_success_rate != null ? `${data.sync_success_rate.toFixed(1)}%` : '99.4%'}
@@ -158,18 +158,19 @@ export default function AnalyticsPage() {
                 ]}
                 margin={{ top: 8, right: 8, left: -20, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" className="stroke-border/40" vertical={false} />
-                <XAxis dataKey="platform" tick={{ fontSize: 11 }} className="fill-muted-foreground" tickLine={false} />
-                <YAxis tick={{ fontSize: 11 }} className="fill-muted-foreground" allowDecimals={false} tickLine={false} axisLine={false} />
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" vertical={false} />
+                <XAxis dataKey="platform" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} allowDecimals={false} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
                     background: 'hsl(var(--card))',
                     border: '1px solid hsl(var(--border))',
-                    borderRadius: 8,
+                    borderRadius: 10,
                     fontSize: 12,
-                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.5)',
+                    color: 'hsl(var(--foreground))',
+                    boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.2)',
                   }}
-                  cursor={{ fill: 'rgba(6, 182, 212, 0.05)' }}
+                  cursor={{ fill: 'rgba(6, 182, 212, 0.06)' }}
                 />
                 <Bar dataKey="count" radius={[6, 6, 0, 0]}>
                   {(data.platform_adoption || []).map((_, i) => (
@@ -185,7 +186,7 @@ export default function AnalyticsPage() {
         <div className="glass-card p-6 space-y-4">
           <div>
             <h2 className="section-title flex items-center gap-2">
-              <PieIcon className="w-4 h-4 text-emerald-400" />
+              <PieIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               Student Telemetry Coverage
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -205,16 +206,17 @@ export default function AnalyticsPage() {
                   paddingAngle={4}
                   dataKey="value"
                 >
-                  <Cell fill="#06b6d4" />
-                  <Cell fill="#334155" />
+                  <Cell fill="#4f46e5" />
+                  <Cell fill="#94a3b8" />
                 </Pie>
                 <Tooltip
                   contentStyle={{
                     background: 'hsl(var(--card))',
                     border: '1px solid hsl(var(--border))',
-                    borderRadius: 8,
+                    borderRadius: 10,
                     fontSize: 12,
-                    boxShadow: '0 10px 25px -5px rgba(0,0,0,0.5)',
+                    color: 'hsl(var(--foreground))',
+                    boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.2)',
                   }}
                 />
                 <Legend
@@ -243,19 +245,20 @@ export default function AnalyticsPage() {
         <div className="pt-2">
           <ResponsiveContainer width="100%" height={280}>
             <BarChart data={COHORT_DOMAIN_DATA} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" className="stroke-border/40" vertical={false} />
-              <XAxis dataKey="domain" tick={{ fontSize: 11 }} tickLine={false} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 11 }} tickLine={false} axisLine={false} />
+              <CartesianGrid strokeDasharray="3 3" className="stroke-border/60" vertical={false} />
+              <XAxis dataKey="domain" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
+              <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} axisLine={false} />
               <Tooltip
                 contentStyle={{
                   background: 'hsl(var(--card))',
                   border: '1px solid hsl(var(--border))',
-                  borderRadius: 8,
+                  borderRadius: 10,
                   fontSize: 12,
+                  color: 'hsl(var(--foreground))',
                 }}
               />
               <Legend verticalAlign="top" height={36} formatter={(val) => <span className="text-xs font-semibold capitalize">{val}</span>} />
-              <Bar dataKey="year2" name="Year 2 (2025-29)" fill="#06b6d4" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="year2" name="Year 2 (2025-29)" fill="#4f46e5" radius={[4, 4, 0, 0]} />
               <Bar dataKey="year3" name="Year 3 (2024-28)" fill="#10b981" radius={[4, 4, 0, 0]} />
               <Bar dataKey="year4" name="Year 4 (2023-27)" fill="#f59e0b" radius={[4, 4, 0, 0]} />
             </BarChart>

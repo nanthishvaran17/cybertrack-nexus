@@ -63,6 +63,21 @@ class TestAuth:
         res = await client.post("/api/v1/auth/logout")
         assert res.status_code == 401
 
+    async def test_update_me_requires_auth(self, client: AsyncClient):
+        res = await client.patch("/api/v1/auth/me", json={"display_name": "Updated Name"})
+        assert res.status_code == 401
+
+    async def test_staff_list_requires_auth(self, client: AsyncClient):
+        res = await client.get("/api/v1/auth/staff")
+        assert res.status_code == 401
+
+    async def test_change_password_requires_auth(self, client: AsyncClient):
+        res = await client.post(
+            "/api/v1/auth/change-password",
+            json={"current_password": "old", "new_password": "NewPassword123"},
+        )
+        assert res.status_code == 401
+
 
 # ── Students ──────────────────────────────────────────────────────────────────
 

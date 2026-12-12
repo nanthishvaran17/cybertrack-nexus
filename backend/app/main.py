@@ -20,6 +20,7 @@ from app.api.v1.endpoints.analytics import router as analytics_router
 from app.api.v1.endpoints.auth import router as auth_router
 from app.api.v1.endpoints.evidence import router as evidence_router
 from app.api.v1.endpoints.platforms import accounts_router, platforms_router
+from app.api.v1.endpoints.settings import router as settings_router
 from app.api.v1.endpoints.students import router as students_router
 from app.core.config import get_settings
 
@@ -73,6 +74,7 @@ app.include_router(platforms_router, prefix=V1)
 app.include_router(accounts_router, prefix=V1)
 app.include_router(analytics_router, prefix=V1)
 app.include_router(evidence_router, prefix=V1)
+app.include_router(settings_router, prefix=V1)
 
 # ─── health checks ────────────────────────────────────────────────────────────
 @app.get("/health/live", tags=["health"])

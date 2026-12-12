@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useSEO } from '@/hooks/useSEO';
 import { cn } from '@/lib/utils';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 interface Connector {
   id: string;
@@ -231,7 +232,7 @@ export default function IntegrationsPage() {
       {/* Toast Notification */}
       {syncToast && (
         <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{syncToast}</span>
         </div>
       )}
@@ -308,7 +309,7 @@ export default function IntegrationsPage() {
               </div>
               <div className="flex justify-between">
                 <span>Success:</span>
-                <span className="text-emerald-400 font-bold">{c.successRate}</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-bold">{c.successRate}</span>
               </div>
             </div>
 
@@ -430,7 +431,7 @@ export default function IntegrationsPage() {
                 </div>
                 <div className="p-3 rounded-lg bg-muted/20 border border-border/60">
                   <span className="text-muted-foreground text-[10px]">Ingestion Reliability</span>
-                  <p className="text-base font-bold text-emerald-400 mt-0.5">{inspectConnector.successRate}</p>
+                  <p className="text-base font-bold text-emerald-600 dark:text-emerald-400 mt-0.5">{inspectConnector.successRate}</p>
                 </div>
               </div>
 
@@ -524,16 +525,18 @@ export default function IntegrationsPage() {
 
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">Integration Protocol</label>
-                <select
+                <CustomSelect
+                  ariaLabel="Integration Protocol"
+                  fullWidth
                   value={newConnector.protocol}
-                  onChange={(e) => setNewConnector({ ...newConnector, protocol: e.target.value })}
-                  className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                >
-                  <option value="REST JSON">REST JSON API</option>
-                  <option value="GraphQL v4">GraphQL Endpoint</option>
-                  <option value="REST OAuth2">OAuth2 Authenticated API</option>
-                  <option value="Audit Agent">Local Campus Audit Daemon</option>
-                </select>
+                  onChange={(val) => setNewConnector({ ...newConnector, protocol: val })}
+                  options={[
+                    { value: 'REST JSON', label: 'REST JSON API' },
+                    { value: 'GraphQL v4', label: 'GraphQL Endpoint' },
+                    { value: 'REST OAuth2', label: 'OAuth2 Authenticated API' },
+                    { value: 'Audit Agent', label: 'Local Campus Audit Daemon' },
+                  ]}
+                />
               </div>
 
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-border">

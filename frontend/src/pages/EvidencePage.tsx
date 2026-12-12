@@ -11,6 +11,7 @@ import type { EvidenceSubmission, EvidenceType } from '@/types';
 import { cn, formatDateTime, statusBadgeClass, statusLabel } from '@/lib/utils';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useSEO } from '@/hooks/useSEO';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 export default function EvidencePage() {
   const { hasRole } = useAuth();
@@ -81,7 +82,8 @@ export default function EvidencePage() {
   const handleSubmitEvidence = (e: React.FormEvent) => {
     e.preventDefault();
     if (!submitForm.studentRegisterNumber || !submitForm.fileName) {
-      alert('Please fill student register number and filename.');
+      setToastMessage('Please fill student register number and filename.');
+      setTimeout(() => setToastMessage(null), 3500);
       return;
     }
 
@@ -98,11 +100,11 @@ export default function EvidencePage() {
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto animate-fade-in pb-12">
+    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* Toast */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -152,7 +154,7 @@ export default function EvidencePage() {
             >
               {statusLabel(s)}
               {s === 'awaiting' && counts.awaiting > 0 && (
-                <span className="ml-2 bg-amber-500 text-white text-[10px] font-bold rounded-full px-1.5 py-0.2">
+                <span className="ml-2 bg-amber-500 text-white text-[10px] font-bold rounded-full px-1.5 py-0.5">
                   {counts.awaiting}
                 </span>
               )}
@@ -382,33 +384,37 @@ export default function EvidencePage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-foreground">Evidence Category</label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="Evidence Category"
+                    fullWidth
                     value={submitForm.evidenceType}
-                    onChange={(e) => setSubmitForm({ ...submitForm, evidenceType: e.target.value as EvidenceType })}
-                    className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  >
-                    <option value="certificate">Certification Certificate</option>
-                    <option value="lab_completion">Lab Completion Proof</option>
-                    <option value="course_completion">Course Pathway Badge</option>
-                    <option value="achievement">CTF Trophy / Achievement</option>
-                    <option value="other">Other Official Document</option>
-                  </select>
+                    onChange={(val) => setSubmitForm({ ...submitForm, evidenceType: val as EvidenceType })}
+                    options={[
+                      { value: 'certificate', label: 'Certification Certificate' },
+                      { value: 'lab_completion', label: 'Lab Completion Proof' },
+                      { value: 'course_completion', label: 'Course Pathway Badge' },
+                      { value: 'achievement', label: 'CTF Trophy / Achievement' },
+                      { value: 'other', label: 'Other Official Document' },
+                    ]}
+                  />
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-foreground">Platform Provider</label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="Platform Provider"
+                    fullWidth
                     value={submitForm.platform}
-                    onChange={(e) => setSubmitForm({ ...submitForm, platform: e.target.value })}
-                    className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  >
-                    <option value="TryHackMe">TryHackMe</option>
-                    <option value="HackTheBox">HackTheBox</option>
-                    <option value="Cisco">Cisco NetAcad</option>
-                    <option value="CompTIA">CompTIA Security+</option>
-                    <option value="EC-Council">EC-Council CEH</option>
-                    <option value="LeetCode">LeetCode</option>
-                  </select>
+                    onChange={(val) => setSubmitForm({ ...submitForm, platform: val })}
+                    options={[
+                      { value: 'TryHackMe', label: 'TryHackMe' },
+                      { value: 'HackTheBox', label: 'HackTheBox' },
+                      { value: 'Cisco', label: 'Cisco NetAcad' },
+                      { value: 'CompTIA', label: 'CompTIA Security+' },
+                      { value: 'EC-Council', label: 'EC-Council CEH' },
+                      { value: 'LeetCode', label: 'LeetCode' },
+                    ]}
+                  />
                 </div>
               </div>
 

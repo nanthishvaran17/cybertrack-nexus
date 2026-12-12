@@ -77,6 +77,52 @@ export interface OverviewMetrics {
   platform_adoption: { platform: string; count: number }[];
 }
 
+export interface DepartmentSettings {
+  department_id: string;
+  dept_code: string;
+  dept_name: string;
+  academic_year: string;
+  min_thm_rooms: number;
+  min_leetcode: number;
+  min_certificates: number;
+  auto_flag_days: number;
+  sync_frequency_hours: number;
+  webhook_ingestion_token?: string | null;
+  updated_at: string;
+}
+
+export interface DepartmentSettingsUpdate {
+  dept_code?: string;
+  dept_name?: string;
+  academic_year?: string;
+  min_thm_rooms?: number;
+  min_leetcode?: number;
+  min_certificates?: number;
+  auto_flag_days?: number;
+  sync_frequency_hours?: number;
+}
+
+export interface RoleDefinition {
+  role: UserRole;
+  title: string;
+  description: string;
+  active_user_count: number;
+  status: string;
+}
+
+export interface RoleUser {
+  id: string;
+  email: string;
+  display_name: string;
+  is_active: boolean;
+  roles: UserRole[];
+}
+
+export interface RolesOverview {
+  role_definitions: RoleDefinition[];
+  users: RoleUser[];
+}
+
 export interface ApiError {
   detail: string;
 }

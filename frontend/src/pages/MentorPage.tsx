@@ -7,6 +7,7 @@ import {
 } from 'lucide-react';
 import { useSEO } from '@/hooks/useSEO';
 import { cn, getInitials } from '@/lib/utils';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 interface Mentee {
   id: string;
@@ -116,7 +117,7 @@ export default function MentorPage() {
   const [mentees, setMentees] = useState<Mentee[]>(INITIAL_MENTEES);
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<'all' | 'intervention' | 'active'>('all');
-  const [activeMentee, setActiveMentee] = useState<Mentee | null>(null);
+  const [activeMentee, setActiveMentee] = useState<Mentee | null>(INITIAL_MENTEES[0]);
   const [noteText, setNoteText] = useState('');
   const [actionPlanModalOpen, setActionPlanModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -229,7 +230,7 @@ export default function MentorPage() {
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -310,19 +311,19 @@ export default function MentorPage() {
             <div className="flex gap-1 bg-muted/40 p-1 rounded-lg text-xs">
               <button
                 onClick={() => setFilter('all')}
-                className={cn('flex-1 py-1 rounded font-medium transition-colors', filter === 'all' ? 'bg-card text-foreground shadow-xs' : 'text-muted-foreground')}
+                className={cn('flex-1 py-1 rounded font-medium transition-colors', filter === 'all' ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground')}
               >
                 All ({totalAssigned})
               </button>
               <button
                 onClick={() => setFilter('intervention')}
-                className={cn('flex-1 py-1 rounded font-medium transition-colors', filter === 'intervention' ? 'bg-card text-amber-400 shadow-xs' : 'text-muted-foreground')}
+                className={cn('flex-1 py-1 rounded font-medium transition-colors', filter === 'intervention' ? 'bg-card text-amber-600 dark:text-amber-400 shadow-sm' : 'text-muted-foreground')}
               >
                 Flagged ({interventionCount})
               </button>
               <button
                 onClick={() => setFilter('active')}
-                className={cn('flex-1 py-1 rounded font-medium transition-colors', filter === 'active' ? 'bg-card text-emerald-400 shadow-xs' : 'text-muted-foreground')}
+                className={cn('flex-1 py-1 rounded font-medium transition-colors', filter === 'active' ? 'bg-card text-emerald-600 dark:text-emerald-400 shadow-sm' : 'text-muted-foreground')}
               >
                 Active ({onTrackCount})
               </button>
@@ -355,7 +356,7 @@ export default function MentorPage() {
                     </div>
 
                     {mentee.intervention_required && (
-                      <span className="p-1 rounded bg-amber-500/10 text-amber-400" title="Intervention Flagged">
+                      <span className="p-1 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400" title="Intervention Flagged">
                         <AlertTriangle className="w-3.5 h-3.5" />
                       </span>
                     )}
@@ -370,7 +371,7 @@ export default function MentorPage() {
                     </div>
                     <div>
                       <span>Inactive:</span>{' '}
-                      <strong className={cn(mentee.days_inactive > 10 ? 'text-amber-400' : 'text-emerald-400')}>
+                      <strong className={cn(mentee.days_inactive > 10 ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400')}>
                         {mentee.days_inactive}d
                       </strong>
                     </div>
@@ -411,7 +412,7 @@ export default function MentorPage() {
                     className={cn(
                       'px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors flex items-center gap-1.5',
                       activeMentee.intervention_required
-                        ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                        ? 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30'
                         : 'bg-muted text-muted-foreground border-border'
                     )}
                   >
@@ -511,17 +512,19 @@ export default function MentorPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-foreground">Target Platform</label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="Target Platform"
+                    fullWidth
                     value={planForm.targetPlatform}
-                    onChange={(e) => setPlanForm({ ...planForm, targetPlatform: e.target.value })}
-                    className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  >
-                    <option value="TryHackMe">TryHackMe Rooms</option>
-                    <option value="HackTheBox">HackTheBox Active Machine</option>
-                    <option value="LeetCode">LeetCode Problem Set</option>
-                    <option value="Cisco NetAcad">Cisco Networking Module</option>
-                    <option value="PortSwigger">PortSwigger Web Academy</option>
-                  </select>
+                    onChange={(val) => setPlanForm({ ...planForm, targetPlatform: val })}
+                    options={[
+                      { value: 'TryHackMe', label: 'TryHackMe Rooms' },
+                      { value: 'HackTheBox', label: 'HackTheBox Active Machine' },
+                      { value: 'LeetCode', label: 'LeetCode Problem Set' },
+                      { value: 'Cisco NetAcad', label: 'Cisco Networking Module' },
+                      { value: 'PortSwigger', label: 'PortSwigger Web Academy' },
+                    ]}
+                  />
                 </div>
 
                 <div className="space-y-1.5">

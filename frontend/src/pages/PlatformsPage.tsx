@@ -11,36 +11,37 @@ import api from '@/lib/api';
 import type { Platform, PlatformAccount } from '@/types';
 import { cn, statusBadgeClass, statusLabel } from '@/lib/utils';
 import { useSEO } from '@/hooks/useSEO';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 function PlatformBrandIcon({ slug }: { slug: string }) {
   switch (slug) {
     case 'tryhackme':
       return (
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-500/20 to-red-600/30 border border-rose-500/30 flex items-center justify-center text-rose-400 shadow-sm">
-          <Shield className="w-5 h-5 text-rose-400" />
+        <div className="w-10 h-10 rounded-xl bg-rose-500/15 dark:bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-600 dark:text-rose-400 shadow-sm shrink-0">
+          <Shield className="w-5 h-5" />
         </div>
       );
     case 'hackthebox':
       return (
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/20 to-green-600/30 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shadow-sm">
-          <Cpu className="w-5 h-5 text-emerald-400" />
+        <div className="w-10 h-10 rounded-xl bg-emerald-500/15 dark:bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shadow-sm shrink-0">
+          <Cpu className="w-5 h-5" />
         </div>
       );
     case 'cisco_netacad':
       return (
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/20 to-cyan-600/30 border border-sky-500/30 flex items-center justify-center text-sky-400 shadow-sm">
-          <Radio className="w-5 h-5 text-sky-400" />
+        <div className="w-10 h-10 rounded-xl bg-sky-500/15 dark:bg-sky-500/20 border border-sky-500/30 flex items-center justify-center text-sky-600 dark:text-sky-400 shadow-sm shrink-0">
+          <Radio className="w-5 h-5" />
         </div>
       );
     case 'portswigger':
       return (
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500/20 to-orange-600/30 border border-amber-500/30 flex items-center justify-center text-amber-400 shadow-sm">
-          <Terminal className="w-5 h-5 text-amber-400" />
+        <div className="w-10 h-10 rounded-xl bg-amber-500/15 dark:bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shadow-sm shrink-0">
+          <Terminal className="w-5 h-5" />
         </div>
       );
     default:
       return (
-        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary shadow-sm">
+        <div className="w-10 h-10 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-center text-primary shadow-sm shrink-0">
           <Server className="w-5 h-5" />
         </div>
       );
@@ -48,11 +49,11 @@ function PlatformBrandIcon({ slug }: { slug: string }) {
 }
 
 function SyncStatusIcon({ status }: { status: string }) {
-  if (status === 'healthy' || status === 'connected') return <CheckCircle2 className="w-4 h-4 text-emerald-400" />;
-  if (status === 'stale' || status === 'awaiting_verification') return <Clock className="w-4 h-4 text-amber-400" />;
-  if (status === 'failed' || status === 'access_unavailable') return <XCircle className="w-4 h-4 text-rose-400" />;
-  if (status === 'syncing') return <AlertTriangle className="w-4 h-4 text-sky-400 animate-pulse" />;
-  return <div className="w-4 h-4 rounded-full bg-muted" />;
+  if (status === 'healthy' || status === 'connected') return <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />;
+  if (status === 'stale' || status === 'awaiting_verification') return <Clock className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />;
+  if (status === 'failed' || status === 'access_unavailable') return <XCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />;
+  if (status === 'syncing') return <AlertTriangle className="w-4 h-4 text-sky-600 dark:text-sky-400 animate-pulse shrink-0" />;
+  return <div className="w-4 h-4 rounded-full bg-muted shrink-0" />;
 }
 
 export default function PlatformsPage() {
@@ -64,6 +65,7 @@ export default function PlatformsPage() {
 
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [syncingPlatform, setSyncingPlatform] = useState<string | null>(null);
+  const [expandedPlatforms, setExpandedPlatforms] = useState<Record<string, boolean>>({});
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Link Form State
@@ -102,7 +104,8 @@ export default function PlatformsPage() {
   const handleLinkAccountSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedPlatformId || !studentRegisterNumber || !externalUsername) {
-      alert('Please fill the platform, register number, and username.');
+      setToastMessage('Please fill the platform, register number, and username.');
+      setTimeout(() => setToastMessage(null), 3500);
       return;
     }
 
@@ -116,11 +119,11 @@ export default function PlatformsPage() {
   };
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto animate-fade-in pb-12">
+    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* Toast */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -210,11 +213,11 @@ export default function PlatformsPage() {
                           className={cn(
                             'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors',
                             val
-                              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20'
+                              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
                               : 'bg-muted/50 text-muted-foreground border-border/50'
                           )}
                         >
-                          {val ? <Check className="w-3 h-3 text-emerald-400" /> : <Minus className="w-3 h-3 text-muted-foreground" />}
+                          {val ? <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" /> : <Minus className="w-3 h-3 text-muted-foreground" />}
                           {key.replace(/_/g, ' ')}
                         </span>
                       ))}
@@ -238,12 +241,12 @@ export default function PlatformsPage() {
                       <p className="text-xs text-muted-foreground italic">No student accounts linked yet.</p>
                     </div>
                   ) : (
-                    <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
-                      {linked.slice(0, 5).map((acc) => (
+                    <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                      {(expandedPlatforms[platform.id] ? linked : linked.slice(0, 5)).map((acc) => (
                         <Link
                           to={`/students/${acc.student_id}`}
                           key={acc.id}
-                          className="flex items-center justify-between text-xs p-2 rounded-lg bg-card/60 border border-border/40 hover:border-primary/40 hover:bg-accent/40 transition-all group"
+                          className="flex items-center justify-between text-xs p-2 rounded-lg bg-muted/40 dark:bg-card/60 border border-border/60 hover:border-primary/40 hover:bg-accent/50 transition-all group"
                         >
                           <div className="flex items-center gap-2 text-muted-foreground truncate">
                             <SyncStatusIcon status={acc.sync_status} />
@@ -257,9 +260,13 @@ export default function PlatformsPage() {
                         </Link>
                       ))}
                       {linked.length > 5 && (
-                        <p className="text-[11px] text-primary hover:underline cursor-pointer pt-1 font-semibold">
-                          +{linked.length - 5} more student accounts
-                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setExpandedPlatforms((prev) => ({ ...prev, [platform.id]: !prev[platform.id] }))}
+                          className="text-[11px] text-primary hover:underline pt-1 font-semibold"
+                        >
+                          {expandedPlatforms[platform.id] ? 'Show fewer accounts' : `+${linked.length - 5} more student accounts`}
+                        </button>
                       )}
                     </div>
                   )}
@@ -267,8 +274,8 @@ export default function PlatformsPage() {
 
                 {/* Notice for manual platforms */}
                 {!platform.supported_capabilities?.api_sync && (
-                  <div className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-400">
-                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
+                  <div className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-300">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
                     <span>Automated telemetry API is not public for this platform. Lab reports and credentials are submitted via the cryptographically hashed Evidence Queue.</span>
                   </div>
                 )}
@@ -298,17 +305,20 @@ export default function PlatformsPage() {
             <form onSubmit={handleLinkAccountSubmit} className="p-6 space-y-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">Target Platform</label>
-                <select
-                  required
+                <CustomSelect
+                  ariaLabel="Target Platform"
+                  fullWidth
+                  placeholder="Select Platform Provider..."
                   value={selectedPlatformId}
-                  onChange={(e) => setSelectedPlatformId(e.target.value)}
-                  className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                >
-                  <option value="">Select Platform Provider...</option>
-                  {(platforms ?? []).map((p) => (
-                    <option key={p.id} value={p.id}>{p.display_name}</option>
-                  ))}
-                </select>
+                  onChange={setSelectedPlatformId}
+                  options={[
+                    { value: '', label: 'Select Platform Provider...' },
+                    ...(platforms ?? []).map((p) => ({
+                      value: p.id,
+                      label: p.display_name,
+                    })),
+                  ]}
+                />
               </div>
 
               <div className="space-y-1.5">

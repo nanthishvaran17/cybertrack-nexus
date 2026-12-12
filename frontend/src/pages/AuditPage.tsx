@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useSEO } from '@/hooks/useSEO';
 import { cn } from '@/lib/utils';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 interface AuditEntry {
   id: string;
@@ -148,7 +149,7 @@ export default function AuditPage() {
       {/* Toast Notification */}
       {chainVerifiedToast && (
         <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>Merkle Audit Chain Validated: All 991 blocks hash-consistent with SHA-256 genesis anchor.</span>
         </div>
       )}
@@ -171,7 +172,7 @@ export default function AuditPage() {
             disabled={isVerifyingChain}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-card border border-border hover:bg-accent text-xs font-semibold text-foreground transition-colors shadow-sm disabled:opacity-50"
           >
-            <ShieldCheck className={cn('w-4 h-4 text-emerald-400', isVerifyingChain && 'animate-spin')} />
+            <ShieldCheck className={cn('w-4 h-4 text-emerald-600 dark:text-emerald-400', isVerifyingChain && 'animate-spin')} />
             {isVerifyingChain ? 'Verifying Merkle Tree...' : 'Verify Cryptographic Integrity'}
           </button>
           <button
@@ -197,7 +198,7 @@ export default function AuditPage() {
           </div>
         </div>
 
-        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-mono font-semibold shrink-0">
+        <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-xs font-mono font-semibold shrink-0">
           <Radio className="w-3.5 h-3.5 animate-pulse" />
           <span>Ledger: HEALTHY</span>
         </div>
@@ -217,52 +218,64 @@ export default function AuditPage() {
         </div>
         <div className="stat-card">
           <p className="text-xs text-muted-foreground uppercase font-medium">Flagged Warnings</p>
-          <p className="text-2xl font-bold mt-1 text-amber-400 tabular-nums">8</p>
+          <p className="text-2xl font-bold mt-1 text-amber-600 dark:text-amber-400 tabular-nums">8</p>
           <p className="text-xs text-muted-foreground mt-1">Requires review</p>
         </div>
         <div className="stat-card">
           <p className="text-xs text-muted-foreground uppercase font-medium">Integrity Anchor</p>
-          <p className="text-2xl font-bold mt-1 text-emerald-400 tabular-nums font-mono">100%</p>
+          <p className="text-2xl font-bold mt-1 text-emerald-600 dark:text-emerald-400 tabular-nums font-mono">100%</p>
           <p className="text-xs text-muted-foreground mt-1">Zero block corruption</p>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="glass-card p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div className="glass-card p-3.5 sm:p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between relative z-20">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
           <input
             type="search"
             aria-label="Search audit entries"
             placeholder="Search by actor, action, student ID, or campus IP…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs bg-background/80 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50"
+            className="w-full h-9 pl-10 pr-3 text-xs bg-background/90 dark:bg-slate-900/75 border border-border/90 rounded-xl focus:outline-none focus-visible:shadow-none focus:ring-2 focus:ring-primary/20 focus:border-primary/60"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <select
+          <CustomSelect
+            ariaLabel="Filter by action type"
+            menuTitle="Audit Action Type"
             value={actionFilter}
-            onChange={(e) => setActionFilter(e.target.value)}
-            className="text-xs bg-background border border-input rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
-          >
-            <option value="all">All Action Types</option>
-            {actions.filter((a) => a !== 'all').map((act) => (
-              <option key={act} value={act}>{act}</option>
-            ))}
-          </select>
+            onChange={setActionFilter}
+            searchable
+            isActiveFilter={actionFilter !== 'all'}
+            options={[
+              { value: 'all', label: 'All Action Types', dotColor: 'cyan' },
+              ...actions.filter((a) => a !== 'all').map((act) => ({
+                value: act,
+                label: act,
+              })),
+            ]}
+            className="min-w-[185px]"
+            menuClassName="min-w-[260px]"
+          />
 
-          <select
+          <CustomSelect
+            ariaLabel="Filter by severity"
+            menuTitle="Event Severity"
             value={severityFilter}
-            onChange={(e) => setSeverityFilter(e.target.value)}
-            className="text-xs bg-background border border-input rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
-          >
-            <option value="all">All Severities</option>
-            <option value="success">Success</option>
-            <option value="warning">Warning</option>
-            <option value="critical">Critical</option>
-          </select>
+            onChange={setSeverityFilter}
+            align="right"
+            isActiveFilter={severityFilter !== 'all'}
+            options={[
+              { value: 'all', label: 'All Severities', dotColor: 'cyan' },
+              { value: 'success', label: 'Success', dotColor: 'emerald' },
+              { value: 'warning', label: 'Warning', dotColor: 'amber' },
+              { value: 'critical', label: 'Critical', dotColor: 'rose' },
+            ]}
+            className="min-w-[160px]"
+          />
         </div>
       </div>
 

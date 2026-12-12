@@ -9,6 +9,8 @@ interface AuthContextValue {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
+  setDisplayNameLocal: (displayName: string) => void;
   hasRole: (...roles: AuthUser['roles']) => boolean;
 }
 
@@ -54,11 +56,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const refreshUser = async () => {
+    if (!token) return;
+    const meRes = await api.get<AuthUser>('/auth/me');
+    setUser(meRes.data);
+  };
+
+  const setDisplayNameLocal = (displayName: string) => {
+    setUser((prev) => (prev ? { ...prev, display_name: displayName } : prev));
+  };
+
   const hasRole = (...roles: AuthUser['roles']) =>
     !!user && roles.some((r) => user.roles.includes(r));
 
   return (
-    <AuthContext.Provider value={{ user, token, isLoading, login, logout, hasRole }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isLoading,
+        login,
+        logout,
+        refreshUser,
+        setDisplayNameLocal,
+        hasRole,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

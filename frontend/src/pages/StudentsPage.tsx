@@ -6,12 +6,13 @@ import {
   Search, Filter, ChevronLeft, ChevronRight,
   AlertCircle, RefreshCw, Users, UserCheck,
   GraduationCap, Mail, UserPlus, Download, X,
-  CheckCircle2, Shield, ArrowUpRight
+  CheckCircle2, Shield, ArrowUpRight, Activity, RotateCcw
 } from 'lucide-react';
 import api from '@/lib/api';
 import type { PaginatedResponse, Student } from '@/types';
-import { getInitials } from '@/lib/utils';
+import { cn, getInitials } from '@/lib/utils';
 import { useSEO } from '@/hooks/useSEO';
+import { CustomSelect } from '@/components/ui/CustomSelect';
 
 function useDebounce<T>(value: T, delay: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -36,7 +37,8 @@ export default function StudentsPage() {
   const [yearFilter, setYearFilter] = useState('');
   const [sectionFilter, setSectionFilter] = useState('');
   const [enrollModalOpen, setEnrollModalOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [enrolledLocal, setEnrolledLocal] = useState<Student[]>([]);
+  const [toast, setToast] = useState<{ msg: string; type: 'success' | 'error' } | null>(null);
 
   // New Student Form State
   const [newStudent, setNewStudent] = useState({
@@ -67,16 +69,38 @@ export default function StudentsPage() {
     placeholderData: keepPreviousData,
   });
 
+  const showToast = (msg: string, type: 'success' | 'error' = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 4000);
+  };
+
+  const displayedItems = [...enrolledLocal, ...(data?.items ?? [])];
+  const totalStudentsCount = (data?.total ?? 0) + enrolledLocal.length;
   const totalPages = data ? Math.ceil(data.total / PAGE_SIZE) : 1;
 
   const handleEnrollSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newStudent.full_name || !newStudent.register_number || !newStudent.institutional_email) {
-      alert('Please fill all required student details.');
+      showToast('Please fill all required student details.', 'error');
       return;
     }
 
-    setToastMessage(`Student ${newStudent.full_name} enrolled successfully into Department Ledger.`);
+    const created: Student = {
+      id: `local-${Date.now()}`,
+      register_number: newStudent.register_number.toUpperCase(),
+      full_name: newStudent.full_name.trim(),
+      institutional_email: newStudent.institutional_email.trim().toLowerCase(),
+      academic_year: newStudent.academic_year,
+      section: newStudent.section,
+      department_id: 'dept-cse-cs',
+      is_active: true,
+      mentor_name: 'Assigned to CSE Mentor Group',
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+    };
+
+    setEnrolledLocal((prev) => [created, ...prev]);
+    showToast(`Student ${created.full_name} enrolled into Department Ledger.`);
     setEnrollModalOpen(false);
     setNewStudent({
       full_name: '',
@@ -85,13 +109,12 @@ export default function StudentsPage() {
       academic_year: 3,
       section: 'A',
     });
-    setTimeout(() => setToastMessage(null), 4000);
   };
 
   const handleExportCSV = () => {
-    const items = data?.items || [];
+    const items = displayedItems;
     if (items.length === 0) {
-      alert('No student records to export.');
+      showToast('No student records to export.', 'error');
       return;
     }
     const headers = ['Register Number', 'Full Name', 'Institutional Email', 'Academic Year', 'Section', 'Mentor Name'];
@@ -116,10 +139,17 @@ export default function StudentsPage() {
   return (
     <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* Toast Notification */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          <span>{toastMessage}</span>
+      {toast && (
+        <div
+          className={cn(
+            'fixed bottom-6 right-6 z-50 bg-card border px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in',
+            toast.type === 'error' ? 'border-rose-500/40 text-rose-700 dark:text-rose-300' : 'border-emerald-500/40 text-foreground'
+          )}
+        >
+          {toast.type === 'error'
+            ? <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            : <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />}
+          <span>{toast.msg}</span>
         </div>
       )}
 
@@ -131,7 +161,7 @@ export default function StudentsPage() {
             Student Cohort Directory
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Department of CSE (Cyber Security) • {data ? `${data.total} registered students` : 'Active academic records'}
+            Department of CSE (Cyber Security) • {totalStudentsCount > 0 ? `${totalStudentsCount} registered students` : 'Active academic records'}
           </p>
         </div>
 
@@ -154,79 +184,143 @@ export default function StudentsPage() {
       </div>
 
       {/* Quick Performance Ribbon */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div className="stat-card">
-          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Total Cohort</p>
-          <p className="text-2xl font-black text-foreground mt-1 tabular-nums">{data?.total || 128}</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Undergraduate Scholars</p>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="stat-card glow-cyan-card flex flex-col justify-between gap-3">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-indigo-600 to-blue-500 opacity-80" />
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-indigo-700 dark:text-indigo-300 font-mono font-bold">Total Cohort</p>
+              {isLoading ? (
+                <div className="skeleton h-8 w-14 rounded-md mt-1.5" />
+              ) : (
+                <p className="text-3xl font-extrabold text-foreground mt-1 tabular-nums font-mono">{totalStudentsCount}</p>
+              )}
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-indigo-500/12 border border-indigo-500/30 flex items-center justify-center text-indigo-700 dark:text-indigo-300 shrink-0">
+              <Users className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">Undergraduate Scholars</p>
         </div>
-        <div className="stat-card">
-          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Platform Monitored</p>
-          <p className="text-2xl font-black text-emerald-400 mt-1 tabular-nums">108</p>
-          <p className="text-[11px] text-emerald-500 font-medium mt-0.5">84.4% Telemetry Active</p>
+
+        <div className="stat-card glow-emerald-card flex flex-col justify-between gap-3">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-emerald-500 to-teal-500 opacity-80" />
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-mono font-bold">Shown on Page</p>
+              {isLoading ? (
+                <div className="skeleton h-8 w-14 rounded-md mt-1.5" />
+              ) : (
+                <p className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums font-mono">{displayedItems.length}</p>
+              )}
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
+              <Activity className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">Active Telemetry Sync</p>
         </div>
-        <div className="stat-card">
-          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Mentorship Reach</p>
-          <p className="text-2xl font-black text-primary mt-1 tabular-nums">100%</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Faculty Groups Assigned</p>
+
+        <div className="stat-card glow-purple-card flex flex-col justify-between gap-3">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-purple-500 to-indigo-500 opacity-80" />
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-purple-700 dark:text-purple-300 font-mono font-bold">Mentorship Reach</p>
+              <p className="text-3xl font-extrabold text-purple-700 dark:text-purple-300 mt-1 tabular-nums font-mono">100%</p>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-purple-500/12 border border-purple-500/30 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0">
+              <UserCheck className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">Faculty Groups Assigned</p>
         </div>
-        <div className="stat-card">
-          <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Curriculum Year</p>
-          <p className="text-2xl font-black text-amber-400 mt-1 tabular-nums">Year 1 - 4</p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">Sections A, B, C</p>
+
+        <div className="stat-card glow-amber-card flex flex-col justify-between gap-3">
+          <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-amber-500 to-orange-500 opacity-80" />
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-300 font-mono font-bold">Curriculum Year</p>
+              <p className="text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 tabular-nums font-mono">Year 1–4</p>
+            </div>
+            <div className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
+              <GraduationCap className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">Sections A, B, C, D</p>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="glass-card p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div className="glass-card p-3.5 sm:p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between relative z-20">
         <div className="relative flex-1 max-w-md">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
           <input
-            type="search"
+            type="text"
             aria-label="Search students"
             placeholder="Search by student name, register number, institutional email…"
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            className="w-full pl-10 pr-3 py-2 text-xs bg-background/80 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all placeholder:text-muted-foreground"
+            className="w-full h-9 pl-10 pr-8 text-xs bg-background/90 dark:bg-slate-900/75 border border-border/90 rounded-xl focus:outline-none focus-visible:shadow-none focus:ring-2 focus:ring-primary/20 focus:border-primary/60 transition-all placeholder:text-muted-foreground"
           />
+          {search && (
+            <button
+              type="button"
+              onClick={() => { setSearch(''); setPage(1); }}
+              aria-label="Clear search"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded text-muted-foreground hover:text-foreground"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground mr-0.5">
             <Filter className="w-3.5 h-3.5 text-primary" />
-            <span>Filter:</span>
+            <span>{displayedItems.length} / {totalStudentsCount}</span>
           </div>
 
-          <select
-            aria-label="Filter by year"
+          <CustomSelect
+            ariaLabel="Filter by year"
+            menuTitle="Academic Year"
             value={yearFilter}
-            onChange={(e) => { setYearFilter(e.target.value); setPage(1); }}
-            className="text-xs bg-background border border-input rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
-          >
-            <option value="">All Academic Years</option>
-            {[1, 2, 3, 4].map((y) => (
-              <option key={y} value={y}>Year {y}</option>
-            ))}
-          </select>
+            onChange={(val) => { setYearFilter(val); setPage(1); }}
+            isActiveFilter={yearFilter !== ''}
+            options={[
+              { value: '', label: 'All Academic Years', dotColor: 'cyan' },
+              { value: '1', label: 'Year 1', description: 'First year cohort' },
+              { value: '2', label: 'Year 2', description: 'Second year cohort' },
+              { value: '3', label: 'Year 3', description: 'Third year cohort' },
+              { value: '4', label: 'Year 4', description: 'Final year cohort' },
+            ]}
+            className="min-w-[168px]"
+          />
 
-          <select
-            aria-label="Filter by section"
+          <CustomSelect
+            ariaLabel="Filter by section"
+            menuTitle="Cohort Section"
             value={sectionFilter}
-            onChange={(e) => { setSectionFilter(e.target.value); setPage(1); }}
-            className="text-xs bg-background border border-input rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
-          >
-            <option value="">All Sections</option>
-            {['A', 'B', 'C', 'D'].map((s) => (
-              <option key={s} value={s}>Section {s}</option>
-            ))}
-          </select>
+            onChange={(val) => { setSectionFilter(val); setPage(1); }}
+            align="right"
+            isActiveFilter={sectionFilter !== ''}
+            options={[
+              { value: '', label: 'All Sections', dotColor: 'cyan' },
+              { value: 'A', label: 'Section A' },
+              { value: 'B', label: 'Section B' },
+              { value: 'C', label: 'Section C' },
+              { value: 'D', label: 'Section D' },
+            ]}
+            className="min-w-[148px]"
+          />
 
           {(search || yearFilter || sectionFilter) && (
             <button
+              type="button"
               onClick={() => { setSearch(''); setYearFilter(''); setSectionFilter(''); setPage(1); }}
-              className="text-xs text-primary hover:underline px-2"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-muted/60 hover:bg-accent border border-border/80 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
             >
-              Clear filters
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset
             </button>
           )}
         </div>
@@ -248,7 +342,7 @@ export default function StudentsPage() {
               <RefreshCw className="w-3.5 h-3.5" /> Reconnect
             </button>
           </div>
-        ) : data?.items.length === 0 ? (
+        ) : displayedItems.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-52 gap-3 text-muted-foreground p-6">
             <Users className="w-10 h-10 text-muted-foreground/50" />
             <p className="text-sm">No students match your query criteria.</p>
@@ -260,15 +354,14 @@ export default function StudentsPage() {
                 <tr>
                   <th>Student Identification</th>
                   <th>Institutional Email</th>
-                  <th>Cohort Year</th>
-                  <th>Section</th>
+                  <th>Cohort</th>
                   <th>Faculty Mentor</th>
                   <th>Account Status</th>
                   <th className="text-right">Action</th>
                 </tr>
               </thead>
               <tbody>
-                {data?.items.map((student) => (
+                {displayedItems.map((student) => (
                   <tr
                     key={student.id}
                     onClick={() => navigate(`/students/${student.id}`)}
@@ -278,49 +371,57 @@ export default function StudentsPage() {
                     aria-label={`View ${student.full_name}`}
                   >
                     <td>
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-primary/15 text-primary border border-primary/25 flex items-center justify-center font-bold text-xs shrink-0 group-hover:scale-105 transition-transform">
+                      <div className="flex items-center gap-3 min-w-[190px]">
+                        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary/20 to-primary/5 text-primary border border-primary/30 flex items-center justify-center font-bold text-xs shrink-0 group-hover:scale-105 transition-transform shadow-sm">
                           {getInitials(student.full_name)}
                         </div>
-                        <div>
-                          <p className="font-semibold text-foreground group-hover:text-primary transition-colors">{student.full_name}</p>
-                          <p className="font-mono text-[11px] text-muted-foreground">{student.register_number}</p>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-foreground group-hover:text-primary transition-colors whitespace-nowrap">
+                            {student.full_name}
+                          </p>
+                          <p className="font-mono text-[11px] text-muted-foreground whitespace-nowrap">
+                            {student.register_number}
+                          </p>
                         </div>
                       </div>
                     </td>
                     <td>
-                      <span className="text-muted-foreground font-mono text-xs flex items-center gap-1.5">
-                        <Mail className="w-3.5 h-3.5 text-muted-foreground/60" />
+                      <span className="text-muted-foreground font-mono text-xs inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <Mail className="w-3.5 h-3.5 text-muted-foreground/60 shrink-0" />
                         {student.institutional_email}
                       </span>
                     </td>
                     <td>
-                      <span className="inline-flex items-center px-2 py-0.5 rounded bg-muted font-semibold text-xs text-foreground">
-                        Year {student.academic_year}
-                      </span>
-                    </td>
-                    <td>
-                      <span className="font-mono text-xs font-semibold text-foreground">
-                        Sec {student.section}
-                      </span>
+                      <div className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-muted/80 dark:bg-white/5 border border-border/70 font-semibold text-xs text-foreground">
+                          Year {student.academic_year}
+                        </span>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-primary/10 border border-primary/20 font-mono text-[11px] font-bold text-primary">
+                          Sec {student.section}
+                        </span>
+                      </div>
                     </td>
                     <td className="text-xs">
                       {student.mentor_name ? (
-                        <span className="flex items-center gap-1.5 text-foreground font-medium">
-                          <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
-                          {student.mentor_name}
+                        <span
+                          title={student.mentor_name}
+                          className="inline-flex items-center gap-1.5 text-foreground font-medium max-w-[230px]"
+                        >
+                          <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span className="truncate">{student.mentor_name}</span>
                         </span>
                       ) : (
-                        <span className="text-amber-400 text-xs italic">Unassigned</span>
+                        <span className="text-amber-600 dark:text-amber-400 text-xs italic whitespace-nowrap">Unassigned</span>
                       )}
                     </td>
                     <td>
                       <span className={`badge ${student.is_active ? 'badge-verified' : 'badge-rejected'}`}>
+                        <span className={cn('w-1.5 h-1.5 rounded-full', student.is_active ? 'bg-emerald-500' : 'bg-rose-500')} />
                         {student.is_active ? 'Active Enrolled' : 'Inactive'}
                       </span>
                     </td>
                     <td className="text-right">
-                      <span className="text-xs text-primary font-semibold group-hover:underline inline-flex items-center gap-1">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-primary/[0.07] border border-primary/20 text-xs text-primary font-semibold group-hover:bg-primary group-hover:text-primary-foreground transition-colors whitespace-nowrap">
                         Dossier <ArrowUpRight className="w-3 h-3" />
                       </span>
                     </td>
@@ -418,28 +519,24 @@ export default function StudentsPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-foreground">Academic Year</label>
-                  <select
-                    value={newStudent.academic_year}
-                    onChange={(e) => setNewStudent({ ...newStudent, academic_year: Number(e.target.value) })}
-                    className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  >
-                    {[1, 2, 3, 4].map((y) => (
-                      <option key={y} value={y}>Year {y}</option>
-                    ))}
-                  </select>
+                  <CustomSelect
+                    ariaLabel="Academic Year"
+                    fullWidth
+                    value={String(newStudent.academic_year)}
+                    onChange={(val) => setNewStudent({ ...newStudent, academic_year: Number(val) })}
+                    options={[1, 2, 3, 4].map((y) => ({ value: String(y), label: `Year ${y}` }))}
+                  />
                 </div>
 
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-foreground">Section</label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="Section"
+                    fullWidth
                     value={newStudent.section}
-                    onChange={(e) => setNewStudent({ ...newStudent, section: e.target.value })}
-                    className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  >
-                    {['A', 'B', 'C', 'D'].map((s) => (
-                      <option key={s} value={s}>Section {s}</option>
-                    ))}
-                  </select>
+                    onChange={(val) => setNewStudent({ ...newStudent, section: val })}
+                    options={['A', 'B', 'C', 'D'].map((s) => ({ value: s, label: `Section ${s}` }))}
+                  />
                 </div>
               </div>
 

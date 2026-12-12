@@ -12,6 +12,7 @@ const ROUTE_LABELS: Record<string, string> = {
   'integrations': 'Integration Health',
   'audit': 'Audit Logs',
   'settings': 'Settings',
+  'profile': 'Account & Profile',
   'login': 'Sign In',
   '404': 'Not Found',
 };

@@ -1,11 +1,11 @@
-// HOD / Admin / Staff dashboard overview — Ultra-Premium Cyber Intelligence Command Center
+// HOD / Admin / Staff dashboard overview — Clean Executive Cyber Intelligence Command Center
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Users, Award, FileCheck, Globe, TrendingUp,
   AlertCircle, RefreshCw, ArrowRight,
-  FileText, Zap, Cpu, Flame, Radio, ShieldCheck
+  FileText, Zap, Cpu, Flame
 } from 'lucide-react';
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
@@ -31,33 +31,98 @@ const WEEKLY_TELEMETRY = [
 
 // Live telemetry stream events
 const LIVE_FEED = [
-  { id: '1', student: 'Dharun Kumar S', reg: '731622CSR021', action: 'Flagged Root on "Blue"', platform: 'TryHackMe', time: '2m ago', pts: '+120 pts', color: 'text-rose-400 bg-rose-500/10 border-rose-500/20' },
-  { id: '2', student: 'Kavitha R', reg: '731622CSR045', action: 'Solved "SQLi Challenge #4"', platform: 'HackTheBox', time: '14m ago', pts: '+80 pts', color: 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20' },
-  { id: '3', student: 'Arunmozhi Varman', reg: '731621CSR008', action: 'Solved "3Sum Closest (Medium)"', platform: 'LeetCode', time: '28m ago', pts: '+20 pts', color: 'text-amber-400 bg-amber-500/10 border-amber-500/20' },
-  { id: '4', student: 'Santhosh Kumar P', reg: '731623CSR089', action: 'Submitted AWS Security Certificate', platform: 'Evidence', time: '41m ago', pts: 'Audit Queue', color: 'text-sky-400 bg-sky-500/10 border-sky-500/20' },
+  {
+    id: '1',
+    student: 'Dharun Kumar S',
+    action: 'Flagged Root on "Blue"',
+    platform: 'TryHackMe',
+    time: '2m ago',
+    pts: '+120 pts',
+    color: 'text-rose-700 dark:text-rose-400 bg-rose-500/10 border-rose-500/25',
+  },
+  {
+    id: '2',
+    student: 'Kavitha R',
+    action: 'Solved "SQLi Challenge #4"',
+    platform: 'HackTheBox',
+    time: '14m ago',
+    pts: '+80 pts',
+    color: 'text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 border-emerald-500/25',
+  },
+  {
+    id: '3',
+    student: 'Arunmozhi Varman',
+    action: 'Solved "3Sum Closest (Medium)"',
+    platform: 'LeetCode',
+    time: '28m ago',
+    pts: '+20 pts',
+    color: 'text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-500/25',
+  },
+  {
+    id: '4',
+    student: 'Santhosh Kumar P',
+    action: 'Submitted AWS Security Certificate',
+    platform: 'Evidence',
+    time: '41m ago',
+    pts: 'Audit Queue',
+    color: 'text-sky-700 dark:text-sky-400 bg-sky-500/10 border-sky-500/25',
+  },
 ];
 
 // Skill domains matrix
 const SKILL_DOMAINS = [
-  { name: 'Web Application Security (OWASP Top 10)', score: 92, color: 'from-cyan-500 to-blue-500', text: 'text-cyan-400' },
-  { name: 'Network Penetration & Active Directory', score: 78, color: 'from-emerald-500 to-teal-500', text: 'text-emerald-400' },
-  { name: 'Applied Cryptography & Hash Analysis', score: 84, color: 'from-amber-500 to-orange-500', text: 'text-amber-400' },
-  { name: 'Binary Exploitation & Reverse Engineering', score: 66, color: 'from-purple-500 to-indigo-500', text: 'text-purple-400' },
-  { name: 'Cloud Infrastructure & API Hardening', score: 89, color: 'from-sky-500 to-cyan-500', text: 'text-sky-400' },
+  { name: 'Web Application Security (OWASP Top 10)', score: 92, color: 'from-indigo-600 to-blue-500', text: 'text-indigo-700 dark:text-indigo-300' },
+  { name: 'Network Penetration & Active Directory', score: 78, color: 'from-emerald-500 to-teal-500', text: 'text-emerald-700 dark:text-emerald-400' },
+  { name: 'Applied Cryptography & Hash Analysis', score: 84, color: 'from-amber-500 to-orange-500', text: 'text-amber-700 dark:text-amber-400' },
+  { name: 'Binary Exploitation & Reverse Engineering', score: 66, color: 'from-purple-500 to-indigo-500', text: 'text-purple-700 dark:text-purple-400' },
+  { name: 'Cloud Infrastructure & API Hardening', score: 89, color: 'from-blue-500 to-indigo-500', text: 'text-blue-700 dark:text-blue-300' },
 ];
 
 // Top student performers
 const TOP_STUDENTS = [
-  { rank: '1', name: 'Dharun Kumar S', reg: '731622CSR021', score: '4,820 pts', badge: 'Top 1% TryHackMe', tag: 'Gold', ring: 'border-amber-400/50 shadow-amber-500/20' },
-  { rank: '2', name: 'Dinesh Karthik M', reg: '731622CSR028', score: '4,110 pts', badge: '280 LeetCode Solved', tag: 'Silver', ring: 'border-slate-300/50 shadow-slate-300/20' },
-  { rank: '3', name: 'Harini V', reg: '731622CSR039', score: '3,450 pts', badge: '5 Verified Certs', tag: 'Bronze', ring: 'border-orange-400/50 shadow-orange-500/20' },
-  { rank: '4', name: 'Arunmozhi Varman M', reg: '731621CSR008', score: '3,120 pts', badge: 'CEH Certified', tag: 'Top Tier', ring: 'border-cyan-400/50 shadow-cyan-500/20' },
+  { rank: '1', name: 'Dharun Kumar S', reg: '731622CSR021', score: '4,820 pts', badge: 'Top 1% TryHackMe', tag: 'Gold', ring: 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300' },
+  { rank: '2', name: 'Dinesh Karthik M', reg: '731622CSR028', score: '4,110 pts', badge: '280 LeetCode Solved', tag: 'Silver', ring: 'border-slate-400/40 bg-slate-500/10 text-slate-700 dark:text-slate-300' },
+  { rank: '3', name: 'Harini V', reg: '731622CSR039', score: '3,450 pts', badge: '5 Verified Certs', tag: 'Bronze', ring: 'border-orange-500/40 bg-orange-500/10 text-orange-700 dark:text-orange-300' },
+  { rank: '4', name: 'Arunmozhi Varman M', reg: '731621CSR008', score: '3,120 pts', badge: 'CEH Certified', tag: 'Top Tier', ring: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-700 dark:text-cyan-300' },
 ];
+
+const KPI_THEMES = {
+  cyan: {
+    card: 'glow-cyan-card',
+    title: 'text-indigo-700 dark:text-indigo-300',
+    iconBox: 'bg-indigo-500/15 dark:bg-indigo-500/20 border-indigo-500/30 text-indigo-700 dark:text-indigo-300',
+    trend: 'text-indigo-700 dark:text-indigo-300',
+    bar: 'from-indigo-600 to-blue-500',
+  },
+  emerald: {
+    card: 'glow-emerald-card',
+    title: 'text-emerald-700 dark:text-emerald-300',
+    iconBox: 'bg-emerald-500/15 dark:bg-emerald-500/20 border-emerald-500/30 text-emerald-700 dark:text-emerald-300',
+    trend: 'text-emerald-700 dark:text-emerald-300',
+    bar: 'from-emerald-500 to-teal-500',
+  },
+  amber: {
+    card: 'glow-amber-card',
+    title: 'text-amber-700 dark:text-amber-300',
+    iconBox: 'bg-amber-500/15 dark:bg-amber-500/20 border-amber-500/30 text-amber-700 dark:text-amber-300',
+    trend: 'text-amber-700 dark:text-amber-300',
+    bar: 'from-amber-500 to-orange-500',
+  },
+  purple: {
+    card: 'glow-purple-card',
+    title: 'text-purple-700 dark:text-purple-300',
+    iconBox: 'bg-purple-500/15 dark:bg-purple-500/20 border-purple-500/30 text-purple-700 dark:text-purple-300',
+    trend: 'text-purple-700 dark:text-purple-300',
+    bar: 'from-purple-500 to-indigo-500',
+  },
+} as const;
 
 export default function OverviewPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [reportOpen, setReportOpen] = useState(false);
   const [syncToast, setSyncToast] = useState<string | null>(null);
+  const [isSyncing, setIsSyncing] = useState(false);
 
   useSEO({
     title: 'Department Overview & Security Intelligence',
@@ -74,17 +139,27 @@ export default function OverviewPage() {
     staleTime: 60_000,
   });
 
-  const handleTriggerSync = () => {
-    setSyncToast('Dispatched live telemetry poll across LeetCode, TryHackMe, and HTB.');
-    setTimeout(() => setSyncToast(null), 3500);
+  const handleTriggerSync = async () => {
+    setIsSyncing(true);
+    try {
+      await refetch();
+      setSyncToast('Department telemetry refreshed across active platform connectors.');
+    } finally {
+      setIsSyncing(false);
+      setTimeout(() => setSyncToast(null), 3500);
+    }
   };
 
   if (isLoading) {
     return (
       <div className="space-y-6 max-w-7xl mx-auto">
-        <div className="skeleton h-24 w-full rounded-2xl" />
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="skeleton h-32 w-full rounded-2xl" />
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
           {Array.from({ length: 4 }).map((_, i) => <div key={i} className="skeleton h-36 rounded-2xl" />)}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 skeleton h-80 rounded-2xl" />
+          <div className="skeleton h-80 rounded-2xl" />
         </div>
       </div>
     );
@@ -94,10 +169,10 @@ export default function OverviewPage() {
     return (
       <div className="flex flex-col items-center justify-center h-72 gap-4 text-muted-foreground glass-card max-w-md mx-auto p-6 text-center">
         <AlertCircle className="w-10 h-10 text-rose-500" />
-        <p className="text-sm font-semibold text-white">Failed to connect to department telemetry stream.</p>
+        <p className="text-sm font-semibold text-foreground">Failed to connect to department telemetry stream.</p>
         <button
           onClick={() => refetch()}
-          className="flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-lg bg-primary text-black hover:bg-primary/90 transition-colors shadow-md"
+          className="flex items-center gap-2 px-4 py-2 text-xs font-bold rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
         >
           <RefreshCw className="w-3.5 h-3.5" /> Reconnect Telemetry
         </button>
@@ -113,308 +188,265 @@ export default function OverviewPage() {
     ? Math.round((data.students_with_linked_platforms / data.total_active_students) * 100)
     : 100;
 
+  const kpiCards = [
+    {
+      key: 'students',
+      href: '/students',
+      theme: KPI_THEMES.cyan,
+      label: 'Active Students',
+      Icon: Users,
+      value: data.total_active_students ?? 0,
+      trend: 'CSE-CS Cohort',
+      TrendIcon: TrendingUp,
+      subtitle: 'Enrolled undergraduate roster',
+      progress: 100,
+    },
+    {
+      key: 'linked',
+      href: '/platforms',
+      theme: KPI_THEMES.emerald,
+      label: 'Platform Linked',
+      Icon: Globe,
+      value: data.students_with_linked_platforms ?? 0,
+      trend: `${coveragePct}% coverage`,
+      TrendIcon: TrendingUp,
+      subtitle: 'TryHackMe, HTB, LeetCode, Cisco',
+      progress: Math.min(100, coveragePct),
+    },
+    {
+      key: 'certs',
+      href: '/certifications',
+      theme: KPI_THEMES.amber,
+      label: 'Verified Certs',
+      Icon: Award,
+      value: data.verified_certificates ?? 0,
+      trend: 'Audited',
+      TrendIcon: Flame,
+      subtitle: 'Faculty-verified credentials',
+      progress: 85,
+    },
+    {
+      key: 'evidence',
+      href: '/evidence',
+      theme: KPI_THEMES.purple,
+      label: 'Pending Evidence',
+      Icon: FileCheck,
+      value: data.pending_evidence ?? 0,
+      trend: 'Review Queue',
+      TrendIcon: null,
+      subtitle: 'Awaiting faculty verification',
+      progress: data.pending_evidence > 0 ? 60 : 100,
+    },
+  ];
+
   return (
-    <div className="space-y-7 max-w-7xl mx-auto animate-fade-in pb-10">
+    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* Toast Notification */}
       {syncToast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-900/95 border border-primary/50 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in backdrop-blur-xl">
-          <Zap className="w-4 h-4 text-primary animate-pulse" />
-          <span>{syncToast}</span>
+        <div className="fixed bottom-6 right-6 z-50 popover-surface text-foreground px-4 py-3 rounded-xl flex items-center gap-2.5 text-xs animate-slide-in">
+          <div className="w-6 h-6 rounded-lg bg-primary/15 border border-primary/30 flex items-center justify-center text-primary shrink-0">
+            <Zap className="w-3.5 h-3.5" />
+          </div>
+          <span className="font-medium">{syncToast}</span>
         </div>
       )}
 
       {/* Executive Accreditation Modal */}
       <ExecutiveReportModal open={reportOpen} onClose={() => setReportOpen(false)} metrics={data} />
 
-      {/* Live Cyber Ops Ticker */}
-      <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-slate-900/80 border border-white/10 backdrop-blur-md overflow-hidden text-xs shadow-md">
-        <div className="flex items-center gap-1.5 shrink-0 font-mono font-bold text-cyan-400 bg-cyan-950/60 px-2.5 py-1 rounded-md border border-cyan-800/60">
-          <Radio className="w-3.5 h-3.5 animate-pulse text-cyan-400" />
-          <span>SOC DISPATCH</span>
-        </div>
-        <div className="flex items-center gap-6 overflow-x-auto font-mono text-[11px] text-slate-300">
-          <span className="flex items-center gap-1.5 shrink-0">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-            <strong className="text-white">INGESTION MESH:</strong> 8 LABS SYNCHRONIZED (14ms latency)
-          </span>
-          <span className="text-slate-600 shrink-0">•</span>
-          <span className="shrink-0 text-cyan-300">
-            <strong className="text-white">UPCOMING CTF:</strong> Tamil Nadu Cyber Shield 2026 (Live in 4d)
-          </span>
-          <span className="text-slate-600 shrink-0">•</span>
-          <span className="shrink-0 text-emerald-300 flex items-center gap-1">
-            <ShieldCheck className="w-3 h-3 text-emerald-400" />
-            <strong className="text-white">ANNA UNIV RANK:</strong> #1 CSE-CYBER DIVISION
-          </span>
-          <span className="text-slate-600 shrink-0">•</span>
-          <span className="shrink-0 text-amber-300">
-            <strong className="text-white">AUDIT STATUS:</strong> 100% Cryptographic Integrity
-          </span>
-        </div>
-      </div>
+      {/* Clean Executive Hero Banner */}
+      <div className="relative overflow-hidden glass-card p-6 sm:p-7">
+        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary/60 to-transparent pointer-events-none" />
+        <div className="absolute -top-24 -right-24 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-16 w-64 h-64 bg-emerald-500/[0.06] rounded-full blur-3xl pointer-events-none" />
 
-      {/* Hero Command Banner with Radiant Glows */}
-      <div className="relative overflow-hidden glass-card p-6 md:p-8 border border-primary/30">
-        <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-cyan-500/10 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-0 left-1/4 w-[400px] h-[400px] bg-emerald-500/10 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute -top-10 left-1/2 w-[300px] h-[300px] bg-purple-500/10 rounded-full blur-[90px] pointer-events-none" />
-
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[10px] font-mono font-bold tracking-wider uppercase shadow-[0_0_12px_rgba(6,182,212,0.25)]">
-                <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-                Live Defense Mesh
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+          <div className="space-y-2.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-[11px] font-mono font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                Academic Year 2026–27
               </span>
-              <span className="text-xs text-slate-300 font-mono">Academic Year 2026-27</span>
-              <span className="text-xs text-emerald-400 font-mono font-bold bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-400/30">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[11px] font-mono font-semibold">
                 Sync SLA: {syncRate}
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold heading-gradient">
-              Welcome back, {user?.display_name.split(' ')[0]}
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight heading-gradient">
+              Welcome back, {user?.display_name?.split(' ')[0] || 'Department'}
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Continuous skill monitoring, CTF problem solving telemetry, and cryptographic evidence verification for Department of Computer Science &amp; Engineering (Cyber Security).
+            <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+              Skill monitoring, CTF problem-solving telemetry, and evidence verification for the Department of CSE (Cyber Security).
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             <button
+              type="button"
               onClick={handleTriggerSync}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/90 border border-white/10 hover:border-cyan-400/50 text-white text-xs font-bold transition-all shadow-sm hover:bg-slate-700/80 active:scale-95"
+              disabled={isSyncing}
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-background/90 hover:bg-accent dark:bg-slate-800/90 dark:hover:bg-slate-700/80 border border-border dark:border-white/10 text-foreground dark:text-white text-xs font-semibold transition-all shadow-sm disabled:opacity-60"
             >
-              <Zap className="w-4 h-4 text-cyan-400" />
-              Live Sync
+              <RefreshCw className={cn('w-3.5 h-3.5 text-primary', isSyncing && 'animate-spin')} />
+              {isSyncing ? 'Refreshing...' : 'Refresh Sync'}
             </button>
             <button
+              type="button"
               onClick={() => setReportOpen(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800/90 border border-white/10 hover:border-emerald-400/50 text-white text-xs font-bold transition-all shadow-sm hover:bg-slate-700/80 active:scale-95"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-background/90 hover:bg-accent dark:bg-slate-800/90 dark:hover:bg-slate-700/80 border border-border dark:border-white/10 text-foreground dark:text-white text-xs font-semibold transition-all shadow-sm"
             >
-              <FileText className="w-4 h-4 text-emerald-400" />
+              <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               Accreditation Dossier
             </button>
             <Link
               to="/students"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-cyan-400 text-black hover:brightness-110 text-xs font-bold transition-all shadow-[0_0_20px_rgba(6,182,212,0.35)] hover:scale-[1.02] active:scale-95"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-all shadow-md shadow-primary/20"
             >
-              <Users className="w-4 h-4" />
+              <Users className="w-3.5 h-3.5" />
               Student Directory
-              <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
       </div>
 
-      {/* 4 Radiant KPI Telemetry Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: Cyan Glow */}
-        <div className="stat-card glow-cyan-card group">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold text-cyan-300 uppercase tracking-wider font-mono">
-              Active Enrolled Students
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 flex items-center justify-center transition-transform group-hover:scale-110 shadow-[0_0_12px_rgba(6,182,212,0.3)]">
-              <Users className="w-4 h-4" />
+      {/* 4 Symmetrical KPI Telemetry Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+        {kpiCards.map(({ key, href, theme, label, Icon, value, trend, TrendIcon, subtitle, progress }) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => navigate(href)}
+            className={cn('stat-card flex flex-col justify-between gap-4 group text-left w-full', theme.card)}
+          >
+            <div className={cn('absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r opacity-70 group-hover:opacity-100 transition-opacity', theme.bar)} />
+            <div className="flex items-start justify-between gap-3 w-full">
+              <div className="space-y-1">
+                <span className={cn('text-[11px] font-bold uppercase tracking-wider font-mono block', theme.title)}>
+                  {label}
+                </span>
+                <div className="flex items-baseline gap-2 pt-1">
+                  <p className="text-3xl font-extrabold text-foreground dark:text-white tabular-nums tracking-tight font-mono">
+                    {value}
+                  </p>
+                  <span className={cn('text-[11px] font-semibold flex items-center gap-0.5 font-mono', theme.trend)}>
+                    {TrendIcon && <TrendIcon className="w-3 h-3" />}
+                    {trend}
+                  </span>
+                </div>
+              </div>
+              <div className={cn('w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105', theme.iconBox)}>
+                <Icon className="w-4 h-4" />
+              </div>
             </div>
-          </div>
-          <div className="space-y-1">
-            <div className="flex items-baseline gap-2">
-              <p className="text-3xl font-extrabold text-white tabular-nums tracking-tight font-mono">
-                {data.total_active_students || 8}
-              </p>
-              <span className="text-[11px] text-cyan-300 font-bold flex items-center gap-0.5 font-mono">
-                <TrendingUp className="w-3 h-3" />
-                +8 enrolled
-              </span>
-            </div>
-            <p className="text-xs text-slate-300 font-medium">CSE (Cyber Security)</p>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-cyan-500/20 space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] font-mono text-cyan-200">
-              <span>Department Cohort</span>
-              <span className="font-bold">100%</span>
-            </div>
-            <div className="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
-              <div className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 w-full shadow-[0_0_8px_#22d3ee]" />
-            </div>
-          </div>
-        </div>
 
-        {/* Card 2: Emerald Glow */}
-        <div className="stat-card glow-emerald-card group">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider font-mono">
-              Platform Linked Roster
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center transition-transform group-hover:scale-110 shadow-[0_0_12px_rgba(16,185,129,0.3)]">
-              <Globe className="w-4 h-4" />
+            <div className="space-y-2 w-full">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-xs text-muted-foreground dark:text-slate-300 truncate">{subtitle}</p>
+                <span className="text-[10px] font-mono font-semibold text-muted-foreground shrink-0">{progress}%</span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-800/80 overflow-hidden">
+                <div
+                  className={cn('h-full rounded-full bg-gradient-to-r transition-all duration-700', theme.bar)}
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
             </div>
-          </div>
-          <div className="space-y-1">
-            <div className="flex items-baseline gap-2">
-              <p className="text-3xl font-extrabold text-white tabular-nums tracking-tight font-mono">
-                {data.students_with_linked_platforms || 8}
-              </p>
-              <span className="text-[11px] text-emerald-300 font-bold flex items-center gap-0.5 font-mono">
-                <TrendingUp className="w-3 h-3" />
-                100% active
-              </span>
-            </div>
-            <p className="text-xs text-slate-300 font-medium">{coveragePct}% institutional coverage</p>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-emerald-500/20 space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] font-mono text-emerald-200">
-              <span>Coverage Target</span>
-              <span className="font-bold">{coveragePct}%</span>
-            </div>
-            <div className="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
-              <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 w-full shadow-[0_0_8px_#34d399]" />
-            </div>
-          </div>
-        </div>
-
-        {/* Card 3: Amber Glow */}
-        <div className="stat-card glow-amber-card group">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider font-mono">
-              Verified Certifications
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center transition-transform group-hover:scale-110 shadow-[0_0_12px_rgba(245,158,11,0.3)]">
-              <Award className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="space-y-1">
-            <div className="flex items-baseline gap-2">
-              <p className="text-3xl font-extrabold text-white tabular-nums tracking-tight font-mono">
-                {data.verified_certificates || 5}
-              </p>
-              <span className="text-[11px] text-amber-300 font-bold flex items-center gap-0.5 font-mono">
-                <Flame className="w-3 h-3 text-amber-400" />
-                +14% mo
-              </span>
-            </div>
-            <p className="text-xs text-slate-300 font-medium">TryHackMe, HTB, Cisco</p>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-amber-500/20 space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] font-mono text-amber-200">
-              <span>Verified Rate</span>
-              <span className="font-bold">85%</span>
-            </div>
-            <div className="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
-              <div className="h-full rounded-full bg-gradient-to-r from-amber-400 to-orange-500 w-[85%] shadow-[0_0_8px_#fbbf24]" />
-            </div>
-          </div>
-        </div>
-
-        {/* Card 4: Purple Glow */}
-        <div className="stat-card glow-purple-card group">
-          <div className="flex items-center justify-between mb-3">
-            <span className="text-[11px] font-bold text-purple-300 uppercase tracking-wider font-mono">
-              Pending Evidence Queue
-            </span>
-            <div className="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/40 text-purple-300 flex items-center justify-center transition-transform group-hover:scale-110 shadow-[0_0_12px_rgba(139,92,246,0.3)]">
-              <FileCheck className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="space-y-1">
-            <div className="flex items-baseline gap-2">
-              <p className="text-3xl font-extrabold text-white tabular-nums tracking-tight font-mono">
-                {data.pending_evidence || 3}
-              </p>
-              <span className="text-[11px] text-purple-300 font-bold flex items-center gap-0.5 font-mono">
-                Audit Desk
-              </span>
-            </div>
-            <p className="text-xs text-slate-300 font-medium">Pending faculty audit</p>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-purple-500/20 space-y-1.5">
-            <div className="flex items-center justify-between text-[10px] font-mono text-purple-200">
-              <span>Queue Status</span>
-              <span className="font-bold">Active</span>
-            </div>
-            <div className="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
-              <div className="h-full rounded-full bg-gradient-to-r from-purple-400 to-indigo-500 w-[60%] shadow-[0_0_8px_#a78bfa]" />
-            </div>
-          </div>
-        </div>
+          </button>
+        ))}
       </div>
 
-      {/* Row 2: Real-Time CTF Activity Area Chart + Live SOC Feed */}
+      {/* Row 2: Weekly Telemetry Area Chart + Live Ingestion Stream */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Weekly Telemetry Area Chart */}
-        <div className="lg:col-span-2 glass-card p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
+        <div className="lg:col-span-2 glass-card p-6 flex flex-col justify-between gap-4">
+          <div className="flex flex-wrap items-start justify-between gap-4 pb-3.5 border-b border-border dark:border-white/[0.06]">
             <div>
-              <h2 className="section-title text-white flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-cyan-400" />
+              <h2 className="section-title flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-primary" />
                 Weekly Problem Solving &amp; CTF Telemetry
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-1">
                 Aggregated student solves and points across LeetCode, TryHackMe, and HTB.
               </p>
             </div>
-            <span className="text-xs font-mono font-bold text-cyan-300 bg-cyan-500/10 px-2.5 py-1 rounded-lg border border-cyan-400/30">
-              +38% vs prev week
-            </span>
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
+                <span className="w-2 h-2 rounded-full bg-[#3154f5]" />
+                Points
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground">
+                <span className="w-2 h-2 rounded-full bg-[#10b981]" />
+                Solves
+              </span>
+              <span className="text-xs font-mono font-bold text-primary bg-primary/10 px-2.5 py-1 rounded-lg border border-primary/25 shrink-0">
+                +38% vs prev week
+              </span>
+            </div>
           </div>
 
-          <div className="pt-2">
-            <ResponsiveContainer width="100%" height={260}>
-              <AreaChart data={WEEKLY_TELEMETRY} margin={{ top: 12, right: 12, left: -20, bottom: 0 }}>
+          <div className="pt-1">
+            <ResponsiveContainer width="100%" height={270}>
+              <AreaChart data={WEEKLY_TELEMETRY} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
                 <defs>
                   <linearGradient id="cyanArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.4} />
-                    <stop offset="95%" stopColor="#06b6d4" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#4f6ef7" stopOpacity={0.32} />
+                    <stop offset="95%" stopColor="#4f6ef7" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="emeraldArea" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.3} />
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.22} />
                     <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.05)" vertical={false} />
-                <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#94a3b8' }} tickLine={false} axisLine={false} />
-                <YAxis tick={{ fontSize: 11, fill: '#94a3b8' }} tickLine={false} axisLine={false} />
+                <CartesianGrid strokeDasharray="3 3" className="stroke-border/60 dark:stroke-white/10" vertical={false} />
+                <XAxis dataKey="day" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} axisLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} axisLine={false} />
                 <Tooltip
                   contentStyle={{
-                    background: 'rgba(3, 7, 18, 0.95)',
-                    backdropFilter: 'blur(16px)',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
+                    background: 'hsl(var(--card))',
+                    border: '1px solid hsl(var(--border))',
                     borderRadius: 12,
                     fontSize: 12,
-                    color: '#f8fafc',
-                    boxShadow: '0 12px 35px rgba(0,0,0,0.8)',
+                    color: 'hsl(var(--foreground))',
+                    boxShadow: '0 10px 25px -5px rgba(15, 23, 42, 0.2)',
                   }}
                 />
-                <Area type="monotone" dataKey="points" stroke="#06b6d4" strokeWidth={2.5} fillOpacity={1} fill="url(#cyanArea)" />
-                <Area type="monotone" dataKey="problems" stroke="#10b981" strokeWidth={2} fillOpacity={1} fill="url(#emeraldArea)" />
+                <Area type="monotone" dataKey="points" name="Points" stroke="#3154f5" strokeWidth={2.25} fillOpacity={1} fill="url(#cyanArea)" />
+                <Area type="monotone" dataKey="problems" name="Problems Solved" stroke="#10b981" strokeWidth={2} fillOpacity={1} fill="url(#emeraldArea)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </div>
 
-        {/* Live SOC Activity Stream */}
-        <div className="glass-card p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
+        {/* Live Ingestion Stream */}
+        <div className="glass-card p-6 flex flex-col justify-between gap-4">
+          <div className="flex items-center justify-between pb-3.5 border-b border-border dark:border-white/[0.06]">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-              <h2 className="section-title text-white">Live Ingestion Stream</h2>
+              <span className="relative flex h-2 w-2">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+              </span>
+              <h2 className="section-title">Live Ingestion Stream</h2>
             </div>
-            <span className="text-[10px] font-mono text-slate-400">REAL-TIME</span>
+            <span className="text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-full font-bold">
+              LIVE
+            </span>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5 flex-1">
             {LIVE_FEED.map((feed) => (
-              <div key={feed.id} className="p-3 rounded-xl bg-slate-900/60 border border-white/[0.05] hover:border-cyan-400/30 transition-all space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-white truncate max-w-[150px]">{feed.student}</span>
-                  <span className={cn('text-[10px] font-mono px-2 py-0.5 rounded-full border font-bold', feed.color)}>
+              <div
+                key={feed.id}
+                className="p-3 rounded-xl bg-muted/45 dark:bg-slate-900/60 border border-border/80 dark:border-white/[0.06] hover:border-primary/35 transition-colors space-y-1"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-foreground truncate">{feed.student}</span>
+                  <span className={cn('text-[10px] font-mono px-2 py-0.5 rounded-full border font-semibold shrink-0', feed.color)}>
                     {feed.pts}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-300">{feed.action}</p>
-                <div className="flex items-center justify-between text-[10px] text-slate-400 font-mono pt-0.5">
+                <p className="text-[11px] text-muted-foreground dark:text-slate-300 truncate">{feed.action}</p>
+                <div className="flex items-center justify-between text-[10px] text-muted-foreground/80 font-mono">
                   <span>{feed.platform}</span>
                   <span>{feed.time}</span>
                 </div>
@@ -424,9 +456,9 @@ export default function OverviewPage() {
 
           <Link
             to="/evidence"
-            className="w-full mt-2 py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+            className="w-full py-2.5 px-3 rounded-xl bg-secondary hover:bg-accent dark:bg-slate-800/80 dark:hover:bg-slate-700 border border-border text-foreground text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
           >
-            Open Full Verification Log <ArrowRight className="w-3.5 h-3.5" />
+            Open Verification Queue <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
@@ -434,29 +466,27 @@ export default function OverviewPage() {
       {/* Row 3: Competency Skill Domains + Student Leaderboard */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Department Skill Domains Matrix */}
-        <div className="glass-card p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
-            <div>
-              <h2 className="section-title text-white flex items-center gap-2">
-                <Cpu className="w-4 h-4 text-cyan-400" />
-                Department Skill Domain Competency
-              </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Benchmarked against NAAC Criterion 2 &amp; NBA Programme Outcomes.
-              </p>
-            </div>
+        <div className="glass-card p-6 space-y-5">
+          <div className="pb-3.5 border-b border-border dark:border-white/[0.06]">
+            <h2 className="section-title flex items-center gap-2">
+              <Cpu className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+              Department Skill Domain Competency
+            </h2>
+            <p className="text-xs text-muted-foreground mt-1">
+              Benchmarked against NAAC Criterion 2 &amp; NBA Programme Outcomes.
+            </p>
           </div>
 
-          <div className="space-y-4 pt-1">
+          <div className="space-y-4">
             {SKILL_DOMAINS.map((domain) => (
               <div key={domain.name} className="space-y-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-200 font-medium">{domain.name}</span>
-                  <span className={cn('font-mono font-bold', domain.text)}>{domain.score}%</span>
+                <div className="flex items-center justify-between text-xs gap-2">
+                  <span className="text-foreground font-medium">{domain.name}</span>
+                  <span className={cn('font-mono font-bold shrink-0', domain.text)}>{domain.score}%</span>
                 </div>
-                <div className="w-full h-2 rounded-full bg-slate-900 border border-white/[0.05] overflow-hidden">
+                <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-900 border border-border/60 dark:border-white/[0.05] overflow-hidden">
                   <div
-                    className={cn('h-full rounded-full bg-gradient-to-r transition-all duration-700 shadow-sm', domain.color)}
+                    className={cn('h-full rounded-full bg-gradient-to-r transition-all duration-700', domain.color)}
                     style={{ width: `${domain.score}%` }}
                   />
                 </div>
@@ -466,45 +496,49 @@ export default function OverviewPage() {
         </div>
 
         {/* Student Hall of Fame & Leaderboard */}
-        <div className="glass-card p-6 space-y-4">
-          <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
+        <div className="glass-card p-6 space-y-5">
+          <div className="flex items-center justify-between pb-3.5 border-b border-border dark:border-white/[0.06]">
             <div>
-              <h2 className="section-title text-white flex items-center gap-2">
-                <Award className="w-4 h-4 text-amber-400" />
+              <h2 className="section-title flex items-center gap-2">
+                <Award className="w-4 h-4 text-amber-500 dark:text-amber-400" />
                 Student Cyber Leaderboard
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Top performing student hackers ranked by cross-platform score.
+              <p className="text-xs text-muted-foreground mt-1">
+                Top performing students ranked by cross-platform score.
               </p>
             </div>
-            <Link to="/students" className="text-xs text-primary font-bold hover:underline flex items-center gap-1 font-mono">
+            <Link to="/students" className="text-xs text-primary font-semibold hover:underline flex items-center gap-1 font-mono shrink-0">
               All Students <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           <div className="space-y-2.5">
             {TOP_STUDENTS.map((st) => (
-              <div
+              <button
+                type="button"
                 key={st.rank}
-                className="p-3 rounded-xl bg-slate-900/60 border border-white/[0.06] hover:border-primary/40 transition-all flex items-center justify-between"
+                onClick={() => navigate('/students')}
+                className="w-full text-left p-3 rounded-xl bg-muted/45 dark:bg-slate-900/60 border border-border/80 dark:border-white/[0.06] hover:border-primary/40 transition-colors flex items-center justify-between gap-3"
               >
-                <div className="flex items-center gap-3">
-                  <div className={cn('w-7 h-7 rounded-lg border flex items-center justify-center font-mono font-extrabold text-xs shadow-md', st.ring, 'bg-slate-800 text-white')}>
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className={cn('w-8 h-8 rounded-lg border flex items-center justify-center font-mono font-extrabold text-xs shrink-0', st.ring)}>
                     #{st.rank}
                   </div>
-                  <div>
-                    <p className="text-xs font-bold text-white">{st.name}</p>
-                    <p className="text-[10px] text-slate-400 font-mono">{st.reg} • <span className="text-cyan-300 font-medium">{st.badge}</span></p>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-foreground truncate">{st.name}</p>
+                    <p className="text-[11px] text-muted-foreground font-mono truncate">
+                      {st.reg} • <span className="text-cyan-700 dark:text-cyan-300 font-medium">{st.badge}</span>
+                    </p>
                   </div>
                 </div>
 
-                <div className="text-right">
-                  <p className="font-mono text-xs font-extrabold text-white">{st.score}</p>
-                  <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-slate-300 font-semibold uppercase">
+                <div className="text-right shrink-0">
+                  <p className="font-mono text-xs font-extrabold text-foreground">{st.score}</p>
+                  <span className="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-secondary dark:bg-white/5 border border-border/60 dark:border-transparent text-secondary-foreground dark:text-slate-300 font-semibold uppercase">
                     {st.tag}
                   </span>
                 </div>
-              </div>
+              </button>
             ))}
           </div>
         </div>

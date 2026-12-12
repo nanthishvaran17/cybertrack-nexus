@@ -147,6 +147,40 @@ class Department(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
     students: Mapped[list["Student"]] = relationship("Student", back_populates="department")
+    settings: Mapped["DepartmentSettings | None"] = relationship(
+        "DepartmentSettings",
+        back_populates="department",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+
+
+class DepartmentSettings(Base):
+    __tablename__ = "department_settings"
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=_uuid)
+    department_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("departments.id", ondelete="CASCADE"),
+        nullable=False,
+        unique=True,
+    )
+    academic_year: Mapped[str] = mapped_column(String(32), nullable=False, default="2026-2027")
+    min_thm_rooms: Mapped[int] = mapped_column(Integer, nullable=False, default=25)
+    min_leetcode: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
+    min_certificates: Mapped[int] = mapped_column(Integer, nullable=False, default=2)
+    auto_flag_days: Mapped[int] = mapped_column(Integer, nullable=False, default=14)
+    sync_frequency_hours: Mapped[int] = mapped_column(Integer, nullable=False, default=6)
+    webhook_ingestion_token: Mapped[str] = mapped_column(String(128), nullable=False)
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
+    )
+
+    department: Mapped["Department"] = relationship("Department", back_populates="settings")
 
 
 # ─── students ────────────────────────────────────────────────────────────────

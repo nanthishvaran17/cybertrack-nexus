@@ -4,6 +4,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { AppShell } from '@/components/layout/AppShell';
+import { applyTheme, getInitialTheme } from '@/hooks/useTheme';
 
 // Code-split route components to shrink JavaScript bundles
 const LoginPage = lazy(() => import('@/pages/LoginPage'));
@@ -38,12 +39,7 @@ function PageLoader() {
 
 function ThemeInit() {
   useEffect(() => {
-    const saved = localStorage.getItem('ctn_theme');
-    if (saved === 'light') {
-      document.documentElement.classList.remove('dark');
-    } else {
-      document.documentElement.classList.add('dark');
-    }
+    applyTheme(getInitialTheme());
   }, []);
   return null;
 }

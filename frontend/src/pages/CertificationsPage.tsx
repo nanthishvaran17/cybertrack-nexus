@@ -2,9 +2,11 @@ import { useState, useMemo } from 'react';
 import {
   Award, Search, CheckCircle2, Clock, XCircle,
   Download, ShieldCheck, FileText, Plus, X,
-  Shield, Hash
+  Shield, Hash, Filter, Building2, RotateCcw
 } from 'lucide-react';
 import { useSEO } from '@/hooks/useSEO';
+import { CustomSelect, type CustomSelectOption } from '@/components/ui/CustomSelect';
+import { cn } from '@/lib/utils';
 
 interface CertificateRecord {
   id: string;
@@ -154,9 +156,78 @@ export default function CertificationsPage() {
   });
 
   const issuers = useMemo(() => {
-    const list = Array.from(new Set(certificates.map((c) => c.issuer)));
-    return ['all', ...list];
+    const counts = new Map<string, number>();
+    certificates.forEach((c) => {
+      counts.set(c.issuer, (counts.get(c.issuer) ?? 0) + 1);
+    });
+    return Array.from(counts.entries());
   }, [certificates]);
+
+  const statusOptions = useMemo<CustomSelectOption<'all' | 'verified' | 'awaiting' | 'rejected'>[]>(
+    () => [
+      {
+        value: 'all',
+        label: 'All Statuses',
+        description: 'Show every submitted credential',
+        badge: certificates.length,
+        dotColor: 'cyan',
+      },
+      {
+        value: 'verified',
+        label: 'Verified only',
+        description: 'Approved by faculty board',
+        badge: certificates.filter((c) => c.verification_status === 'verified').length,
+        dotColor: 'emerald',
+      },
+      {
+        value: 'awaiting',
+        label: 'Awaiting review',
+        description: 'Pending verification queue',
+        badge: certificates.filter((c) => c.verification_status === 'awaiting').length,
+        dotColor: 'amber',
+      },
+      {
+        value: 'rejected',
+        label: 'Rejected',
+        description: 'Invalid or duplicate proof',
+        badge: certificates.filter((c) => c.verification_status === 'rejected').length,
+        dotColor: 'rose',
+      },
+    ],
+    [certificates]
+  );
+
+  const issuerOptions = useMemo<CustomSelectOption<string>[]>(
+    () => [
+      {
+        value: 'all',
+        label: 'All Issuers',
+        description: 'Every certification authority',
+        badge: certificates.length,
+        icon: <Building2 className="w-3.5 h-3.5" />,
+      },
+      ...issuers.map(([issuer, count]) => ({
+        value: issuer,
+        label: issuer,
+        badge: count,
+        icon: <Award className="w-3.5 h-3.5" />,
+      })),
+    ],
+    [certificates.length, issuers]
+  );
+
+  const modalIssuerOptions: CustomSelectOption<string>[] = useMemo(
+    () => [
+      { value: 'TryHackMe', label: 'TryHackMe', description: 'Offensive & Defensive Paths' },
+      { value: 'HackTheBox Academy', label: 'HackTheBox Academy', description: 'Penetration Testing Modules' },
+      { value: 'Cisco Networking Academy', label: 'Cisco Networking Academy', description: 'Network & Cyber Essentials' },
+      { value: 'CompTIA', label: 'CompTIA', description: 'Security+ / CySA+ Credentials' },
+      { value: 'EC-Council', label: 'EC-Council', description: 'CEH & Ethical Hacking' },
+      { value: 'Amazon Web Services', label: 'Amazon Web Services', description: 'Cloud Security Specialty' },
+      { value: 'Coursera / Codered', label: 'Coursera / Codered', description: 'Verified Course Certificates' },
+    ],
+    []
+  );
 
   const filtered = useMemo(() => {
     return certificates.filter((item) => {
@@ -248,7 +319,7 @@ export default function CertificationsPage() {
       {/* Toast */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -319,7 +390,7 @@ export default function CertificationsPage() {
           <div className="mt-4 pt-3 border-t border-border/60 animate-fade-in">
             {verifyResult.found && verifyResult.cert ? (
               <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between text-xs">
-                <div className="flex items-center gap-2.5 text-emerald-400">
+                <div className="flex items-center gap-2.5 text-emerald-700 dark:text-emerald-400">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>
                     <strong>Authentic Credential Verified:</strong> {verifyResult.cert.title} awarded to {verifyResult.cert.student_name} ({verifyResult.cert.register_number}) by {verifyResult.cert.issuer}.
@@ -328,7 +399,7 @@ export default function CertificationsPage() {
                 <button onClick={() => setVerifyResult(null)} className="text-xs text-muted-foreground hover:text-foreground">✕</button>
               </div>
             ) : (
-              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between text-xs text-rose-400">
+              <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 flex items-center justify-between text-xs text-rose-700 dark:text-rose-400">
                 <div className="flex items-center gap-2.5">
                   <XCircle className="w-4 h-4 shrink-0" />
                   <span>No matching cryptographic record found in institutional ledger for &ldquo;{verifyInput}&rdquo;.</span>
@@ -340,14 +411,28 @@ export default function CertificationsPage() {
         )}
       </div>
 
-      {/* Metric Stat Cards */}
+      {/* Interactive Metric Stat Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="stat-card">
+        <button
+          type="button"
+          onClick={() => setStatusFilter('all')}
+          className={cn(
+            'stat-card text-left transition-all',
+            statusFilter === 'all' && 'ring-2 ring-primary/35 border-primary/50'
+          )}
+        >
           <p className="text-xs text-muted-foreground font-medium uppercase">Total Submitted</p>
           <p className="text-2xl font-bold mt-1 tabular-nums">{stats.total}</p>
-          <p className="text-xs text-muted-foreground mt-1">Across 8 issuers</p>
-        </div>
-        <div className="stat-card border-emerald-500/20 bg-emerald-500/5">
+          <p className="text-xs text-muted-foreground mt-1">Across {issuers.length} issuers</p>
+        </button>
+        <button
+          type="button"
+          onClick={() => setStatusFilter(statusFilter === 'verified' ? 'all' : 'verified')}
+          className={cn(
+            'stat-card text-left border-emerald-500/20 bg-emerald-500/5 transition-all',
+            statusFilter === 'verified' && 'ring-2 ring-emerald-500/40 border-emerald-500/60'
+          )}
+        >
           <div className="flex items-center justify-between">
             <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium uppercase">Verified</p>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
@@ -358,8 +443,15 @@ export default function CertificationsPage() {
           <p className="text-xs text-muted-foreground mt-1">
             {Math.round((stats.verified / stats.total) * 100)}% Verified Rate
           </p>
-        </div>
-        <div className="stat-card border-amber-500/20 bg-amber-500/5">
+        </button>
+        <button
+          type="button"
+          onClick={() => setStatusFilter(statusFilter === 'awaiting' ? 'all' : 'awaiting')}
+          className={cn(
+            'stat-card text-left border-amber-500/20 bg-amber-500/5 transition-all',
+            statusFilter === 'awaiting' && 'ring-2 ring-amber-500/40 border-amber-500/60'
+          )}
+        >
           <div className="flex items-center justify-between">
             <p className="text-xs text-amber-600 dark:text-amber-400 font-medium uppercase">Awaiting</p>
             <Clock className="w-4 h-4 text-amber-500" />
@@ -368,8 +460,15 @@ export default function CertificationsPage() {
             {stats.awaiting}
           </p>
           <p className="text-xs text-muted-foreground mt-1">Pending faculty review</p>
-        </div>
-        <div className="stat-card border-red-500/20 bg-red-500/5">
+        </button>
+        <button
+          type="button"
+          onClick={() => setStatusFilter(statusFilter === 'rejected' ? 'all' : 'rejected')}
+          className={cn(
+            'stat-card text-left border-red-500/20 bg-red-500/5 transition-all',
+            statusFilter === 'rejected' && 'ring-2 ring-rose-500/40 border-rose-500/60'
+          )}
+        >
           <div className="flex items-center justify-between">
             <p className="text-xs text-red-600 dark:text-red-400 font-medium uppercase">Rejected</p>
             <XCircle className="w-4 h-4 text-red-500" />
@@ -378,47 +477,69 @@ export default function CertificationsPage() {
             {stats.rejected}
           </p>
           <p className="text-xs text-muted-foreground mt-1">Invalid or duplicate</p>
-        </div>
+        </button>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="glass-card p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+      <div className="glass-card p-3.5 sm:p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between relative z-20">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
           <input
             type="search"
             aria-label="Search certifications"
             placeholder="Search by student, register number, title, or credential ID…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 text-xs bg-background/80 border border-input rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all placeholder:text-muted-foreground"
+            className="w-full h-9 pl-10 pr-3 text-xs bg-background/90 dark:bg-slate-900/75 border border-border/90 rounded-xl focus:outline-none focus-visible:shadow-none focus:ring-2 focus:ring-primary/20 focus:border-primary/60 transition-all placeholder:text-muted-foreground"
           />
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <select
-            aria-label="Filter by verification status"
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-            className="text-xs bg-background border border-input rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
-          >
-            <option value="all">All Statuses</option>
-            <option value="verified">Verified only</option>
-            <option value="awaiting">Awaiting review</option>
-            <option value="rejected">Rejected</option>
-          </select>
+          <div className="hidden sm:flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground mr-1">
+            <Filter className="w-3.5 h-3.5 text-primary" />
+            <span>
+              {filtered.length} / {certificates.length}
+            </span>
+          </div>
 
-          <select
-            aria-label="Filter by issuing body"
+          <CustomSelect
+            ariaLabel="Filter by verification status"
+            menuTitle="Verification Status"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={statusOptions}
+            isActiveFilter={statusFilter !== 'all'}
+            className="min-w-[175px]"
+            menuClassName="min-w-[260px]"
+          />
+
+          <CustomSelect
+            ariaLabel="Filter by issuing body"
+            menuTitle="Issuing Authority"
             value={issuerFilter}
-            onChange={(e) => setIssuerFilter(e.target.value)}
-            className="text-xs bg-background border border-input rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary/50"
-          >
-            <option value="all">All Issuers</option>
-            {issuers.filter((i) => i !== 'all').map((iss) => (
-              <option key={iss} value={iss}>{iss}</option>
-            ))}
-          </select>
+            onChange={setIssuerFilter}
+            options={issuerOptions}
+            searchable
+            align="right"
+            isActiveFilter={issuerFilter !== 'all'}
+            className="min-w-[190px]"
+            menuClassName="min-w-[270px]"
+          />
+
+          {(search || statusFilter !== 'all' || issuerFilter !== 'all') && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearch('');
+                setStatusFilter('all');
+                setIssuerFilter('all');
+              }}
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-muted/60 hover:bg-accent border border-border/80 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset
+            </button>
+          )}
         </div>
       </div>
 
@@ -647,19 +768,13 @@ export default function CertificationsPage() {
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-foreground">Issuing Authority</label>
-                  <select
+                  <CustomSelect
+                    ariaLabel="Issuing Authority"
+                    fullWidth
                     value={newCert.issuer}
-                    onChange={(e) => setNewCert({ ...newCert, issuer: e.target.value })}
-                    className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-                  >
-                    <option value="TryHackMe">TryHackMe</option>
-                    <option value="HackTheBox Academy">HackTheBox Academy</option>
-                    <option value="Cisco Networking Academy">Cisco Networking Academy</option>
-                    <option value="CompTIA">CompTIA</option>
-                    <option value="EC-Council">EC-Council</option>
-                    <option value="Amazon Web Services">Amazon Web Services</option>
-                    <option value="Coursera / Codered">Coursera / Codered</option>
-                  </select>
+                    onChange={(val) => setNewCert({ ...newCert, issuer: val })}
+                    options={modalIssuerOptions}
+                  />
                 </div>
 
                 <div className="space-y-1.5">

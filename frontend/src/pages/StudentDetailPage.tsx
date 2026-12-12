@@ -157,10 +157,10 @@ export default function StudentDetailPage() {
 
   if (isStudentLoading) {
     return (
-      <div className="space-y-6 max-w-6xl mx-auto">
+      <div className="space-y-6 max-w-7xl mx-auto">
         <div className="skeleton h-8 w-40 rounded" />
         <div className="skeleton h-48 w-full rounded-2xl" />
-        <div className="grid grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
           {Array.from({ length: 4 }).map((_, i) => <div key={i} className="skeleton h-24 rounded-xl" />)}
         </div>
       </div>
@@ -180,7 +180,7 @@ export default function StudentDetailPage() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto animate-fade-in pb-12">
+    <div className="space-y-6 max-w-7xl mx-auto animate-fade-in pb-12">
       {/* Back and Action Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">
         <Link
@@ -235,7 +235,7 @@ export default function StudentDetailPage() {
 
               <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-1">
                 <span className="flex items-center gap-1.5 font-medium text-foreground">
-                  <UserCheck className="w-3.5 h-3.5 text-emerald-400" />
+                  <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                   Faculty Mentor: {activeStudent.mentor_name || 'Assigned to CSE Mentor Group'}
                 </span>
                 <span>•</span>
@@ -252,7 +252,7 @@ export default function StudentDetailPage() {
               <p className="text-[10px] uppercase font-mono text-muted-foreground tracking-wider">Cyber Index Rating</p>
               <p className="text-2xl font-black text-primary tabular-nums mt-0.5">842 <span className="text-xs text-muted-foreground font-normal">/ 1000</span></p>
             </div>
-            <span className="text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <span className="text-[10px] font-mono font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/25">
               Top 8% Cohort Percentile
             </span>
           </div>
@@ -264,11 +264,11 @@ export default function StudentDetailPage() {
         <div className="stat-card">
           <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">CTF Challenges Solved</p>
           <p className="text-2xl font-black text-foreground mt-1 tabular-nums">142</p>
-          <p className="text-[11px] text-emerald-400 font-medium mt-0.5">+12 this month</p>
+          <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5">+12 this month</p>
         </div>
         <div className="stat-card">
           <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Verified Credentials</p>
-          <p className="text-2xl font-black text-amber-400 mt-1 tabular-nums">3 Certs</p>
+          <p className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1 tabular-nums">3 Certs</p>
           <p className="text-[11px] text-muted-foreground mt-0.5">Cryptographic signed</p>
         </div>
         <div className="stat-card">
@@ -278,7 +278,7 @@ export default function StudentDetailPage() {
         </div>
         <div className="stat-card">
           <p className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold">Evidence Submissions</p>
-          <p className="text-2xl font-black text-sky-400 mt-1 tabular-nums">{evidenceList?.length || 6}</p>
+          <p className="text-2xl font-black text-sky-600 dark:text-sky-400 mt-1 tabular-nums">{evidenceList?.length || 6}</p>
           <p className="text-[11px] text-muted-foreground mt-0.5">All audits cleared</p>
         </div>
       </div>
@@ -362,7 +362,7 @@ export default function StudentDetailPage() {
               <div className="text-xs space-y-1.5 pt-2 border-t border-border/60 font-mono text-muted-foreground">
                 <div className="flex justify-between">
                   <span>Telemetry State:</span>
-                  <span className="text-emerald-400 font-semibold">{account.sync_status}</span>
+                  <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{account.sync_status}</span>
                 </div>
                 <div className="flex justify-between">
                   <span>Last Sync Timestamp:</span>
@@ -397,19 +397,20 @@ export default function StudentDetailPage() {
           <div className="pt-2">
             <ResponsiveContainer width="100%" height={260}>
               <BarChart data={SKILL_DATA} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <XAxis dataKey="domain" tick={{ fontSize: 11 }} tickLine={false} />
-                <YAxis tick={{ fontSize: 11 }} tickLine={false} axisLine={false} domain={[0, 100]} />
+                <XAxis dataKey="domain" tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: '#64748b' }} tickLine={false} axisLine={false} domain={[0, 100]} />
                 <Tooltip
                   contentStyle={{
                     background: 'hsl(var(--card))',
                     border: '1px solid hsl(var(--border))',
-                    borderRadius: 8,
+                    borderRadius: 10,
                     fontSize: 12,
+                    color: 'hsl(var(--foreground))',
                   }}
                 />
                 <Bar dataKey="score" radius={[6, 6, 0, 0]}>
                   {SKILL_DATA.map((entry, index) => (
-                    <Cell key={index} fill={entry.score > 80 ? '#06b6d4' : '#0891b2'} />
+                    <Cell key={index} fill={entry.score > 80 ? '#5b7cfa' : '#3154f5'} />
                   ))}
                 </Bar>
               </BarChart>
@@ -422,7 +423,7 @@ export default function StudentDetailPage() {
                 <p className="text-xs font-semibold text-foreground">{s.domain}</p>
                 <div className="flex items-center justify-between text-xs mt-1">
                   <span className="text-muted-foreground font-mono">{s.score}% Mastery</span>
-                  <span className={cn('font-bold font-mono', s.score >= 80 ? 'text-emerald-400' : 'text-amber-400')}>
+                  <span className={cn('font-bold font-mono', s.score >= 80 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400')}>
                     {s.score >= 80 ? 'ADVANCED' : 'COMPETENT'}
                   </span>
                 </div>
@@ -438,7 +439,7 @@ export default function StudentDetailPage() {
             <div key={cert.id} className="glass-card p-5 space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                  <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25">
                     <Award className="w-5 h-5" />
                   </div>
                   <div>
