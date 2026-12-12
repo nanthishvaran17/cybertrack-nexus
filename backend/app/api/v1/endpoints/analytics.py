@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 from pydantic import BaseModel
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, select
 
 from app.core.dependencies import CurrentUser, DbSession, RequireStaffOrAbove
 from app.models.models import (
@@ -73,14 +73,20 @@ async def analytics_overview(current_user: RequireStaffOrAbove, db: DbSession) -
     ).scalar_one()
     sync_rate = (successful_jobs / total_jobs * 100) if total_jobs > 0 else None
 
-    # Platform adoption breakdown
+    # Platform adoption breakdown (include all enabled platforms, even with 0 linked accounts)
     platform_rows = (
         await db.execute(
             select(Platform.display_name, func.count(PlatformAccount.id))
-            .join(PlatformAccount, PlatformAccount.platform_id == Platform.id, isouter=True)
-            .where(PlatformAccount.is_active.is_(True))
+            .outerjoin(
+                PlatformAccount,
+                and_(
+                    PlatformAccount.platform_id == Platform.id,
+                    PlatformAccount.is_active.is_(True),
+                ),
+            )
+            .where(Platform.enabled.is_(True))
             .group_by(Platform.display_name)
-            .order_by(func.count(PlatformAccount.id).desc())
+            .order_by(func.count(PlatformAccount.id).desc(), Platform.display_name.asc())
         )
     ).all()
     platform_adoption = [{"platform": r[0], "count": r[1]} for r in platform_rows]

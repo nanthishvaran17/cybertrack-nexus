@@ -174,10 +174,20 @@ describe('PlatformsPage', () => {
         profile_url: null,
       });
     });
+  });
 
-    // Re-open and verify Escape closes the modal
-    await user.click(screen.getByRole('button', { name: /Link Student Account/i }));
-    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  it('closes link modal on Escape and displays platform-specific policy badge', async () => {
+    const user = userEvent.setup();
+    renderPlatforms();
+
+    await user.click(await screen.findByRole('button', { name: /Link Student Account/i }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Target Platform/i }));
+    await user.click(screen.getByRole('option', { name: /Cisco Networking Academy/i }));
+    expect(screen.getByText('Faculty Review')).toBeInTheDocument();
+
     await user.keyboard('{Escape}');
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

@@ -245,8 +245,7 @@ export default function PlatformsPage() {
       queryClient.invalidateQueries({ queryKey: ['platform-accounts'] });
       queryClient.invalidateQueries({ queryKey: ['analytics', 'overview'] });
       showToast(
-        `Linked @${created.external_username || 'account'} on ${created.platform_name}${
-          created.student_name ? ` for ${created.student_name}` : ''
+        `Linked @${created.external_username || 'account'} on ${created.platform_name}${created.student_name ? ` for ${created.student_name}` : ''
         }.`
       );
       setLinkModalOpen(false);
@@ -277,21 +276,21 @@ export default function PlatformsPage() {
   const existingLinkedAccount =
     selectedPlatformId && selectedStudentId
       ? (accounts ?? []).find(
-          (acc) => acc.platform_id === selectedPlatformId && acc.student_id === selectedStudentId
-        )
+        (acc) => acc.platform_id === selectedPlatformId && acc.student_id === selectedStudentId
+      )
       : undefined;
   const activePlaceholders =
     (selectedPlatform && PLATFORM_PLACEHOLDERS[selectedPlatform.slug]) ||
     (selectedPlatform?.website_url
       ? {
-          username: DEFAULT_PLACEHOLDERS.username,
-          url: `${selectedPlatform.website_url.replace(/\/+$/, '')}/username`,
-        }
+        username: DEFAULT_PLACEHOLDERS.username,
+        url: `${selectedPlatform.website_url.replace(/\/+$/, '')}/username`,
+      }
       : DEFAULT_PLACEHOLDERS);
   const suggestedProfileUrl =
     selectedPlatform &&
-    externalUsername.trim() &&
-    PLATFORM_PLACEHOLDERS[selectedPlatform.slug]?.buildUrl
+      externalUsername.trim() &&
+      PLATFORM_PLACEHOLDERS[selectedPlatform.slug]?.buildUrl
       ? PLATFORM_PLACEHOLDERS[selectedPlatform.slug].buildUrl!(externalUsername.trim())
       : null;
 
@@ -332,232 +331,232 @@ export default function PlatformsPage() {
     <>
       <div className="space-y-5 w-full animate-fade-in pb-6">
 
-      {/* Executive Platforms Header */}
-      <header className="executive-hero p-5 sm:p-6">
-        <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-sky-400 via-[#4f75f5] to-emerald-400 pointer-events-none" />
-        <div className="absolute -top-20 -right-20 w-72 h-72 bg-sky-400/15 rounded-full blur-3xl pointer-events-none" />
+        {/* Executive Platforms Header */}
+        <header className="executive-hero p-5 sm:p-6">
+          <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-sky-400 via-[#4f75f5] to-emerald-400 pointer-events-none" />
+          <div className="absolute -top-20 -right-20 w-72 h-72 bg-sky-400/15 rounded-full blur-3xl pointer-events-none" />
 
-        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-sky-300 shadow-sm shrink-0">
-              <Server className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2 mb-1.5">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-[11px] font-mono font-semibold">
-                  {activeConnectorsCount} Active Connectors
-                </span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 text-[11px] font-mono font-semibold">
-                  {totalLinkedAccounts} Linked Profiles
-                </span>
+          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-sky-300 shadow-sm shrink-0">
+                <Server className="w-5 h-5" />
               </div>
-              <h1 className="page-title text-white">
-                Learning &amp; CTF Platforms
-              </h1>
-              <p className="text-xs sm:text-sm text-slate-200/85 mt-1">
-                Manage connected learning platforms, sync status, and linked student profiles.
-              </p>
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-[11px] font-mono font-semibold">
+                    {activeConnectorsCount} Active Connectors
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 text-[11px] font-mono font-semibold">
+                    {totalLinkedAccounts} Linked Profiles
+                  </span>
+                </div>
+                <h1 className="page-title text-white">
+                  Learning &amp; CTF Platforms
+                </h1>
+                <p className="text-xs sm:text-sm text-slate-200/85 mt-1">
+                  Manage connected learning platforms, sync status, and linked student profiles.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setLinkModalOpen(true)}
+                className="inline-flex items-center gap-2 text-xs font-extrabold px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#0f1d45] transition-all shadow-lg shadow-black/20"
+              >
+                <Plus className="w-4 h-4 text-[#2046ea]" />
+                Link Student Account
+              </button>
             </div>
           </div>
+        </header>
 
-          <div className="flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => setLinkModalOpen(true)}
-              className="inline-flex items-center gap-2 text-xs font-extrabold px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#0f1d45] transition-all shadow-lg shadow-black/20"
-            >
-              <Plus className="w-4 h-4 text-[#2046ea]" />
-              Link Student Account
-            </button>
-          </div>
-        </div>
-      </header>
+        {isLoading ? (
+          <PageLoadingState
+            title="Loading Learning Platforms…"
+            subtitle="Checking TryHackMe, Hack The Box, PortSwigger, and NetAcad status"
+            cards={4}
+          />
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {(platforms ?? []).map((platform) => {
+              const linked = accountsByPlatform(platform.id);
+              const booleanCaps = Object.entries(platform.supported_capabilities ?? {}).filter(
+                (entry): entry is [string, boolean] => typeof entry[1] === 'boolean'
+              );
+              const platformNote =
+                typeof platform.supported_capabilities?.notes === 'string'
+                  ? platform.supported_capabilities.notes
+                  : null;
+              const isSyncing = syncingPlatformId === platform.id;
+              const syncedCount = linked.filter(
+                (a) => a.sync_status === 'healthy' || a.sync_status === 'connected'
+              ).length;
 
-      {isLoading ? (
-        <PageLoadingState
-          title="Loading Learning Platforms…"
-          subtitle="Checking TryHackMe, Hack The Box, PortSwigger, and NetAcad status"
-          cards={4}
-        />
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {(platforms ?? []).map((platform) => {
-            const linked = accountsByPlatform(platform.id);
-            const booleanCaps = Object.entries(platform.supported_capabilities ?? {}).filter(
-              (entry): entry is [string, boolean] => typeof entry[1] === 'boolean'
-            );
-            const platformNote =
-              typeof platform.supported_capabilities?.notes === 'string'
-                ? platform.supported_capabilities.notes
-                : null;
-            const isSyncing = syncingPlatformId === platform.id;
-            const syncedCount = linked.filter(
-              (a) => a.sync_status === 'healthy' || a.sync_status === 'connected'
-            ).length;
+              const supportsApiSync = Boolean(platform.supported_capabilities?.api_sync);
 
-            const supportsApiSync = Boolean(platform.supported_capabilities?.api_sync);
-
-            return (
-              <div key={platform.id} className="relative overflow-hidden glass-card p-6 flex flex-col justify-between gap-5">
-                <div className={cn('absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r opacity-90 pointer-events-none', platformAccentBar(platform.slug))} />
-                <div className="space-y-5">
-                  {/* Header */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3.5">
-                      <PlatformBrandIcon slug={platform.slug} />
-                      <div>
-                        <h2 className="font-bold text-base text-foreground">{platform.display_name}</h2>
-                        {platform.website_url && (
-                          <a
-                            href={platform.website_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-xs text-primary hover:underline flex items-center gap-1 mt-0.5 font-mono"
-                          >
-                            <ExternalLink className="w-3 h-3" />
-                            {platform.website_url.replace(/^https?:\/\//, '')}
-                          </a>
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {canSync && (
-                        <button
-                          type="button"
-                          onClick={() => syncMutation.mutate(platform.id)}
-                          disabled={isSyncing}
-                          className="p-1.5 rounded-lg border border-border hover:bg-accent text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
-                          title={`Sync ${platform.display_name} accounts`}
-                          aria-label={`Sync ${platform.display_name}`}
-                        >
-                          <RefreshCw className={cn('w-3.5 h-3.5 text-primary', isSyncing && 'animate-spin')} />
-                        </button>
-                      )}
-                      <span className={cn('badge', platform.enabled ? 'badge-verified' : 'badge-rejected')}>
-                        {platform.enabled ? 'Active Connector' : 'Disabled'}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Boolean Capabilities only (never render string notes as a badge) */}
-                  {booleanCaps.length > 0 && (
-                    <div>
-                      <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-                        Adapter Capabilities
-                      </p>
-                      <div className="flex flex-wrap gap-1.5">
-                        {booleanCaps.map(([key, val]) => (
-                          <span
-                            key={key}
-                            className={cn(
-                              'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors',
-                              val
-                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
-                                : 'bg-muted/50 text-muted-foreground border-border/60'
-                            )}
-                          >
-                            {val ? (
-                              <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                            ) : (
-                              <Minus className="w-3 h-3 text-muted-foreground" />
-                            )}
-                            {formatCapabilityLabel(key)}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Linked accounts summary */}
-                  <div className="pt-3 border-t border-border/60">
-                    <div className="flex items-center justify-between mb-2.5">
-                      <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                        Linked Student Profiles ({linked.length})
-                      </p>
-                      <span className="text-[11px] text-muted-foreground font-mono">
-                        {supportsApiSync ? `${syncedCount} synced` : `${linked.length} linked`}
-                      </span>
-                    </div>
-
-                    {linked.length === 0 ? (
-                      <div className="p-3.5 rounded-lg bg-muted/35 border border-border/60 text-center">
-                        <p className="text-xs text-muted-foreground">No student accounts linked yet.</p>
-                      </div>
-                    ) : (
-                      <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
-                        {(expandedPlatforms[platform.id] ? linked : linked.slice(0, 5)).map((acc) => {
-                          const matchedStudent = studentById.get(acc.student_id);
-                          const resolvedName = acc.student_name || matchedStudent?.full_name || null;
-                          const resolvedReg = acc.register_number || matchedStudent?.register_number || null;
-                          const primaryLabel = resolvedName || acc.external_username || 'Student Account';
-                          const showUsernameSubline =
-                            Boolean(acc.external_username) && acc.external_username !== primaryLabel;
-                          const secondaryLabel = [
-                            resolvedReg,
-                            showUsernameSubline ? acc.external_username : null,
-                          ]
-                            .filter(Boolean)
-                            .join(' · ');
-
-                          return (
-                            <Link
-                              to={`/students/${acc.student_id}`}
-                              key={acc.id}
-                              className="flex items-center justify-between gap-2 text-xs p-2.5 rounded-lg bg-muted/35 dark:bg-card/60 border border-border/70 hover:border-primary/40 hover:bg-accent/50 transition-all group"
+              return (
+                <div key={platform.id} className="relative overflow-hidden glass-card p-6 flex flex-col justify-between gap-5">
+                  <div className={cn('absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r opacity-90 pointer-events-none', platformAccentBar(platform.slug))} />
+                  <div className="space-y-5">
+                    {/* Header */}
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-3.5">
+                        <PlatformBrandIcon slug={platform.slug} />
+                        <div>
+                          <h2 className="font-bold text-base text-foreground">{platform.display_name}</h2>
+                          {platform.website_url && (
+                            <a
+                              href={platform.website_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs text-primary hover:underline flex items-center gap-1 mt-0.5 font-mono"
                             >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <SyncStatusIcon status={acc.sync_status} />
-                                <div className="min-w-0">
-                                  <p className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
-                                    {primaryLabel}
-                                  </p>
-                                  <p className="text-[11px] text-muted-foreground font-mono truncate">
-                                    {secondaryLabel || 'Linked institutional profile'}
-                                  </p>
-                                </div>
-                              </div>
-                              <span className={cn('badge shrink-0', statusBadgeClass(acc.sync_status))}>
-                                {statusLabel(acc.sync_status)}
-                              </span>
-                            </Link>
-                          );
-                        })}
-                        {linked.length > 5 && (
+                              <ExternalLink className="w-3 h-3" />
+                              {platform.website_url.replace(/^https?:\/\//, '')}
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {canSync && (
                           <button
                             type="button"
-                            onClick={() =>
-                              setExpandedPlatforms((prev) => ({
-                                ...prev,
-                                [platform.id]: !prev[platform.id],
-                              }))
-                            }
-                            className="text-[11px] text-primary hover:underline pt-1 font-semibold"
+                            onClick={() => syncMutation.mutate(platform.id)}
+                            disabled={isSyncing}
+                            className="p-1.5 rounded-lg border border-border hover:bg-accent text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
+                            title={`Sync ${platform.display_name} accounts`}
+                            aria-label={`Sync ${platform.display_name}`}
                           >
-                            {expandedPlatforms[platform.id]
-                              ? 'Show fewer accounts'
-                              : `+${linked.length - 5} more student accounts`}
+                            <RefreshCw className={cn('w-3.5 h-3.5 text-primary', isSyncing && 'animate-spin')} />
                           </button>
                         )}
+                        <span className={cn('badge', platform.enabled ? 'badge-verified' : 'badge-rejected')}>
+                          {platform.enabled ? 'Active Connector' : 'Disabled'}
+                        </span>
+                      </div>
+                    </div>
+
+                    {/* Boolean Capabilities only (never render string notes as a badge) */}
+                    {booleanCaps.length > 0 && (
+                      <div>
+                        <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+                          Adapter Capabilities
+                        </p>
+                        <div className="flex flex-wrap gap-1.5">
+                          {booleanCaps.map(([key, val]) => (
+                            <span
+                              key={key}
+                              className={cn(
+                                'inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium border transition-colors',
+                                val
+                                  ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/25'
+                                  : 'bg-muted/50 text-muted-foreground border-border/60'
+                              )}
+                            >
+                              {val ? (
+                                <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                              ) : (
+                                <Minus className="w-3 h-3 text-muted-foreground" />
+                              )}
+                              {formatCapabilityLabel(key)}
+                            </span>
+                          ))}
+                        </div>
                       </div>
                     )}
-                  </div>
-                </div>
 
-                {/* Notice for manual platforms */}
-                {!platform.supported_capabilities?.api_sync && (
-                  <div className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-300">
-                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
-                    <span>
-                      {platformNote ||
-                        'No public API is available for this platform. Students submit certificates and lab proofs through the Evidence Queue.'}
-                    </span>
+                    {/* Linked accounts summary */}
+                    <div className="pt-3 border-t border-border/60">
+                      <div className="flex items-center justify-between mb-2.5">
+                        <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                          Linked Student Profiles ({linked.length})
+                        </p>
+                        <span className="text-[11px] text-muted-foreground font-mono">
+                          {supportsApiSync ? `${syncedCount} synced` : `${linked.length} linked`}
+                        </span>
+                      </div>
+
+                      {linked.length === 0 ? (
+                        <div className="p-3.5 rounded-lg bg-muted/35 border border-border/60 text-center">
+                          <p className="text-xs text-muted-foreground">No student accounts linked yet.</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-1.5 max-h-56 overflow-y-auto pr-1">
+                          {(expandedPlatforms[platform.id] ? linked : linked.slice(0, 5)).map((acc) => {
+                            const matchedStudent = studentById.get(acc.student_id);
+                            const resolvedName = acc.student_name || matchedStudent?.full_name || null;
+                            const resolvedReg = acc.register_number || matchedStudent?.register_number || null;
+                            const primaryLabel = resolvedName || acc.external_username || 'Student Account';
+                            const showUsernameSubline =
+                              Boolean(acc.external_username) && acc.external_username !== primaryLabel;
+                            const secondaryLabel = [
+                              resolvedReg,
+                              showUsernameSubline ? acc.external_username : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ');
+
+                            return (
+                              <Link
+                                to={`/students/${acc.student_id}`}
+                                key={acc.id}
+                                className="flex items-center justify-between gap-2 text-xs p-2.5 rounded-lg bg-muted/35 dark:bg-card/60 border border-border/70 hover:border-primary/40 hover:bg-accent/50 transition-all group"
+                              >
+                                <div className="flex items-center gap-2.5 min-w-0">
+                                  <SyncStatusIcon status={acc.sync_status} />
+                                  <div className="min-w-0">
+                                    <p className="font-semibold text-foreground truncate group-hover:text-primary transition-colors">
+                                      {primaryLabel}
+                                    </p>
+                                    <p className="text-[11px] text-muted-foreground font-mono truncate">
+                                      {secondaryLabel || 'Linked institutional profile'}
+                                    </p>
+                                  </div>
+                                </div>
+                                <span className={cn('badge shrink-0', statusBadgeClass(acc.sync_status))}>
+                                  {statusLabel(acc.sync_status)}
+                                </span>
+                              </Link>
+                            );
+                          })}
+                          {linked.length > 5 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedPlatforms((prev) => ({
+                                  ...prev,
+                                  [platform.id]: !prev[platform.id],
+                                }))
+                              }
+                              className="text-[11px] text-primary hover:underline pt-1 font-semibold"
+                            >
+                              {expandedPlatforms[platform.id]
+                                ? 'Show fewer accounts'
+                                : `+${linked.length - 5} more student accounts`}
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
+
+                  {/* Notice for manual platforms */}
+                  {!platform.supported_capabilities?.api_sync && (
+                    <div className="flex items-start gap-2.5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-300">
+                      <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                      <span>
+                        {platformNote ||
+                          'No public API is available for this platform. Students submit certificates and lab proofs through the Evidence Queue.'}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {/* Toast */}
@@ -679,159 +678,159 @@ export default function PlatformsPage() {
                 </div>
               </div>
 
-              {existingLinkedAccount && (
-                <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-300">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
-                  <div>
-                    <p className="font-semibold">
-                      {selectedStudent?.full_name || 'This student'} already has an active{' '}
-                      {selectedPlatform?.display_name} link.
-                    </p>
-                    <p className="text-[11px] opacity-90 mt-0.5 font-mono">
-                      Linked handle: @{existingLinkedAccount.external_username || 'pending'} · Status:{' '}
-                      {statusLabel(existingLinkedAccount.sync_status)}
-                    </p>
-                  </div>
-                </div>
-              )}
+                      {existingLinkedAccount && (
+                        <div className="flex items-start gap-2.5 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-300">
+                          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400" />
+                          <div>
+                            <p className="font-semibold">
+                              {selectedStudent?.full_name || 'This student'} already has an active{' '}
+                              {selectedPlatform?.display_name} link.
+                            </p>
+                            <p className="text-[11px] opacity-90 mt-0.5 font-mono">
+                              Linked handle: @{existingLinkedAccount.external_username || 'pending'} · Status:{' '}
+                              {statusLabel(existingLinkedAccount.sync_status)}
+                            </p>
+                          </div>
+                        </div>
+                      )}
 
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="platform-username"
-                  className="flex items-center justify-between text-xs font-semibold text-foreground"
-                >
-                  <span>Platform Username / Handle</span>
-                  <span className="text-[10px] font-mono font-medium text-muted-foreground">Case-sensitive</span>
-                </label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md bg-muted/80 border border-border/70 flex items-center justify-center text-muted-foreground pointer-events-none">
-                    <Terminal className="w-3 h-3" />
-                  </span>
-                  <input
-                    id="platform-username"
-                    type="text"
-                    required
-                    placeholder={activePlaceholders.username}
-                    value={externalUsername}
-                    onChange={(e) => setExternalUsername(e.target.value)}
-                    className="w-full h-10 pl-10 pr-3.5 bg-background/90 border border-input rounded-xl text-xs font-mono text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                  />
-                </div>
-              </div>
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor="platform-username"
+                          className="flex items-center justify-between text-xs font-semibold text-foreground"
+                        >
+                          <span>Platform Username / Handle</span>
+                          <span className="text-[10px] font-mono font-medium text-muted-foreground">Case-sensitive</span>
+                        </label>
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md bg-muted/80 border border-border/70 flex items-center justify-center text-muted-foreground pointer-events-none">
+                            <Terminal className="w-3 h-3" />
+                          </span>
+                          <input
+                            id="platform-username"
+                            type="text"
+                            required
+                            placeholder={activePlaceholders.username}
+                            value={externalUsername}
+                            onChange={(e) => setExternalUsername(e.target.value)}
+                            className="w-full h-10 pl-10 pr-3.5 bg-background/90 border border-input rounded-xl text-xs font-mono text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                          />
+                        </div>
+                      </div>
 
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <label htmlFor="platform-profile-url" className="text-xs font-semibold text-foreground">
-                    Public Profile URL{' '}
-                    <span className="text-muted-foreground font-normal">(Optional)</span>
-                  </label>
-                  {suggestedProfileUrl && !profileUrl.trim() && (
-                    <button
-                      type="button"
-                      onClick={() => setProfileUrl(suggestedProfileUrl)}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
-                    >
-                      <Sparkles className="w-3 h-3" />
-                      Fill suggested URL
-                    </button>
-                  )}
-                </div>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md bg-muted/80 border border-border/70 flex items-center justify-center text-muted-foreground pointer-events-none">
-                    <ExternalLink className="w-3 h-3" />
-                  </span>
-                  <input
-                    id="platform-profile-url"
-                    type="url"
-                    placeholder={activePlaceholders.url}
-                    value={profileUrl}
-                    onChange={(e) => setProfileUrl(e.target.value)}
-                    className="w-full h-10 pl-10 pr-3.5 bg-background/90 border border-input rounded-xl text-xs text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
-                  />
-                </div>
-              </div>
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <label htmlFor="platform-profile-url" className="text-xs font-semibold text-foreground">
+                            Public Profile URL{' '}
+                            <span className="text-muted-foreground font-normal">(Optional)</span>
+                          </label>
+                          {suggestedProfileUrl && !profileUrl.trim() && (
+                            <button
+                              type="button"
+                              onClick={() => setProfileUrl(suggestedProfileUrl)}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
+                            >
+                              <Sparkles className="w-3 h-3" />
+                              Fill suggested URL
+                            </button>
+                          )}
+                        </div>
+                        <div className="relative">
+                          <span className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-md bg-muted/80 border border-border/70 flex items-center justify-center text-muted-foreground pointer-events-none">
+                            <ExternalLink className="w-3 h-3" />
+                          </span>
+                          <input
+                            id="platform-profile-url"
+                            type="url"
+                            placeholder={activePlaceholders.url}
+                            value={profileUrl}
+                            onChange={(e) => setProfileUrl(e.target.value)}
+                            className="w-full h-10 pl-10 pr-3.5 bg-background/90 border border-input rounded-xl text-xs text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
+                          />
+                        </div>
+                      </div>
 
-              <div
-                className={cn(
-                  'flex items-start gap-3 p-3.5 rounded-xl border text-xs',
-                  selectedPlatform?.supported_capabilities?.api_sync
-                    ? 'bg-primary/[0.06] border-primary/25 text-foreground'
-                    : 'bg-muted/45 border-border/80 text-muted-foreground'
-                )}
-              >
-                <div
-                  className={cn(
-                    'w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 mt-0.5',
-                    selectedPlatform?.supported_capabilities?.api_sync
-                      ? 'bg-primary/15 border-primary/30 text-primary'
-                      : 'bg-card border-border text-amber-600 dark:text-amber-400'
-                  )}
-                >
-                  {selectedPlatform?.supported_capabilities?.api_sync ? (
-                    <ShieldCheck className="w-4 h-4" />
-                  ) : (
-                    <Clock className="w-4 h-4" />
-                  )}
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-center gap-2">
-                    <p className="font-semibold text-foreground text-xs">Verification &amp; Sync Policy</p>
-                    {selectedPlatform && (
-                      <span
+                      <div
                         className={cn(
-                          'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md border',
-                          selectedPlatform.supported_capabilities?.api_sync
-                            ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
-                            : 'bg-amber-500/12 border-amber-500/25 text-amber-700 dark:text-amber-400'
+                          'flex items-start gap-3 p-3.5 rounded-xl border text-xs',
+                          selectedPlatform?.supported_capabilities?.api_sync
+                            ? 'bg-primary/[0.06] border-primary/25 text-foreground'
+                            : 'bg-muted/45 border-border/80 text-muted-foreground'
                         )}
                       >
-                        {selectedPlatform.supported_capabilities?.api_sync ? 'API Sync Ready' : 'Faculty Review'}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-muted-foreground leading-relaxed">
-                    {selectedPlatform?.supported_capabilities?.api_sync
-                      ? `Newly linked ${selectedPlatform.display_name} accounts start in awaiting verification and automatically move to healthy once synced.`
-                      : 'Newly linked accounts start in awaiting verification status until confirmed by faculty or synced.'}
-                  </p>
-                </div>
-              </div>
+                        <div
+                          className={cn(
+                            'w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 mt-0.5',
+                            selectedPlatform?.supported_capabilities?.api_sync
+                              ? 'bg-primary/15 border-primary/30 text-primary'
+                              : 'bg-card border-border text-amber-600 dark:text-amber-400'
+                          )}
+                        >
+                          {selectedPlatform?.supported_capabilities?.api_sync ? (
+                            <ShieldCheck className="w-4 h-4" />
+                          ) : (
+                            <Clock className="w-4 h-4" />
+                          )}
+                        </div>
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-2">
+                            <p className="font-semibold text-foreground text-xs">Verification &amp; Sync Policy</p>
+                            {selectedPlatform && (
+                              <span
+                                className={cn(
+                                  'text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md border',
+                                  selectedPlatform.supported_capabilities?.api_sync
+                                    ? 'bg-emerald-500/12 border-emerald-500/25 text-emerald-700 dark:text-emerald-400'
+                                    : 'bg-amber-500/12 border-amber-500/25 text-amber-700 dark:text-amber-400'
+                                )}
+                              >
+                                {selectedPlatform.supported_capabilities?.api_sync ? 'API Sync Ready' : 'Faculty Review'}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-[11px] text-muted-foreground leading-relaxed">
+                            {selectedPlatform?.supported_capabilities?.api_sync
+                              ? `Newly linked ${selectedPlatform.display_name} accounts start in awaiting verification and automatically move to healthy once synced.`
+                              : 'Newly linked accounts start in awaiting verification status until confirmed by faculty or synced.'}
+                          </p>
+                        </div>
+                      </div>
 
-              <div className="flex items-center justify-between gap-3 pt-4 border-t border-border/80">
-                <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
-                  Press <kbd className="kbd-key">Esc</kbd> to cancel
-                </span>
-                <div className="flex items-center gap-2.5 ml-auto">
-                  <button
-                    type="button"
-                    disabled={linkMutation.isPending}
-                    onClick={() => setLinkModalOpen(false)}
-                    className="px-4 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground bg-card border border-border hover:bg-accent rounded-xl transition-colors disabled:opacity-50"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={linkMutation.isPending}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl shadow-sm shadow-primary/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {linkMutation.isPending ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        Linking...
-                      </>
-                    ) : (
-                      <>
-                        <Link2 className="w-3.5 h-3.5" />
-                        Link Account
-                      </>
-                    )}
-                  </button>
+                      <div className="flex items-center justify-between gap-3 pt-4 border-t border-border/80">
+                        <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                          Press <kbd className="kbd-key">Esc</kbd> to cancel
+                        </span>
+                        <div className="flex items-center gap-2.5 ml-auto">
+                          <button
+                            type="button"
+                            disabled={linkMutation.isPending}
+                            onClick={() => setLinkModalOpen(false)}
+                            className="px-4 py-2 text-xs font-semibold text-muted-foreground hover:text-foreground bg-card border border-border hover:bg-accent rounded-xl transition-colors disabled:opacity-50"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={linkMutation.isPending}
+                            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-bold bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl shadow-sm shadow-primary/25 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {linkMutation.isPending ? (
+                              <>
+                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                Linking...
+                              </>
+                            ) : (
+                              <>
+                                <Link2 className="w-3.5 h-3.5" />
+                                Link Account
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+                    </form>
+                  </div>
                 </div>
-              </div>
-            </form>
-          </div>
-        </div>
       )}
     </>
   );
