@@ -432,20 +432,20 @@ export default function OverviewPage() {
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-[11px] font-mono font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-sky-300" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 dark:bg-sky-400/15 border border-primary/20 dark:border-sky-300/30 text-primary dark:text-sky-200 text-[11px] font-mono font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-primary dark:bg-sky-300" />
                 Academic Year 2026–27
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 text-[11px] font-mono font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 dark:bg-emerald-400/15 border border-emerald-500/25 dark:border-emerald-300/30 text-emerald-700 dark:text-emerald-200 text-[11px] font-mono font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-300" />
                 Sync SLA: {syncRate}
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground dark:text-white">
               Welcome back, {user?.display_name?.split(' ')[0] || 'Department'}
             </h1>
-            <p className="text-sm text-slate-200/85 max-w-2xl leading-relaxed">
+            <p className="text-sm text-muted-foreground dark:text-slate-200/85 max-w-2xl leading-relaxed">
               Skill monitoring, CTF problem-solving telemetry, and evidence verification for the Department of CSE (Cyber Security).
             </p>
           </div>
@@ -455,26 +455,26 @@ export default function OverviewPage() {
               type="button"
               onClick={handleTriggerSync}
               disabled={isSyncing}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-all shadow-sm backdrop-blur-sm disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/90 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 border border-border dark:border-white/20 text-foreground dark:text-white text-xs font-semibold transition-all shadow-sm backdrop-blur-sm disabled:opacity-60"
             >
-              <RefreshCw className={cn('w-3.5 h-3.5 text-sky-300', isSyncing && 'animate-spin')} />
+              <RefreshCw className={cn('w-3.5 h-3.5 text-primary dark:text-sky-300', isSyncing && 'animate-spin')} />
               {isSyncing ? 'Refreshing...' : 'Refresh Sync'}
             </button>
             <button
               type="button"
               onClick={() => setReportOpen(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-all shadow-sm backdrop-blur-sm"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/90 hover:bg-white dark:bg-white/10 dark:hover:bg-white/20 border border-border dark:border-white/20 text-foreground dark:text-white text-xs font-semibold transition-all shadow-sm backdrop-blur-sm"
             >
-              <FileText className="w-3.5 h-3.5 text-emerald-300" />
+              <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-300" />
               Accreditation Dossier
             </button>
             <Link
               to="/students"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#0f1d45] text-xs font-extrabold transition-all shadow-lg shadow-black/25"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 dark:bg-white dark:hover:bg-sky-50 text-white dark:text-[#0f1d45] text-xs font-extrabold transition-all shadow-lg shadow-primary/20 dark:shadow-black/25"
             >
-              <Users className="w-3.5 h-3.5 text-[#2046ea]" />
+              <Users className="w-3.5 h-3.5 text-white dark:text-[#2046ea]" />
               Student Directory
-              <ArrowRight className="w-3.5 h-3.5 text-[#2046ea]" />
+              <ArrowRight className="w-3.5 h-3.5 text-white dark:text-[#2046ea]" />
             </Link>
           </div>
         </div>

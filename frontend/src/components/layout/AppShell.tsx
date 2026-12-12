@@ -95,10 +95,10 @@ function ThemeToggle({ compact = false }: { compact?: boolean }) {
         type="button"
         onClick={(e) => toggleTheme(e)}
         aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        className="h-9 w-9 inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] hover:border-sky-400/40 text-slate-300 hover:text-white transition-colors duration-150"
+        className="h-9 w-9 inline-flex items-center justify-center rounded-xl border border-border dark:border-white/15 bg-background/90 dark:bg-white/[0.06] hover:bg-accent dark:hover:bg-white/[0.12] hover:border-primary/40 dark:hover:border-sky-400/40 text-muted-foreground dark:text-slate-300 hover:text-foreground dark:hover:text-white transition-colors duration-150"
         title={isDark ? 'Switch to Light Mode (Alt + T)' : 'Switch to Dark Mode (Alt + T)'}
       >
-        {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" /> : <Moon className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
+        {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" /> : <Moon className="w-3.5 h-3.5 text-primary shrink-0" />}
       </button>
     );
   }
@@ -108,7 +108,7 @@ function ThemeToggle({ compact = false }: { compact?: boolean }) {
       role="group"
       aria-label="Theme mode switcher"
       title="Switch Light / Dark Mode (Alt + T)"
-      className="flex-1 inline-flex items-center h-9 p-0.5 rounded-xl border border-white/15 bg-white/[0.05] gap-0.5"
+      className="flex-1 inline-flex items-center h-9 p-0.5 rounded-xl border border-border dark:border-white/15 bg-muted/80 dark:bg-white/[0.05] gap-0.5"
     >
       <button
         type="button"
@@ -118,7 +118,7 @@ function ThemeToggle({ compact = false }: { compact?: boolean }) {
         className={cn(
           'flex-1 h-full px-2 rounded-[10px] inline-flex items-center justify-center gap-1 text-[11px] font-semibold transition-all duration-150',
           !isDark
-            ? 'bg-white text-slate-900 shadow-sm border border-white/80'
+            ? 'bg-white text-slate-900 shadow-sm border border-border/80'
             : 'text-slate-400 hover:text-white border border-transparent'
         )}
       >
@@ -134,10 +134,10 @@ function ThemeToggle({ compact = false }: { compact?: boolean }) {
           'flex-1 h-full px-2 rounded-[10px] inline-flex items-center justify-center gap-1 text-[11px] font-semibold transition-all duration-150',
           isDark
             ? 'bg-[#3154f5] text-white shadow-sm border border-sky-400/35'
-            : 'text-slate-400 hover:text-white border border-transparent'
+            : 'text-muted-foreground hover:text-foreground border border-transparent'
         )}
       >
-        <Moon className={cn('w-3 h-3 shrink-0', isDark ? 'text-sky-200' : 'text-slate-400')} />
+        <Moon className={cn('w-3 h-3 shrink-0', isDark ? 'text-sky-200' : 'text-muted-foreground')} />
         <span>Dark</span>
       </button>
     </div>
@@ -281,15 +281,15 @@ export function AppShell({ children }: { children: ReactNode }) {
   const SidebarContent = () => (
     <nav className="flex flex-col h-full executive-sidebar">
       {/* Brand Header */}
-      <div className={cn('relative h-14 flex items-center border-b border-white/10 shrink-0 bg-[#091124]/90', sidebarOpen ? 'gap-2.5 px-4' : 'justify-center px-2')}>
+      <div className={cn('relative h-14 flex items-center border-b border-border dark:border-white/10 shrink-0 bg-card/95 dark:bg-[#091124]/90', sidebarOpen ? 'gap-2.5 px-4' : 'justify-center px-2')}>
         <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-sky-400 via-[#4f75f5] to-indigo-500 pointer-events-none" />
-        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-[#3154f5] to-[#0ea5e9] border border-white/20 shadow-md shadow-blue-600/30 shrink-0">
+        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-[#3154f5] to-[#0ea5e9] border border-primary/20 dark:border-white/20 shadow-md shadow-blue-600/20 dark:shadow-blue-600/30 shrink-0">
           <Shield className="w-4 h-4 text-white" />
         </div>
         {sidebarOpen && (
           <div className="overflow-hidden">
-            <span className="text-sm font-bold tracking-tight text-white block">CyberTrack</span>
-            <p className="text-[11px] text-slate-400 truncate">
+            <span className="text-sm font-bold tracking-tight text-foreground dark:text-white block">CyberTrack</span>
+            <p className="text-[11px] text-muted-foreground dark:text-slate-400 truncate">
               Nandha Engineering College
             </p>
           </div>
@@ -304,11 +304,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           return (
             <div key={group.id} className="space-y-0.5">
               {sidebarOpen ? (
-                <p className="px-3 pb-1 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400/75">
+                <p className="px-3 pb-1 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground/80 dark:text-slate-400/75">
                   {group.title}
                 </p>
               ) : (
-                <div className="mx-2 my-1 border-t border-white/10 first:hidden" />
+                <div className="mx-2 my-1 border-t border-border dark:border-white/10 first:hidden" />
               )}
               {items.map((item) => (
                 <NavLink
@@ -335,7 +335,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Left Sidebar Footer: Theme, Help & User Profile */}
-      <div className="border-t border-white/10 p-2.5 space-y-2 bg-[#080f1f]/90">
+      <div className="border-t border-border dark:border-white/10 p-2.5 space-y-2 bg-secondary/40 dark:bg-[#080f1f]/90">
         {/* Theme & Help Controls */}
         <div className={cn('flex items-center gap-1.5', !sidebarOpen && 'flex-col')}>
           <ThemeToggle compact={!sidebarOpen} />
@@ -349,9 +349,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label="Keyboard Shortcuts & Reference"
             title="System Reference & Hotkeys (?)"
             className={cn(
-              'inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.11] hover:border-sky-400/35 text-xs font-medium text-slate-300 hover:text-white transition-colors duration-150',
+              'inline-flex items-center justify-center gap-2 rounded-xl border border-border dark:border-white/15 bg-background/90 dark:bg-white/[0.05] hover:bg-accent dark:hover:bg-white/[0.11] hover:border-primary/40 dark:hover:border-sky-400/35 text-xs font-medium text-muted-foreground dark:text-slate-300 hover:text-foreground dark:hover:text-white transition-colors duration-150',
               sidebarOpen ? 'h-9 px-2.5 flex-1' : 'h-9 w-9',
-              helpOpen && 'border-sky-400/50 text-sky-300 bg-sky-500/15'
+              helpOpen && 'border-primary/50 text-primary bg-primary/10 dark:border-sky-400/50 dark:text-sky-300 dark:bg-sky-500/15'
             )}
           >
             <HelpCircle className="w-3.5 h-3.5 shrink-0" />
@@ -375,26 +375,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                 'w-full flex items-center gap-2.5 p-2 rounded-xl border transition-all text-left',
                 !sidebarOpen && 'justify-center p-1.5',
                 profileOpen
-                  ? 'bg-white/[0.12] border-sky-400/40 shadow-sm'
-                  : 'bg-white/[0.05] border-white/10 hover:border-sky-400/35 hover:bg-white/[0.09]'
+                  ? 'bg-accent/90 dark:bg-white/[0.12] border-primary/40 dark:border-sky-400/40 shadow-sm'
+                  : 'bg-background/90 dark:bg-white/[0.05] border-border dark:border-white/10 hover:border-primary/35 dark:hover:border-sky-400/35 hover:bg-accent/70 dark:hover:bg-white/[0.09]'
               )}
             >
-              <div className="relative w-8 h-8 rounded-lg bg-gradient-to-br from-[#3154f5] to-[#0ea5e9] border border-white/20 flex items-center justify-center text-[11px] font-bold text-white shrink-0 shadow-sm">
+              <div className="relative w-8 h-8 rounded-lg bg-gradient-to-br from-[#3154f5] to-[#0ea5e9] border border-primary/20 dark:border-white/20 flex items-center justify-center text-[11px] font-bold text-white shrink-0 shadow-sm">
                 {getInitials(user.display_name)}
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0a1124]" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 dark:bg-emerald-400 ring-2 ring-card dark:ring-[#0a1124]" />
               </div>
               {sidebarOpen && (
                 <>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-white truncate">{user.display_name}</p>
-                    <p className="text-[10px] truncate uppercase font-mono tracking-wider font-semibold text-sky-300">
+                    <p className="text-xs font-semibold text-foreground dark:text-white truncate">{user.display_name}</p>
+                    <p className="text-[10px] truncate uppercase font-mono tracking-wider font-semibold text-primary dark:text-sky-300">
                       {roleMeta.shortLabel}
                     </p>
                   </div>
                   <ChevronUp
                     className={cn(
-                      'w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0',
-                      profileOpen && 'rotate-180 text-sky-300'
+                      'w-3.5 h-3.5 text-muted-foreground dark:text-slate-400 transition-transform duration-200 shrink-0',
+                      profileOpen && 'rotate-180 text-primary dark:text-sky-300'
                     )}
                   />
                 </>
@@ -599,6 +599,17 @@ export function AppShell({ children }: { children: ReactNode }) {
           </button>
 
           <div className="flex-1" />
+
+          {/* Institutional Live Status Pill */}
+          <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/[0.08] border border-white/15 text-[11px] font-mono text-slate-200">
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-400" />
+            </span>
+            <span className="font-semibold text-white">CSE-CS</span>
+            <span className="text-slate-400">•</span>
+            <span className="text-emerald-300 font-medium">Telemetry Live</span>
+          </div>
 
           {/* Top-right: Notifications */}
           <div className="relative" ref={notificationsRef}>

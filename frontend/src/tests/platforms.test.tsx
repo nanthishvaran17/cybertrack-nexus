@@ -183,4 +183,54 @@ describe('PlatformsPage', () => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
+
+  it('enriches linked accounts from student directory without duplicating external_username when student_name is absent', async () => {
+    (api.get as ReturnType<typeof vi.fn>).mockImplementation((url: string) => {
+      if (url === '/platforms') return Promise.resolve({ data: MOCK_PLATFORMS });
+      if (url === '/platform-accounts') {
+        return Promise.resolve({
+          data: [
+            {
+              id: 'acc-raw',
+              student_id: 'stu-1',
+              platform_id: 'plat-1',
+              platform_name: 'Cisco Networking Academy',
+              external_username: '731622csr021@nandhaengg.edu.in',
+              verification_status: 'verified',
+              sync_status: 'connected',
+              linked_at: '2026-12-01T00:00:00Z',
+            },
+          ],
+        });
+      }
+      if (url.startsWith('/students')) {
+        return Promise.resolve({
+          data: {
+            total: 1,
+            page: 1,
+            page_size: 100,
+            items: [
+              {
+                id: 'stu-1',
+                register_number: '731622CSR021',
+                full_name: 'Dharun Kumar S',
+                institutional_email: '731622csr021@nandhaengg.edu.in',
+                academic_year: 3,
+                section: 'A',
+                department_id: 'dept-1',
+                is_active: true,
+              },
+            ],
+          },
+        });
+      }
+      return Promise.reject(new Error(`Unexpected GET ${url}`));
+    });
+
+    renderPlatforms();
+
+    expect(await screen.findByText('Dharun Kumar S')).toBeInTheDocument();
+    expect(screen.getByText(/731622CSR021 · 731622csr021@nandhaengg\.edu\.in/)).toBeInTheDocument();
+    expect(screen.getByText('1 linked')).toBeInTheDocument();
+  });
 });
