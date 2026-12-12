@@ -24,7 +24,7 @@ describe('LoginPage', () => {
     localStorage.clear();
   });
 
-  it('renders visual showcase, clean sign-in form, and omits demo quick-fill and clutter', () => {
+  it('renders clean institutional login layout without demo quick-fill or AI badge clutter', () => {
     render(
       <MemoryRouter>
         <LoginPage />
@@ -32,28 +32,20 @@ describe('LoginPage', () => {
     );
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/Sign in to your account/i);
-    expect(screen.getByLabelText(/Institutional Email/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/Security Passkey/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Institutional email/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Password$/i)).toBeInTheDocument();
 
-    // Instant Demo Access, theme toggle, CSE department label, and unwanted footer lines must not be present
+    // Unwanted elements must not be present
     expect(screen.queryByText(/Instant Demo Access/i)).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Department HOD/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Faculty Mentor/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Verified Access/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Campus Portal Live/i)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Switch to (Light|Dark) Mode/i })).not.toBeInTheDocument();
     expect(screen.queryByText(/CSE \(Cyber Security\)/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/TLS 1\.3/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/NAAC A\+ Accredited/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/4-Tier RBAC/i)).not.toBeInTheDocument();
 
-    // HOD and Faculty Mentor highlights are visible
-    expect(screen.getByText(/For Head of Department/i)).toBeInTheDocument();
-    expect(screen.getByText(/For Faculty Mentors/i)).toBeInTheDocument();
-
-    // Academic Leadership pill has no star/sparkle SVG icon
-    const suitePill = screen.getByText(/Academic Leadership & Mentor Suite/i);
-    expect(suitePill.querySelector('svg')).toBeNull();
-
-    // Clean institutional copyright renders below the sign-in card
+    // HOD and Faculty Mentor workflow rows and copyright render cleanly
+    expect(screen.getByText(/Department Oversight \(HOD\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mentor Review \(Faculty\)/i)).toBeInTheDocument();
     expect(
       screen.getByText(/Nandha Engineering College \(Autonomous\)\. All rights reserved\./i)
     ).toBeInTheDocument();
@@ -69,8 +61,8 @@ describe('LoginPage', () => {
       </MemoryRouter>
     );
 
-    const emailInput = screen.getByLabelText(/Institutional Email/i);
-    const pwInput = screen.getByLabelText(/Security Passkey/i) as HTMLInputElement;
+    const emailInput = screen.getByLabelText(/Institutional email/i);
+    const pwInput = screen.getByLabelText(/^Password$/i) as HTMLInputElement;
     expect(pwInput.type).toBe('password');
 
     await user.click(screen.getByRole('button', { name: /Show password/i }));
@@ -79,7 +71,7 @@ describe('LoginPage', () => {
     await user.type(emailInput, 'hod@nandhaengg.edu.in');
     await user.type(pwInput, 'ChangeMe@123');
 
-    await user.click(screen.getByRole('button', { name: /Sign in to Workspace/i }));
+    await user.click(screen.getByRole('button', { name: /^Sign in$/i }));
     await waitFor(() => {
       expect(mockLogin).toHaveBeenCalledWith('hod@nandhaengg.edu.in', 'ChangeMe@123');
     });
