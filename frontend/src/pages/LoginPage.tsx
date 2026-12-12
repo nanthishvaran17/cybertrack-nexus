@@ -15,6 +15,9 @@ import {
   ArrowRight,
   Users,
   BarChart3,
+  CheckCircle2,
+  Award,
+  TrendingUp,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useSEO } from '@/hooks/useSEO';
@@ -27,64 +30,37 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 const CONNECTED_PLATFORMS = [
-  'TryHackMe',
-  'Hack The Box',
-  'PortSwigger',
-  'Cisco NetAcad',
+  { name: 'TryHackMe', dot: 'bg-rose-400' },
+  { name: 'Hack The Box', dot: 'bg-emerald-400' },
+  { name: 'PortSwigger', dot: 'bg-amber-400' },
+  { name: 'Cisco NetAcad', dot: 'bg-sky-400' },
 ] as const;
 
-const WORKFLOW_ROWS = [
+const PREVIEW_ROWS = [
   {
-    icon: BarChart3,
-    title: 'Department Oversight (HOD)',
-    detail: 'Track cohort lab activity, verified certifications, and placement readiness across batches.',
+    label: 'TryHackMe & HTB Lab Sync',
+    detail: 'Room streaks and challenge scores updated automatically',
+    status: 'Synced',
+    statusColor: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20',
   },
   {
-    icon: Users,
-    title: 'Mentor Review (Faculty)',
-    detail: 'Monitor assigned students, review uploaded evidence, and approve certificates in one place.',
+    label: 'Student Certificate Verification',
+    detail: 'Faculty mentor review queue with approval history',
+    status: 'Reviewed',
+    statusColor: 'text-sky-300 bg-sky-500/10 border-sky-500/20',
+  },
+  {
+    label: 'Batch Readiness Summary',
+    detail: 'Department-wide skill index for HOD oversight',
+    status: 'Active',
+    statusColor: 'text-indigo-300 bg-indigo-500/10 border-indigo-500/20',
   },
 ] as const;
-
-function ShieldEmblem({ compact = false }: { compact?: boolean }) {
-  if (compact) {
-    return (
-      <div className="relative w-10 h-10 flex items-center justify-center shrink-0">
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 rounded-full border border-dashed border-sky-400/40 animate-orbit-slow"
-        />
-        <div className="w-8 h-8 rounded-lg bg-slate-800/90 border border-slate-700 flex items-center justify-center">
-          <ShieldCheck className="w-4 h-4 text-sky-400" />
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="relative w-20 h-20 flex items-center justify-center shrink-0 select-none">
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 rounded-full border border-dashed border-sky-400/30 animate-orbit-slow"
-      >
-        <span className="absolute -top-1 left-1/2 -translate-x-1/2 w-2 h-2 rounded-full bg-sky-400" />
-      </div>
-      <div
-        aria-hidden="true"
-        className="absolute inset-2 rounded-full border border-slate-700/80 border-t-sky-400/70 animate-orbit-reverse"
-      />
-      <div className="relative w-12 h-12 rounded-xl bg-slate-900 border border-slate-700/90 shadow-lg flex items-center justify-center animate-float-gentle">
-        <ShieldCheck className="w-6 h-6 text-sky-400" />
-      </div>
-    </div>
-  );
-}
 
 export default function LoginPage() {
   useSEO({
     title: 'Sign In | CyberTrack Nexus',
-    description:
-      'Sign in to CyberTrack Nexus for Nandha Engineering College.',
+    description: 'Sign in to CyberTrack Nexus for Nandha Engineering College.',
     canonicalPath: '/login',
   });
 
@@ -113,29 +89,36 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="login-surface h-[100dvh] w-full overflow-y-auto overflow-x-hidden bg-[#f3f5f8] text-slate-900">
+    <div className="login-surface h-[100dvh] w-full overflow-y-auto overflow-x-hidden bg-[#eef2f7] text-slate-900">
       <div className="min-h-full lg:grid lg:grid-cols-12">
-        {/* ── Left Institutional Overview (Desktop) ─────────────────────────── */}
-        <aside className="hidden lg:flex lg:col-span-6 relative flex-col justify-between bg-[#081020] text-slate-100 p-10 xl:p-14 overflow-hidden">
+        {/* ── Left Brand & Product Preview Column (Desktop) ─────────────────── */}
+        <aside className="hidden lg:flex lg:col-span-6 relative flex-col justify-between bg-[#071021] text-slate-100 p-10 xl:p-14 overflow-hidden">
+          {/* Architectural Background Grid & Subtle Ambient Glow */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-20"
+            className="pointer-events-none absolute inset-0 opacity-25"
             style={{
               backgroundImage:
-                'linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px)',
-              backgroundSize: '44px 44px',
+                'linear-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1px, transparent 1px)',
+              backgroundSize: '40px 40px',
             }}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-32 -left-24 w-[420px] h-[420px] rounded-full bg-blue-600/15 blur-[120px]"
+            className="pointer-events-none absolute -top-28 -left-24 w-[460px] h-[460px] rounded-full bg-[#3154f5]/20 blur-[130px]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-32 right-0 w-[400px] h-[400px] rounded-full bg-sky-500/10 blur-[130px]"
           />
 
-          {/* Top Lockup */}
-          <div className="relative z-10 flex items-center gap-3">
-            <ShieldEmblem compact />
+          {/* Top Institutional Lockup */}
+          <div className="relative z-10 flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#3154f5] shadow-lg shadow-[#3154f5]/30 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5 text-white" />
+            </div>
             <div>
-              <div className="text-base font-semibold tracking-tight text-white">
+              <div className="text-base font-bold tracking-tight text-white">
                 CyberTrack Nexus
               </div>
               <div className="text-xs text-slate-300">
@@ -144,50 +127,111 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Center Content */}
-          <div className="relative z-10 my-auto py-8 max-w-xl space-y-8">
-            <div className="flex items-center gap-5">
-              <ShieldEmblem />
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                  Faculty &amp; Leadership Portal
-                </p>
-                <h2 className="text-2xl xl:text-3xl font-bold tracking-tight text-white leading-snug">
-                  Student cybersecurity progress, verified in one place.
-                </h2>
+          {/* Center Product Showcase */}
+          <div className="relative z-10 my-auto py-8 max-w-xl space-y-7">
+            <div className="space-y-3">
+              <h2 className="text-3xl xl:text-[34px] font-bold tracking-tight text-white leading-[1.18]">
+                Student cyber readiness, verified at a glance.
+              </h2>
+              <p className="text-sm xl:text-[15px] text-slate-300 leading-relaxed">
+                Bring hands-on lab telemetry, faculty certificate approvals, and department-wide
+                placement insights together in one structured portal for HODs and mentors.
+              </p>
+            </div>
+
+            {/* Product Preview Frame */}
+            <div className="rounded-2xl bg-[#0d172c]/90 border border-white/10 shadow-2xl overflow-hidden">
+              {/* Preview Top Bar */}
+              <div className="px-5 py-3.5 bg-white/[0.03] border-b border-white/10 flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-sky-400" />
+                  <span className="text-xs font-semibold text-white">
+                    Department Intelligence Snapshot
+                  </span>
+                </div>
+                <span className="text-[11px] font-medium text-slate-300">
+                  HOD &amp; Mentor View
+                </span>
+              </div>
+
+              {/* Preview Metric Row */}
+              <div className="grid grid-cols-3 divide-x divide-white/10 border-b border-white/10">
+                <div className="p-4 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] text-slate-300">
+                    <span>Lab Progress</span>
+                    <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
+                  </div>
+                  <div className="text-lg font-bold text-white">87%</div>
+                  <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div className="h-full w-[87%] rounded-full bg-gradient-to-r from-[#3154f5] to-sky-400" />
+                  </div>
+                </div>
+
+                <div className="p-4 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] text-slate-300">
+                    <span>Verified Certs</span>
+                    <Award className="w-3.5 h-3.5 text-amber-400" />
+                  </div>
+                  <div className="text-lg font-bold text-white">340+</div>
+                  <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div className="h-full w-[76%] rounded-full bg-emerald-400" />
+                  </div>
+                </div>
+
+                <div className="p-4 space-y-1.5">
+                  <div className="flex items-center justify-between text-[11px] text-slate-300">
+                    <span>Mentor Coverage</span>
+                    <Users className="w-3.5 h-3.5 text-sky-400" />
+                  </div>
+                  <div className="text-lg font-bold text-white">100%</div>
+                  <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div className="h-full w-full rounded-full bg-sky-400" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Preview Workflow Rows */}
+              <div className="divide-y divide-white/10">
+                {PREVIEW_ROWS.map((row) => (
+                  <div
+                    key={row.label}
+                    className="px-5 py-3.5 flex items-center justify-between gap-4"
+                  >
+                    <div className="flex items-start gap-3 min-w-0">
+                      <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-white truncate">
+                          {row.label}
+                        </div>
+                        <div className="text-[11px] text-slate-300 truncate mt-0.5">
+                          {row.detail}
+                        </div>
+                      </div>
+                    </div>
+                    <span
+                      className={cn(
+                        'text-[11px] font-medium px-2.5 py-0.5 rounded-md border shrink-0',
+                        row.statusColor
+                      )}
+                    >
+                      {row.status}
+                    </span>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <p className="text-sm xl:text-[15px] text-slate-300 leading-relaxed">
-              Follow student lab activity, review submitted certificates, and monitor cohort
-              readiness across batches without spreadsheets or manual follow-ups.
-            </p>
-
-            {/* Single Clean Surface with Hairline Dividers */}
-            <div className="rounded-2xl bg-white/[0.04] border border-white/10 divide-y divide-white/10">
-              {WORKFLOW_ROWS.map(({ icon: Icon, title, detail }) => (
-                <div key={title} className="flex items-start gap-4 p-5">
-                  <div className="w-9 h-9 rounded-lg bg-slate-800/90 border border-slate-700 flex items-center justify-center shrink-0 mt-0.5">
-                    <Icon className="w-4 h-4 text-sky-400" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-semibold text-white">{title}</h3>
-                    <p className="text-xs text-slate-300 mt-1 leading-relaxed">{detail}</p>
-                  </div>
-                </div>
+            {/* Single-Line Platform Bar */}
+            <div className="flex flex-wrap items-center gap-2">
+              {CONNECTED_PLATFORMS.map((platform) => (
+                <span
+                  key={platform.name}
+                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 text-xs font-medium text-slate-200"
+                >
+                  <span className={cn('w-1.5 h-1.5 rounded-full', platform.dot)} />
+                  {platform.name}
+                </span>
               ))}
-
-              <div className="px-5 py-4 flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-slate-300">
-                <span className="text-slate-400 font-medium">Supported platforms:</span>
-                {CONNECTED_PLATFORMS.map((platform) => (
-                  <span
-                    key={platform}
-                    className="px-2.5 py-1 rounded-md bg-slate-900/80 border border-slate-700/80 text-slate-200 font-medium"
-                  >
-                    {platform}
-                  </span>
-                ))}
-              </div>
             </div>
           </div>
 
@@ -195,162 +239,218 @@ export default function LoginPage() {
         </aside>
 
         {/* ── Right Sign-In Column (Mobile + Desktop) ───────────────────────── */}
-        <main className="lg:col-span-6 relative flex flex-col min-h-[100dvh] lg:min-h-full bg-[#f3f5f8]">
-          {/* Mobile Header (Below lg) */}
-          <div className="lg:hidden bg-[#081020] text-white px-5 pt-6 pb-10">
-            <div className="max-w-[460px] mx-auto flex items-center gap-3">
-              <ShieldEmblem compact />
-              <div className="min-w-0">
-                <div className="text-base font-semibold tracking-tight text-white truncate">
-                  CyberTrack Nexus
+        <main className="lg:col-span-6 relative flex flex-col min-h-[100dvh] lg:min-h-full bg-[#eef2f7] overflow-hidden">
+          {/* Subtle Architectural Backdrop on Desktop */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block pointer-events-none absolute inset-0"
+            style={{
+              backgroundImage:
+                'radial-gradient(circle at 80% 15%, rgba(49, 84, 245, 0.08), transparent 45%), radial-gradient(circle at 15% 85%, rgba(14, 165, 233, 0.07), transparent 45%), linear-gradient(rgba(15, 23, 42, 0.035) 1px, transparent 1px), linear-gradient(90deg, rgba(15, 23, 42, 0.035) 1px, transparent 1px)',
+              backgroundSize: '100% 100%, 100% 100%, 32px 32px, 32px 32px',
+            }}
+          />
+
+          {/* Mobile Header Banner (Below lg) */}
+          <div className="lg:hidden relative bg-[#071021] text-white px-5 pt-6 pb-11 overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 opacity-25"
+              style={{
+                backgroundImage:
+                  'linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px)',
+                backgroundSize: '28px 28px',
+              }}
+            />
+            <div className="relative z-10 max-w-[490px] mx-auto space-y-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-[#3154f5] shadow-md flex items-center justify-center shrink-0">
+                  <ShieldCheck className="w-5 h-5 text-white" />
                 </div>
-                <div className="text-xs text-slate-300 truncate">
-                  Nandha Engineering College (Autonomous)
+                <div className="min-w-0">
+                  <div className="text-base font-bold tracking-tight text-white truncate">
+                    CyberTrack Nexus
+                  </div>
+                  <div className="text-xs text-slate-300 truncate">
+                    Nandha Engineering College (Autonomous)
+                  </div>
                 </div>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5">
+                {CONNECTED_PLATFORMS.map((platform) => (
+                  <span
+                    key={platform.name}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 text-[11px] text-slate-200"
+                  >
+                    <span className={cn('w-1.5 h-1.5 rounded-full', platform.dot)} />
+                    {platform.name}
+                  </span>
+                ))}
               </div>
             </div>
           </div>
 
-          {/* Centered Form Card + Copyright */}
-          <div className="flex-1 flex flex-col items-center justify-center px-4 py-6 -mt-5 lg:mt-0 sm:px-8 lg:px-10">
-            <section className="w-full max-w-[460px] space-y-5">
-              <div className="bg-white border border-slate-200 rounded-2xl shadow-[0_8px_30px_rgba(15,23,42,0.07)] p-6 sm:p-8 lg:p-9 space-y-6">
-                {/* Header */}
-                <div className="space-y-1.5">
-                  <p className="text-xs font-semibold text-[#3154f5]">
-                    Faculty &amp; HOD Sign In
-                  </p>
-                  <h1 className="text-2xl sm:text-[26px] font-bold tracking-tight text-slate-950">
-                    Sign in to your account
-                  </h1>
-                  <p className="text-sm text-slate-700">
-                    Use your institutional email and password to continue.
-                  </p>
+          {/* Centered Sign-In Card + Copyright */}
+          <div className="flex-1 flex flex-col items-center justify-center px-4 py-6 -mt-6 lg:mt-0 sm:px-8 lg:px-10 relative z-20">
+            <section className="w-full max-w-[490px] space-y-5">
+              <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_20px_50px_-14px_rgba(15,23,42,0.12),0_4px_16px_-4px_rgba(15,23,42,0.05)] overflow-hidden">
+                <div className="p-6 sm:p-8 lg:p-9 space-y-6">
+                  {/* Card Brand Mark & Heading */}
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#3154f5] text-white shadow-md shadow-[#3154f5]/20 flex items-center justify-center shrink-0">
+                        <ShieldCheck className="w-5 h-5" />
+                      </div>
+                      <div>
+                        <div className="text-sm font-bold text-slate-950 leading-tight">
+                          CyberTrack Nexus
+                        </div>
+                        <div className="text-xs font-medium text-[#3154f5]">
+                          Faculty &amp; HOD Portal
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-950">
+                        Sign in to your account
+                      </h1>
+                      <p className="text-sm text-slate-700">
+                        Enter your institutional email and password to open the dashboard.
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Error Alert */}
+                  {apiError && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700"
+                    >
+                      <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-600" />
+                      <span>{apiError}</span>
+                    </div>
+                  )}
+
+                  {/* Form */}
+                  <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
+                    {/* Email */}
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="email"
+                        className="block text-sm font-semibold text-slate-800"
+                      >
+                        Institutional email
+                      </label>
+                      <div className="relative group">
+                        <Mail className="w-4 h-4 text-slate-500 group-focus-within:text-[#3154f5] transition-colors absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="email"
+                          type="email"
+                          autoComplete="email"
+                          inputMode="email"
+                          {...register('email')}
+                          aria-invalid={!!errors.email}
+                          className={cn(
+                            'w-full h-12 pl-10 pr-4 rounded-xl border text-base sm:text-sm transition-all',
+                            'bg-slate-50/60 focus:bg-white text-slate-950 placeholder:text-slate-500',
+                            'focus:outline-none focus:ring-4',
+                            errors.email
+                              ? 'border-red-500 focus:border-red-500 focus:ring-red-500/15'
+                              : 'border-slate-300 hover:border-slate-400 focus:border-[#3154f5] focus:ring-[#3154f5]/15'
+                          )}
+                          placeholder="name@nandhaengg.edu.in"
+                        />
+                      </div>
+                      {errors.email && (
+                        <p role="alert" className="text-xs font-medium text-red-600">
+                          {errors.email.message}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Password */}
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="password"
+                        className="block text-sm font-semibold text-slate-800"
+                      >
+                        Password
+                      </label>
+                      <div className="relative group">
+                        <Lock className="w-4 h-4 text-slate-500 group-focus-within:text-[#3154f5] transition-colors absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          id="password"
+                          type={showPw ? 'text' : 'password'}
+                          autoComplete="current-password"
+                          {...register('password')}
+                          aria-invalid={!!errors.password}
+                          className={cn(
+                            'w-full h-12 pl-10 pr-12 rounded-xl border text-base sm:text-sm transition-all',
+                            'bg-slate-50/60 focus:bg-white text-slate-950 placeholder:text-slate-500',
+                            'focus:outline-none focus:ring-4',
+                            errors.password
+                              ? 'border-red-500 focus:border-red-500 focus:ring-red-500/15'
+                              : 'border-slate-300 hover:border-slate-400 focus:border-[#3154f5] focus:ring-[#3154f5]/15'
+                          )}
+                          placeholder="Enter your password"
+                        />
+                        <button
+                          type="button"
+                          aria-label={showPw ? 'Hide password' : 'Show password'}
+                          onClick={() => setShowPw((v) => !v)}
+                          className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors"
+                        >
+                          {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                        </button>
+                      </div>
+                      {errors.password && (
+                        <p role="alert" className="text-xs font-medium text-red-600">
+                          {errors.password.message}
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Submit */}
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className={cn(
+                        'group w-full h-12 mt-2 flex items-center justify-center gap-2 px-4 rounded-xl',
+                        'bg-[#3154f5] hover:bg-[#2545d8] active:bg-[#1e3bc2] text-white',
+                        'text-sm font-semibold shadow-[0_10px_22px_-6px_rgba(49,84,245,0.45)] transition-all',
+                        'disabled:opacity-90 disabled:cursor-wait'
+                      )}
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <span>Signing in...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Sign in</span>
+                          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                        </>
+                      )}
+                    </button>
+                  </form>
                 </div>
 
-                {/* Error Alert */}
-                {apiError && (
-                  <div
-                    role="alert"
-                    className="flex items-start gap-2.5 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700"
-                  >
-                    <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-600" />
-                    <span>{apiError}</span>
-                  </div>
-                )}
-
-                {/* Form */}
-                <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
-                  {/* Email */}
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="email"
-                      className="block text-sm font-medium text-slate-800"
-                    >
-                      Institutional email
-                    </label>
-                    <div className="relative group">
-                      <Mail className="w-4 h-4 text-slate-500 group-focus-within:text-[#3154f5] transition-colors absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="email"
-                        type="email"
-                        autoComplete="email"
-                        inputMode="email"
-                        {...register('email')}
-                        aria-invalid={!!errors.email}
-                        className={cn(
-                          'w-full h-11 sm:h-12 pl-10 pr-4 rounded-xl border text-base sm:text-sm transition-colors',
-                          'bg-white text-slate-950 placeholder:text-slate-500',
-                          'focus:outline-none focus:ring-4',
-                          errors.email
-                            ? 'border-red-500 focus:border-red-500 focus:ring-red-500/15'
-                            : 'border-slate-300 hover:border-slate-400 focus:border-[#3154f5] focus:ring-[#3154f5]/15'
-                        )}
-                        placeholder="name@nandhaengg.edu.in"
-                      />
-                    </div>
-                    {errors.email && (
-                      <p role="alert" className="text-xs font-medium text-red-600">
-                        {errors.email.message}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Password */}
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="password"
-                      className="block text-sm font-medium text-slate-800"
-                    >
-                      Password
-                    </label>
-                    <div className="relative group">
-                      <Lock className="w-4 h-4 text-slate-500 group-focus-within:text-[#3154f5] transition-colors absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                      <input
-                        id="password"
-                        type={showPw ? 'text' : 'password'}
-                        autoComplete="current-password"
-                        {...register('password')}
-                        aria-invalid={!!errors.password}
-                        className={cn(
-                          'w-full h-11 sm:h-12 pl-10 pr-12 rounded-xl border text-base sm:text-sm transition-colors',
-                          'bg-white text-slate-950 placeholder:text-slate-500',
-                          'focus:outline-none focus:ring-4',
-                          errors.password
-                            ? 'border-red-500 focus:border-red-500 focus:ring-red-500/15'
-                            : 'border-slate-300 hover:border-slate-400 focus:border-[#3154f5] focus:ring-[#3154f5]/15'
-                        )}
-                        placeholder="Enter your password"
-                      />
-                      <button
-                        type="button"
-                        aria-label={showPw ? 'Hide password' : 'Show password'}
-                        onClick={() => setShowPw((v) => !v)}
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors"
-                      >
-                        {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                    {errors.password && (
-                      <p role="alert" className="text-xs font-medium text-red-600">
-                        {errors.password.message}
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Submit */}
-                  <button
-                    type="submit"
-                    disabled={isSubmitting}
-                    className={cn(
-                      'w-full h-11 sm:h-12 mt-2 flex items-center justify-center gap-2 px-4 rounded-xl',
-                      'bg-[#3154f5] hover:bg-[#2545d8] active:bg-[#1e3bc2] text-white',
-                      'text-sm font-semibold shadow-sm transition-colors',
-                      'disabled:opacity-90 disabled:cursor-wait'
-                    )}
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>Signing in...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>Sign in</span>
-                        <ArrowRight className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-                </form>
-
-                {/* Subtle Access Note */}
-                <p className="pt-4 border-t border-slate-200 text-xs text-slate-700">
-                  Authorized <span className="font-medium text-slate-900">@nandhaengg.edu.in</span> faculty and HOD accounts only.
-                </p>
+                {/* Recessed Card Footer Band */}
+                <div className="px-6 sm:px-8 lg:px-9 py-4 bg-slate-50/90 border-t border-slate-200/80 flex items-center justify-between gap-2 text-xs text-slate-700">
+                  <span className="inline-flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-[#3154f5] shrink-0" />
+                    <span>
+                      Authorized <span className="font-semibold text-slate-900">@nandhaengg.edu.in</span> accounts only
+                    </span>
+                  </span>
+                </div>
               </div>
 
               {/* Clean Institutional Copyright */}
-              <p className="text-center text-xs text-slate-700">
+              <p className="text-center text-xs font-medium text-slate-700">
                 © {new Date().getFullYear()} Nandha Engineering College (Autonomous). All rights reserved.
               </p>
             </section>
