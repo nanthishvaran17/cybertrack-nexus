@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Settings,
   User,
@@ -222,6 +222,13 @@ export default function SettingsPage() {
   const [passwordStatus, setPasswordStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   // Sync user settings when authenticated user identity changes
   const userId = user?.id;
@@ -310,7 +317,8 @@ export default function SettingsPage() {
 
   const showToast = (text: string, type: 'ok' | 'err' = 'ok') => {
     setToast({ type, text });
-    setTimeout(() => setToast(null), 3200);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setToast(null), 3200);
   };
 
   const handleSaveAll = async (e: React.FormEvent) => {
@@ -575,25 +583,25 @@ export default function SettingsPage() {
       )}
 
       {/* Executive Settings Banner */}
-      <header className="relative overflow-hidden glass-card p-5 sm:p-6">
-        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary/60 to-transparent pointer-events-none" />
-        <div className="absolute -top-20 -right-20 w-64 h-64 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+      <header className="executive-hero p-5 sm:p-6">
+        <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-sky-400 via-[#4f75f5] to-emerald-400 pointer-events-none" />
+        <div className="absolute -top-20 -right-20 w-64 h-64 bg-sky-400/15 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-primary/20 via-primary/10 to-transparent border border-primary/30 flex items-center justify-center text-primary shadow-sm shrink-0">
+            <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center text-sky-300 shadow-sm shrink-0">
               <Settings className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="page-title heading-gradient">{headerCopy.title}</h1>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl">{headerCopy.subtitle}</p>
+              <h1 className="page-title text-white">{headerCopy.title}</h1>
+              <p className="text-xs sm:text-sm text-slate-200/85 mt-1 max-w-2xl">{headerCopy.subtitle}</p>
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-primary/[0.07] dark:bg-primary/12 border border-primary/25 text-xs self-start sm:self-auto shrink-0 shadow-sm">
-            <ShieldCheck className="w-4 h-4 text-primary shrink-0" />
-            <span className="text-muted-foreground">Role:</span>
-            <span className="font-bold text-foreground">{roleMeta.label}</span>
+          <div className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white/10 border border-white/20 text-xs self-start sm:self-auto shrink-0 shadow-sm backdrop-blur-sm">
+            <ShieldCheck className="w-4 h-4 text-sky-300 shrink-0" />
+            <span className="text-slate-300">Role:</span>
+            <span className="font-bold text-white">{roleMeta.label}</span>
           </div>
         </div>
       </header>
@@ -660,7 +668,7 @@ export default function SettingsPage() {
                         className={cn(
                           'relative w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs font-medium transition-all text-left group',
                           active
-                            ? 'bg-primary/[0.11] dark:bg-primary/18 text-primary font-semibold border border-primary/25 shadow-sm'
+                            ? 'bg-primary/[0.11] dark:bg-primary/20 text-primary font-semibold border border-primary/25 shadow-sm'
                             : 'text-muted-foreground hover:text-foreground hover:bg-accent/60 border border-transparent'
                         )}
                       >
@@ -691,7 +699,7 @@ export default function SettingsPage() {
             <section className="glass-card p-6 space-y-5 animate-fade-in relative overflow-hidden">
               <div className="flex items-start justify-between gap-4 border-b border-border/70 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
                     <User className="w-5 h-5" />
                   </div>
                   <div>
@@ -802,7 +810,7 @@ export default function SettingsPage() {
           {activeSection === 'mentoring' && (
             <section className="glass-card p-6 space-y-5 animate-fade-in">
               <div className="flex items-center gap-3 border-b border-border/70 pb-4">
-                <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <div>
@@ -905,7 +913,7 @@ export default function SettingsPage() {
             <section className="glass-card p-6 space-y-6 animate-fade-in relative overflow-hidden">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/70 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
                     <Building2 className="w-5 h-5" />
                   </div>
                   <div>
@@ -1113,7 +1121,7 @@ export default function SettingsPage() {
               <section className="glass-card p-6 space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/70 pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
                       <Users className="w-5 h-5" />
                     </div>
                     <div>
@@ -1287,7 +1295,7 @@ export default function SettingsPage() {
           {activeSection === 'telemetry' && (
             <section className="glass-card p-6 space-y-5 animate-fade-in">
               <div className="flex items-center gap-3 border-b border-border/70 pb-4">
-                <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div>
@@ -1396,7 +1404,7 @@ export default function SettingsPage() {
           {activeSection === 'notifications' && (
             <section className="glass-card p-6 space-y-4 animate-fade-in">
               <div className="flex items-center gap-3 border-b border-border/70 pb-4">
-                <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
                   <Bell className="w-5 h-5" />
                 </div>
                 <div>
@@ -1483,7 +1491,7 @@ export default function SettingsPage() {
           {activeSection === 'appearance' && (
             <section className="glass-card p-6 space-y-6 animate-fade-in">
               <div className="flex items-center gap-3 border-b border-border/70 pb-4">
-                <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
                   <Palette className="w-5 h-5" />
                 </div>
                 <div>
@@ -1504,7 +1512,7 @@ export default function SettingsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <button
                     type="button"
-                    onClick={() => setTheme('light')}
+                    onClick={(e) => setTheme('light', e)}
                     className={cn(
                       'p-4 rounded-2xl border text-left transition-all space-y-3',
                       theme === 'light'
@@ -1533,7 +1541,7 @@ export default function SettingsPage() {
 
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-amber-500/12 border border-amber-500/25 text-amber-600 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-600 flex items-center justify-center shrink-0">
                           <Sun className="w-4 h-4" />
                         </div>
                         <div>
@@ -1551,11 +1559,11 @@ export default function SettingsPage() {
 
                   <button
                     type="button"
-                    onClick={() => setTheme('dark')}
+                    onClick={(e) => setTheme('dark', e)}
                     className={cn(
                       'p-4 rounded-2xl border text-left transition-all space-y-3',
                       theme === 'dark'
-                        ? 'border-primary bg-primary/12 ring-2 ring-primary/25 shadow-sm'
+                        ? 'border-primary bg-primary/15 ring-2 ring-primary/25 shadow-sm'
                         : 'border-border bg-background/60 hover:border-primary/40'
                     )}
                   >
@@ -1643,7 +1651,7 @@ export default function SettingsPage() {
             <div className="space-y-6 animate-fade-in">
               <section className="glass-card p-6 space-y-4">
                 <div className="flex items-center gap-3 border-b border-border/70 pb-4">
-                  <div className="w-10 h-10 rounded-xl bg-primary/12 border border-primary/25 flex items-center justify-center text-primary shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-primary/15 border border-primary/25 flex items-center justify-center text-primary shrink-0">
                     <Lock className="w-5 h-5" />
                   </div>
                   <div>

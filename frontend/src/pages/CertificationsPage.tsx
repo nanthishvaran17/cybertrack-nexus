@@ -314,14 +314,8 @@ export default function CertificationsPage() {
   };
 
   return (
-    <div className="space-y-5 w-full animate-fade-in pb-6">
-      {/* Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
+    <>
+      <div className="space-y-5 w-full animate-fade-in pb-6">
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -628,6 +622,16 @@ export default function CertificationsPage() {
         </div>
       </div>
 
+      </div>
+
+      {/* Toast */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+
       {/* Certificate Modal */}
       {selectedCert && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 animate-fade-in">
@@ -711,8 +715,8 @@ export default function CertificationsPage() {
       {/* Register Credential Modal */}
       {addCertModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl overflow-hidden animate-scale-in">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30">
+          <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl animate-scale-in">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30 rounded-t-2xl">
               <div className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-primary" />
                 <h2 className="font-bold text-sm text-foreground">Register External Certification Record</h2>
@@ -807,6 +811,6 @@ export default function CertificationsPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

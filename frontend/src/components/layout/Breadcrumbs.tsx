@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom';
 import { ChevronRight, Home } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 const ROUTE_LABELS: Record<string, string> = {
   '': 'Overview',
@@ -17,9 +18,10 @@ const ROUTE_LABELS: Record<string, string> = {
   '404': 'Not Found',
 };
 
-export function Breadcrumbs() {
+export function Breadcrumbs({ variant = 'default' }: { variant?: 'default' | 'header' }) {
   const location = useLocation();
   const pathnames = location.pathname.split('/').filter((x) => x);
+  const isHeader = variant === 'header';
 
   // If on login or root overview, we can show a compact breadcrumb
   if (location.pathname === '/login') {
@@ -27,21 +29,37 @@ export function Breadcrumbs() {
   }
 
   return (
-    <nav aria-label="Breadcrumb" className="flex items-center space-x-1.5 text-xs text-muted-foreground">
+    <nav
+      aria-label="Breadcrumb"
+      className={cn(
+        'flex items-center space-x-1.5 text-xs',
+        isHeader ? 'text-slate-300' : 'text-muted-foreground'
+      )}
+    >
       <Link
         to="/"
-        className="group flex items-center justify-center w-7 h-7 text-muted-foreground hover:text-primary hover:bg-accent/70 transition-colors rounded-lg"
+        className={cn(
+          'group flex items-center justify-center w-7 h-7 transition-colors rounded-lg',
+          isHeader
+            ? 'text-slate-300 hover:text-white hover:bg-white/10'
+            : 'text-muted-foreground hover:text-primary hover:bg-accent/70'
+        )}
         title={pathnames.length === 0 ? 'Overview (Current Page)' : 'Go to Overview'}
         aria-label="Overview Home"
         aria-current={pathnames.length === 0 ? 'page' : undefined}
       >
-        <Home className="w-3.5 h-3.5 transition-colors group-hover:text-primary" />
+        <Home
+          className={cn(
+            'w-3.5 h-3.5 transition-colors',
+            isHeader ? 'group-hover:text-sky-300' : 'group-hover:text-primary'
+          )}
+        />
       </Link>
 
       {pathnames.length === 0 ? (
         <>
-          <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 shrink-0" />
-          <span className="font-medium text-foreground">Overview</span>
+          <ChevronRight className={cn('w-3.5 h-3.5 shrink-0', isHeader ? 'text-slate-500' : 'text-muted-foreground/50')} />
+          <span className={cn('font-semibold', isHeader ? 'text-white' : 'text-foreground')}>Overview</span>
         </>
       ) : (
         pathnames.map((segment, index) => {
@@ -51,13 +69,22 @@ export function Breadcrumbs() {
 
           return (
             <div key={to} className="flex items-center space-x-1.5">
-              <ChevronRight className="w-3.5 h-3.5 text-muted-foreground/50 shrink-0" />
+              <ChevronRight className={cn('w-3.5 h-3.5 shrink-0', isHeader ? 'text-slate-500' : 'text-muted-foreground/50')} />
               {isLast ? (
-                <span className="font-semibold text-foreground truncate max-w-[200px]" aria-current="page">
+                <span
+                  className={cn('font-semibold truncate max-w-[200px]', isHeader ? 'text-white' : 'text-foreground')}
+                  aria-current="page"
+                >
                   {label}
                 </span>
               ) : (
-                <Link to={to} className="hover:text-foreground transition-colors truncate max-w-[150px]">
+                <Link
+                  to={to}
+                  className={cn(
+                    'transition-colors truncate max-w-[150px]',
+                    isHeader ? 'text-slate-300 hover:text-white' : 'hover:text-foreground'
+                  )}
+                >
                   {label}
                 </Link>
               )}

@@ -93,12 +93,12 @@ function ThemeToggle({ compact = false }: { compact?: boolean }) {
     return (
       <button
         type="button"
-        onClick={toggleTheme}
+        onClick={(e) => toggleTheme(e)}
         aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        className="h-9 w-9 inline-flex items-center justify-center rounded-xl border border-border/80 bg-background/80 hover:bg-accent/70 hover:border-primary/35 text-muted-foreground hover:text-foreground transition-colors duration-150"
+        className="h-9 w-9 inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] hover:bg-white/[0.12] hover:border-sky-400/40 text-slate-300 hover:text-white transition-colors duration-150"
         title={isDark ? 'Switch to Light Mode (Alt + T)' : 'Switch to Dark Mode (Alt + T)'}
       >
-        {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" /> : <Moon className="w-3.5 h-3.5 text-primary shrink-0" />}
+        {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400 shrink-0" /> : <Moon className="w-3.5 h-3.5 text-sky-300 shrink-0" />}
       </button>
     );
   }
@@ -108,36 +108,36 @@ function ThemeToggle({ compact = false }: { compact?: boolean }) {
       role="group"
       aria-label="Theme mode switcher"
       title="Switch Light / Dark Mode (Alt + T)"
-      className="flex-1 inline-flex items-center h-9 p-0.5 rounded-xl border border-border/80 bg-background/80 gap-0.5"
+      className="flex-1 inline-flex items-center h-9 p-0.5 rounded-xl border border-white/15 bg-white/[0.05] gap-0.5"
     >
       <button
         type="button"
-        onClick={() => setTheme('light')}
+        onClick={(e) => setTheme('light', e)}
         aria-label="Switch to Light Mode"
         aria-pressed={!isDark}
         className={cn(
           'flex-1 h-full px-2 rounded-[10px] inline-flex items-center justify-center gap-1 text-[11px] font-semibold transition-all duration-150',
           !isDark
-            ? 'bg-card text-foreground shadow-sm border border-border/80'
-            : 'text-muted-foreground hover:text-foreground border border-transparent'
+            ? 'bg-white text-slate-900 shadow-sm border border-white/80'
+            : 'text-slate-400 hover:text-white border border-transparent'
         )}
       >
-        <Sun className={cn('w-3 h-3 shrink-0', !isDark ? 'text-amber-500' : 'text-muted-foreground')} />
+        <Sun className={cn('w-3 h-3 shrink-0', !isDark ? 'text-amber-500' : 'text-slate-400')} />
         <span>Light</span>
       </button>
       <button
         type="button"
-        onClick={() => setTheme('dark')}
+        onClick={(e) => setTheme('dark', e)}
         aria-label="Switch to Dark Mode"
         aria-pressed={isDark}
         className={cn(
           'flex-1 h-full px-2 rounded-[10px] inline-flex items-center justify-center gap-1 text-[11px] font-semibold transition-all duration-150',
           isDark
-            ? 'bg-primary/20 text-primary shadow-sm border border-primary/35'
-            : 'text-muted-foreground hover:text-foreground border border-transparent'
+            ? 'bg-[#3154f5] text-white shadow-sm border border-sky-400/35'
+            : 'text-slate-400 hover:text-white border border-transparent'
         )}
       >
-        <Moon className={cn('w-3 h-3 shrink-0', isDark ? 'text-primary' : 'text-muted-foreground')} />
+        <Moon className={cn('w-3 h-3 shrink-0', isDark ? 'text-sky-200' : 'text-slate-400')} />
         <span>Dark</span>
       </button>
     </div>
@@ -279,21 +279,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   };
 
   const SidebarContent = () => (
-    <nav className="flex flex-col h-full bg-card">
+    <nav className="flex flex-col h-full executive-sidebar">
       {/* Brand Header */}
-      <div className={cn('h-14 flex items-center border-b border-border shrink-0 bg-card', sidebarOpen ? 'gap-2.5 px-4' : 'justify-center px-2')}>
-        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary/10 border border-primary/20 shrink-0">
-          <Shield className="w-4 h-4 text-primary" />
+      <div className={cn('relative h-14 flex items-center border-b border-white/10 shrink-0 bg-[#091124]/90', sidebarOpen ? 'gap-2.5 px-4' : 'justify-center px-2')}>
+        <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-sky-400 via-[#4f75f5] to-indigo-500 pointer-events-none" />
+        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-[#3154f5] to-[#0ea5e9] border border-white/20 shadow-md shadow-blue-600/30 shrink-0">
+          <Shield className="w-4 h-4 text-white" />
         </div>
         {sidebarOpen && (
           <div className="overflow-hidden">
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-bold tracking-tight text-foreground">CyberTrack</span>
-              <span className="text-[10px] font-medium px-1.5 py-0.2 rounded bg-muted text-muted-foreground border border-border">
-                CSE
-              </span>
-            </div>
-            <p className="text-[11px] text-muted-foreground truncate">
+            <span className="text-sm font-bold tracking-tight text-white block">CyberTrack</span>
+            <p className="text-[11px] text-slate-400 truncate">
               Nandha Engineering College
             </p>
           </div>
@@ -301,18 +297,18 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Categorized Nav Links */}
-      <div className="flex-1 py-2.5 px-2.5 space-y-2.5 overflow-y-auto sidebar-nav-scroll">
+      <div className="flex-1 py-3 px-2.5 space-y-3 overflow-y-auto sidebar-nav-scroll">
         {NAV_GROUPS.map((group) => {
           const items = visibleNav.filter((item) => item.group === group.id);
           if (items.length === 0) return null;
           return (
             <div key={group.id} className="space-y-0.5">
               {sidebarOpen ? (
-                <p className="px-3 pb-0.5 text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground/70">
+                <p className="px-3 pb-1 text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400/75">
                   {group.title}
                 </p>
               ) : (
-                <div className="mx-2 my-1 border-t border-border/60 first:hidden" />
+                <div className="mx-2 my-1 border-t border-white/10 first:hidden" />
               )}
               {items.map((item) => (
                 <NavLink
@@ -339,7 +335,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Left Sidebar Footer: Theme, Help & User Profile */}
-      <div className="border-t border-border/80 p-2.5 space-y-2 bg-card">
+      <div className="border-t border-white/10 p-2.5 space-y-2 bg-[#080f1f]/90">
         {/* Theme & Help Controls */}
         <div className={cn('flex items-center gap-1.5', !sidebarOpen && 'flex-col')}>
           <ThemeToggle compact={!sidebarOpen} />
@@ -353,9 +349,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             aria-label="Keyboard Shortcuts & Reference"
             title="System Reference & Hotkeys (?)"
             className={cn(
-              'inline-flex items-center justify-center gap-2 rounded-xl border border-border/80 bg-background/80 hover:bg-accent/70 hover:border-primary/35 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors duration-150',
+              'inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.05] hover:bg-white/[0.11] hover:border-sky-400/35 text-xs font-medium text-slate-300 hover:text-white transition-colors duration-150',
               sidebarOpen ? 'h-9 px-2.5 flex-1' : 'h-9 w-9',
-              helpOpen && 'border-primary/45 text-primary bg-primary/10'
+              helpOpen && 'border-sky-400/50 text-sky-300 bg-sky-500/15'
             )}
           >
             <HelpCircle className="w-3.5 h-3.5 shrink-0" />
@@ -379,26 +375,26 @@ export function AppShell({ children }: { children: ReactNode }) {
                 'w-full flex items-center gap-2.5 p-2 rounded-xl border transition-all text-left',
                 !sidebarOpen && 'justify-center p-1.5',
                 profileOpen
-                  ? 'bg-accent/80 border-primary/40 shadow-sm'
-                  : 'bg-background/70 border-border/80 hover:border-primary/35 hover:bg-accent/60'
+                  ? 'bg-white/[0.12] border-sky-400/40 shadow-sm'
+                  : 'bg-white/[0.05] border-white/10 hover:border-sky-400/35 hover:bg-white/[0.09]'
               )}
             >
-              <div className="relative w-8 h-8 rounded-lg bg-gradient-to-br from-primary/25 to-primary/10 border border-primary/30 flex items-center justify-center text-[11px] font-bold text-primary shrink-0">
+              <div className="relative w-8 h-8 rounded-lg bg-gradient-to-br from-[#3154f5] to-[#0ea5e9] border border-white/20 flex items-center justify-center text-[11px] font-bold text-white shrink-0 shadow-sm">
                 {getInitials(user.display_name)}
-                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-card" />
+                <span className="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#0a1124]" />
               </div>
               {sidebarOpen && (
                 <>
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-foreground truncate">{user.display_name}</p>
-                    <p className="text-[10px] truncate uppercase font-mono tracking-wider font-semibold text-primary">
+                    <p className="text-xs font-semibold text-white truncate">{user.display_name}</p>
+                    <p className="text-[10px] truncate uppercase font-mono tracking-wider font-semibold text-sky-300">
                       {roleMeta.shortLabel}
                     </p>
                   </div>
                   <ChevronUp
                     className={cn(
-                      'w-3.5 h-3.5 text-muted-foreground transition-transform duration-200 shrink-0',
-                      profileOpen && 'rotate-180 text-primary'
+                      'w-3.5 h-3.5 text-slate-400 transition-transform duration-200 shrink-0',
+                      profileOpen && 'rotate-180 text-sky-300'
                     )}
                   />
                 </>
@@ -535,7 +531,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop sticky sidebar */}
       <aside
         className={cn(
-          'hidden lg:flex flex-col sticky top-0 h-[100dvh] border-r border-border/80 transition-all duration-200 shrink-0 z-30',
+          'hidden lg:flex flex-col sticky top-0 h-[100dvh] border-r border-slate-800/80 transition-all duration-200 shrink-0 z-30 shadow-xl shadow-slate-950/15',
           sidebarOpen ? 'w-60' : 'w-[68px]'
         )}
       >
@@ -550,7 +546,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             onClick={() => setMobileOpen(false)}
             aria-hidden
           />
-          <aside className="relative flex flex-col w-64 h-[100dvh] bg-card border-r border-border animate-slide-in">
+          <aside className="relative flex flex-col w-64 h-[100dvh] executive-sidebar border-r border-slate-800/80 animate-slide-in">
             <SidebarContent />
           </aside>
         </div>
@@ -558,17 +554,20 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Main viewport */}
       <div className="flex-1 min-w-0 flex flex-col">
-        {/* Sticky Precision Topbar */}
+        {/* Sticky Executive Midnight Topbar */}
         <header
           className={cn(
-            'sticky top-0 h-14 flex items-center gap-2.5 px-4 sm:px-6 border-b border-border/80 bg-card/85 backdrop-blur-xl shrink-0 z-30 transition-shadow duration-200',
-            isScrolled && 'shadow-sm shadow-slate-900/5 dark:shadow-black/30'
+            'sticky top-0 h-14 flex items-center gap-2.5 px-4 sm:px-6 executive-topbar text-white backdrop-blur-xl shrink-0 z-30 transition-shadow duration-200 relative',
+            isScrolled && 'shadow-lg shadow-slate-950/35'
           )}
         >
+          {/* Top luminous gradient hairline */}
+          <div className="absolute inset-x-0 top-0 h-[2.5px] bg-gradient-to-r from-[#4f75f5] via-sky-400 to-emerald-400 pointer-events-none" />
+
           {/* Mobile menu toggle */}
           <button
             type="button"
-            className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-xl hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+            className="lg:hidden h-9 w-9 inline-flex items-center justify-center rounded-xl hover:bg-white/10 text-slate-200 hover:text-white transition-colors"
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
           >
@@ -578,7 +577,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {/* Desktop sidebar collapse */}
           <button
             type="button"
-            className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg hover:bg-accent/80 text-muted-foreground hover:text-foreground transition-colors"
+            className="hidden lg:inline-flex h-8 w-8 items-center justify-center rounded-lg hover:bg-white/10 text-slate-300 hover:text-white transition-colors"
             onClick={() => setSidebarOpen((v) => !v)}
             aria-label={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
             title={sidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
@@ -586,22 +585,22 @@ export function AppShell({ children }: { children: ReactNode }) {
             {sidebarOpen ? <PanelLeftClose className="w-4 h-4" /> : <PanelLeftOpen className="w-4 h-4" />}
           </button>
 
-          <Breadcrumbs />
+          <Breadcrumbs variant="header" />
 
           {/* Omnisearch Command Bar Trigger */}
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
-            className="hidden md:flex items-center gap-2.5 px-3 h-9 rounded-xl bg-background hover:bg-accent/70 border border-border hover:border-border text-xs text-muted-foreground hover:text-foreground transition-colors ml-1.5 min-w-[230px]"
+            className="hidden md:flex items-center gap-2.5 px-3 h-9 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 hover:border-sky-400/45 text-xs text-slate-300 hover:text-white transition-all ml-1.5 min-w-[240px] shadow-inner"
           >
-            <Search className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
+            <Search className="w-3.5 h-3.5 text-sky-300 shrink-0" />
             <span className="font-normal flex-1 text-left whitespace-nowrap">Search students or pages...</span>
-            <kbd className="kbd-key text-[10px] shrink-0">Ctrl K</kbd>
+            <kbd className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-white/15 border border-white/25 font-mono text-[10px] font-semibold text-white shrink-0">Ctrl K</kbd>
           </button>
 
           <div className="flex-1" />
 
-          {/* Top-right: Notifications Only */}
+          {/* Top-right: Notifications */}
           <div className="relative" ref={notificationsRef}>
             <button
               type="button"
@@ -612,14 +611,14 @@ export function AppShell({ children }: { children: ReactNode }) {
               aria-label="Notifications"
               aria-expanded={notificationsOpen}
               className={cn(
-                'h-9 w-9 inline-flex items-center justify-center rounded-xl bg-background/90 dark:bg-slate-900/75 border border-border/90 hover:border-primary/45 hover:bg-accent/60 text-muted-foreground hover:text-foreground relative transition-all duration-150 shadow-sm',
-                notificationsOpen && 'border-primary/50 text-primary bg-primary/10'
+                'h-9 w-9 inline-flex items-center justify-center rounded-xl bg-white/[0.08] border border-white/15 hover:border-sky-400/50 hover:bg-white/[0.15] text-slate-200 hover:text-white relative transition-all duration-150 shadow-sm',
+                notificationsOpen && 'border-sky-400/60 text-sky-300 bg-sky-500/20'
               )}
               title="Notifications"
             >
               <Bell className="w-4 h-4" />
               {unreadCount > 0 && (
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary ring-2 ring-card" />
+                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-sky-400 ring-2 ring-[#122048]" />
               )}
             </button>
 

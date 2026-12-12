@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, HTTPException, Request, status
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
@@ -37,6 +37,24 @@ class PlatformAccountIn(BaseModel):
     platform_id: str
     external_username: str | None = None
     profile_url: str | None = None
+
+    @field_validator("external_username")
+    @classmethod
+    def clean_username(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        cleaned = v.strip()
+        if not cleaned:
+            raise ValueError("Platform username cannot be blank.")
+        return cleaned
+
+    @field_validator("profile_url")
+    @classmethod
+    def clean_profile_url(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        cleaned = v.strip()
+        return cleaned or None
 
 
 class PlatformAccountOut(BaseModel):
@@ -181,8 +199,11 @@ async def link_platform_account(
 
     user_roles = {r.role for r in current_user.roles if r.revoked_at is None}
 
-    student_id = uuid.UUID(body.student_id)
-    platform_id = uuid.UUID(body.platform_id)
+    try:
+        student_id = uuid.UUID(body.student_id)
+        platform_id = uuid.UUID(body.platform_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail="Invalid student_id or platform_id.") from exc
 
     student_res = await db.execute(select(Student).where(Student.id == student_id))
     student = student_res.scalar_one_or_none()

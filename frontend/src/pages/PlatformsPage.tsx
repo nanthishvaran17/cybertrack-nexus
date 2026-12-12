@@ -1,5 +1,5 @@
 // Platforms page — shows connected platforms, linked student accounts, sync actions, and account linking modal
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import {
@@ -28,6 +28,33 @@ import { useSEO } from '@/hooks/useSEO';
 import { CustomSelect } from '@/components/ui/CustomSelect';
 import { PageLoadingState } from '@/components/ui/LoadingState';
 
+const PLATFORM_PLACEHOLDERS: Record<string, { username: string; url: string }> = {
+  tryhackme: {
+    username: 'e.g. dharun_sec',
+    url: 'https://tryhackme.com/p/username',
+  },
+  hackthebox: {
+    username: 'e.g. cyber_cadet',
+    url: 'https://app.hackthebox.com/profile/123456',
+  },
+  cisco_netacad: {
+    username: 'e.g. 731622csr021@nandhaengg.edu.in',
+    url: 'https://www.netacad.com/profile',
+  },
+  portswigger: {
+    username: 'e.g. dharun.sec',
+    url: 'https://portswigger.net/web-security',
+  },
+  leetcode: {
+    username: 'e.g. dharun_dev',
+    url: 'https://leetcode.com/u/username',
+  },
+};
+
+const DEFAULT_PLACEHOLDERS = {
+  username: 'e.g. dharun_sec',
+  url: 'https://platform.example.com/profile/username',
+};
 const CAPABILITY_LABELS: Record<string, string> = {
   api_sync: 'API Sync',
   profile_fetch: 'Profile Fetch',
@@ -56,25 +83,25 @@ function PlatformBrandIcon({ slug }: { slug: string }) {
   switch (slug) {
     case 'tryhackme':
       return (
-        <div className="w-10 h-10 rounded-xl bg-rose-500/12 border border-rose-500/25 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/25 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
           <Shield className="w-5 h-5" />
         </div>
       );
     case 'hackthebox':
       return (
-        <div className="w-10 h-10 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/25 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
           <Cpu className="w-5 h-5" />
         </div>
       );
     case 'cisco_netacad':
       return (
-        <div className="w-10 h-10 rounded-xl bg-sky-500/12 border border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-500/25 flex items-center justify-center text-sky-600 dark:text-sky-400 shrink-0">
           <Radio className="w-5 h-5" />
         </div>
       );
     case 'portswigger':
       return (
-        <div className="w-10 h-10 rounded-xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
           <Terminal className="w-5 h-5" />
         </div>
       );
@@ -111,9 +138,10 @@ export default function PlatformsPage() {
     canonicalPath: '/platforms',
   });
 
-  const { hasRole } = useAuth();
+  const { user, hasRole } = useAuth();
   const queryClient = useQueryClient();
   const canSync = hasRole('hod', 'admin', 'staff');
+  const isStudentOnly = hasRole('student') && !canSync;
 
   const [linkModalOpen, setLinkModalOpen] = useState(false);
   const [syncingPlatformId, setSyncingPlatformId] = useState<string | null>(null);
@@ -207,7 +235,35 @@ export default function PlatformsPage() {
   });
 
   const isLoading = pLoading || aLoading;
-  const students = studentsPage?.items ?? [];
+  const allStudents = studentsPage?.items ?? [];
+  const students = isStudentOnly && user?.email
+    ? allStudents.filter((st) => st.institutional_email.toLowerCase() === user.email.toLowerCase())
+    : allStudents;
+
+  const selectedPlatform = (platforms ?? []).find((p) => p.id === selectedPlatformId);
+  const activePlaceholders =
+    (selectedPlatform && PLATFORM_PLACEHOLDERS[selectedPlatform.slug]) ||
+    (selectedPlatform?.website_url
+      ? {
+          username: DEFAULT_PLACEHOLDERS.username,
+          url: `${selectedPlatform.website_url.replace(/\/+$/, '')}/username`,
+        }
+      : DEFAULT_PLACEHOLDERS);
+
+  useEffect(() => {
+    if (!linkModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLinkModalOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [linkModalOpen]);
+
+  useEffect(() => {
+    if (linkModalOpen && isStudentOnly && students.length === 1 && !selectedStudentId) {
+      setSelectedStudentId(students[0].id);
+    }
+  }, [linkModalOpen, isStudentOnly, students, selectedStudentId]);
 
   const accountsByPlatform = (platformId: string) =>
     (accounts ?? []).filter((a) => a.platform_id === platformId);
@@ -228,24 +284,8 @@ export default function PlatformsPage() {
   };
 
   return (
-    <div className="space-y-5 w-full animate-fade-in pb-6">
-      {/* Toast */}
-      {toast && (
-        <div
-          role="status"
-          className={cn(
-            'fixed bottom-6 right-6 z-50 bg-card border text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in',
-            toast.type === 'error' ? 'border-rose-500/40' : 'border-emerald-500/40'
-          )}
-        >
-          {toast.type === 'error' ? (
-            <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
-          ) : (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          )}
-          <span>{toast.message}</span>
-        </div>
-      )}
+    <>
+      <div className="space-y-5 w-full animate-fade-in pb-6">
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border">
@@ -441,15 +481,44 @@ export default function PlatformsPage() {
           })}
         </div>
       )}
+      </div>
+
+      {/* Toast */}
+      {toast && (
+        <div
+          role="status"
+          className={cn(
+            'fixed bottom-6 right-6 z-50 bg-card border text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in',
+            toast.type === 'error' ? 'border-rose-500/40' : 'border-emerald-500/40'
+          )}
+        >
+          {toast.type === 'error' ? (
+            <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          )}
+          <span>{toast.message}</span>
+        </div>
+      )}
 
       {/* Link Platform Account Modal */}
       {linkModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl overflow-hidden animate-scale-in">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="link-platform-modal-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLinkModalOpen(false);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in"
+        >
+          <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl animate-scale-in">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30 rounded-t-2xl">
               <div className="flex items-center gap-2">
                 <Plus className="w-5 h-5 text-primary" />
-                <h2 className="font-bold text-sm text-foreground">Link External Learning Platform Account</h2>
+                <h2 id="link-platform-modal-title" className="font-bold text-sm text-foreground">
+                  Link External Learning Platform Account
+                </h2>
               </div>
               <button
                 type="button"
@@ -510,7 +579,7 @@ export default function PlatformsPage() {
                     id="platform-username"
                     type="text"
                     required
-                    placeholder="e.g. dharun_sec"
+                    placeholder={activePlaceholders.username}
                     value={externalUsername}
                     onChange={(e) => setExternalUsername(e.target.value)}
                     className="w-full pl-9 pr-3 py-2 bg-background border border-input rounded-lg text-xs font-mono text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
@@ -525,7 +594,7 @@ export default function PlatformsPage() {
                 <input
                   id="platform-profile-url"
                   type="url"
-                  placeholder="https://tryhackme.com/p/username"
+                  placeholder={activePlaceholders.url}
                   value={profileUrl}
                   onChange={(e) => setProfileUrl(e.target.value)}
                   className="w-full px-3 py-2 bg-background border border-input rounded-lg text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
@@ -559,6 +628,6 @@ export default function PlatformsPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

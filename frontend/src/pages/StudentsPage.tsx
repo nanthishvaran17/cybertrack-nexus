@@ -138,21 +138,8 @@ export default function StudentsPage() {
   };
 
   return (
-    <div className="space-y-5 w-full animate-fade-in pb-6">
-      {/* Toast Notification */}
-      {toast && (
-        <div
-          className={cn(
-            'fixed bottom-6 right-6 z-50 bg-card border px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in',
-            toast.type === 'error' ? 'border-rose-500/40 text-rose-700 dark:text-rose-300' : 'border-emerald-500/40 text-foreground'
-          )}
-        >
-          {toast.type === 'error'
-            ? <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-            : <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />}
-          <span>{toast.msg}</span>
-        </div>
-      )}
+    <>
+      <div className="space-y-5 w-full animate-fade-in pb-6">
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -197,7 +184,7 @@ export default function StudentsPage() {
                 <p className="text-3xl font-extrabold text-foreground mt-1 tabular-nums font-mono">{totalStudentsCount}</p>
               )}
             </div>
-            <div className="w-9 h-9 rounded-xl bg-indigo-500/12 border border-indigo-500/30 flex items-center justify-center text-indigo-700 dark:text-indigo-300 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-700 dark:text-indigo-300 shrink-0">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -215,7 +202,7 @@ export default function StudentsPage() {
                 <p className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 tabular-nums font-mono">{displayedItems.length}</p>
               )}
             </div>
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/12 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-300 shrink-0">
               <Activity className="w-4 h-4" />
             </div>
           </div>
@@ -229,7 +216,7 @@ export default function StudentsPage() {
               <p className="text-[11px] uppercase tracking-wider text-purple-700 dark:text-purple-300 font-mono font-bold">Mentorship Reach</p>
               <p className="text-3xl font-extrabold text-purple-700 dark:text-purple-300 mt-1 tabular-nums font-mono">100%</p>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-purple-500/12 border border-purple-500/30 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 flex items-center justify-center text-purple-700 dark:text-purple-300 shrink-0">
               <UserCheck className="w-4 h-4" />
             </div>
           </div>
@@ -243,7 +230,7 @@ export default function StudentsPage() {
               <p className="text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-300 font-mono font-bold">Curriculum Year</p>
               <p className="text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1 tabular-nums font-mono">Year 1–4</p>
             </div>
-            <div className="w-9 h-9 rounded-xl bg-amber-500/12 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-700 dark:text-amber-300 shrink-0">
               <GraduationCap className="w-4 h-4" />
             </div>
           </div>
@@ -462,11 +449,28 @@ export default function StudentsPage() {
         )}
       </div>
 
+      </div>
+
+      {/* Toast Notification */}
+      {toast && (
+        <div
+          className={cn(
+            'fixed bottom-6 right-6 z-50 bg-card border px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in',
+            toast.type === 'error' ? 'border-rose-500/40 text-rose-700 dark:text-rose-300' : 'border-emerald-500/40 text-foreground'
+          )}
+        >
+          {toast.type === 'error'
+            ? <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+            : <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />}
+          <span>{toast.msg}</span>
+        </div>
+      )}
+
       {/* Enroll Student Modal */}
       {enrollModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl overflow-hidden animate-scale-in">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30">
+          <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl animate-scale-in">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30 rounded-t-2xl">
               <div className="flex items-center gap-2">
                 <Shield className="w-5 h-5 text-primary" />
                 <h2 className="font-bold text-sm text-foreground">Enroll Student to Department Ledger</h2>
@@ -566,6 +570,6 @@ export default function StudentsPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

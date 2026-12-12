@@ -258,7 +258,7 @@ export function CustomSelect<T extends string | number = string>({
                     className={cn(
                       'w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl text-xs text-left transition-all duration-150 border',
                       isSelected
-                        ? 'bg-primary/12 dark:bg-primary/18 border-primary/30 text-foreground font-semibold'
+                        ? 'bg-primary/15 dark:bg-primary/20 border-primary/30 text-foreground font-semibold'
                         : isHighlighted
                         ? 'bg-accent/80 border-transparent text-foreground'
                         : 'bg-transparent border-transparent text-foreground/90 hover:bg-accent/60'

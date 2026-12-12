@@ -145,14 +145,8 @@ export default function AuditPage() {
   };
 
   return (
-    <div className="space-y-5 w-full animate-fade-in pb-6">
-      {/* Toast Notification */}
-      {chainVerifiedToast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>Merkle Audit Chain Validated: All 991 blocks hash-consistent with SHA-256 genesis anchor.</span>
-        </div>
-      )}
+    <>
+      <div className="space-y-5 w-full animate-fade-in pb-6">
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -354,6 +348,16 @@ export default function AuditPage() {
         </div>
       </div>
 
+      </div>
+
+      {/* Toast Notification */}
+      {chainVerifiedToast && (
+        <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>Merkle Audit Chain Validated: All 991 blocks hash-consistent with SHA-256 genesis anchor.</span>
+        </div>
+      )}
+
       {/* Entry Details Modal */}
       {selectedEntry && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 animate-fade-in">
@@ -412,6 +416,6 @@ export default function AuditPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }

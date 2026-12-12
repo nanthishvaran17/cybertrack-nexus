@@ -87,7 +87,7 @@ const SKILL_DOMAINS = [
     positive: true,
     Icon: Globe,
     color: 'from-indigo-600 to-blue-500',
-    iconBox: 'bg-indigo-500/12 border-indigo-500/25 text-indigo-600 dark:text-indigo-300',
+    iconBox: 'bg-indigo-500/15 border-indigo-500/25 text-indigo-600 dark:text-indigo-300',
     text: 'text-indigo-700 dark:text-indigo-300',
   },
   {
@@ -101,7 +101,7 @@ const SKILL_DOMAINS = [
     positive: true,
     Icon: Shield,
     color: 'from-emerald-500 to-teal-500',
-    iconBox: 'bg-emerald-500/12 border-emerald-500/25 text-emerald-600 dark:text-emerald-400',
+    iconBox: 'bg-emerald-500/15 border-emerald-500/25 text-emerald-600 dark:text-emerald-400',
     text: 'text-emerald-700 dark:text-emerald-400',
   },
   {
@@ -115,7 +115,7 @@ const SKILL_DOMAINS = [
     positive: true,
     Icon: KeyRound,
     color: 'from-amber-500 to-orange-500',
-    iconBox: 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-amber-400',
+    iconBox: 'bg-amber-500/15 border-amber-500/25 text-amber-600 dark:text-amber-400',
     text: 'text-amber-700 dark:text-amber-400',
   },
   {
@@ -129,7 +129,7 @@ const SKILL_DOMAINS = [
     positive: false,
     Icon: Cpu,
     color: 'from-purple-500 to-indigo-500',
-    iconBox: 'bg-purple-500/12 border-purple-500/25 text-purple-600 dark:text-purple-400',
+    iconBox: 'bg-purple-500/15 border-purple-500/25 text-purple-600 dark:text-purple-400',
     text: 'text-purple-700 dark:text-purple-400',
   },
   {
@@ -143,7 +143,7 @@ const SKILL_DOMAINS = [
     positive: true,
     Icon: Cloud,
     color: 'from-blue-500 to-cyan-500',
-    iconBox: 'bg-blue-500/12 border-blue-500/25 text-blue-600 dark:text-blue-300',
+    iconBox: 'bg-blue-500/15 border-blue-500/25 text-blue-600 dark:text-blue-300',
     text: 'text-blue-700 dark:text-blue-300',
   },
 ];
@@ -357,7 +357,7 @@ export default function OverviewPage() {
       label: 'Active Students',
       Icon: Users,
       value: data.total_active_students ?? 0,
-      trend: 'CSE-CS Cohort',
+      trend: 'Active Cohort',
       TrendIcon: TrendingUp,
       subtitle: 'Enrolled undergraduate roster',
       progress: 100,
@@ -415,28 +415,37 @@ export default function OverviewPage() {
       {/* Executive Accreditation Modal */}
       <ExecutiveReportModal open={reportOpen} onClose={() => setReportOpen(false)} metrics={data} />
 
-      {/* Clean Executive Hero Banner */}
-      <div className="relative overflow-hidden glass-card p-6 sm:p-7">
-        <div className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-primary/60 to-transparent pointer-events-none" />
-        <div className="absolute -top-24 -right-24 w-80 h-80 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-24 -left-16 w-64 h-64 bg-emerald-500/[0.06] rounded-full blur-3xl pointer-events-none" />
+      {/* Executive Command Hero Banner */}
+      <div className="executive-hero p-6 sm:p-7">
+        <div className="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-sky-400 via-[#4f75f5] to-emerald-400 pointer-events-none" />
+        <div className="absolute -top-28 -right-20 w-96 h-96 bg-sky-400/15 rounded-full blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-16 w-72 h-72 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 opacity-[0.08] pointer-events-none"
+          style={{
+            backgroundImage: 'radial-gradient(rgba(255,255,255,0.6) 1px, transparent 1px)',
+            backgroundSize: '20px 20px',
+          }}
+        />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 border border-primary/25 text-primary text-[11px] font-mono font-semibold">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-[11px] font-mono font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-300" />
                 Academic Year 2026–27
               </span>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-400 text-[11px] font-mono font-semibold">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/30 text-emerald-200 text-[11px] font-mono font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-300" />
                 Sync SLA: {syncRate}
               </span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight heading-gradient">
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Welcome back, {user?.display_name?.split(' ')[0] || 'Department'}
             </h1>
-            <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
+            <p className="text-sm text-slate-200/85 max-w-2xl leading-relaxed">
               Skill monitoring, CTF problem-solving telemetry, and evidence verification for the Department of CSE (Cyber Security).
             </p>
           </div>
@@ -446,26 +455,26 @@ export default function OverviewPage() {
               type="button"
               onClick={handleTriggerSync}
               disabled={isSyncing}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-background/90 hover:bg-accent dark:bg-slate-800/90 dark:hover:bg-slate-700/80 border border-border dark:border-white/10 text-foreground dark:text-white text-xs font-semibold transition-all shadow-sm disabled:opacity-60"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-all shadow-sm backdrop-blur-sm disabled:opacity-60"
             >
-              <RefreshCw className={cn('w-3.5 h-3.5 text-primary', isSyncing && 'animate-spin')} />
+              <RefreshCw className={cn('w-3.5 h-3.5 text-sky-300', isSyncing && 'animate-spin')} />
               {isSyncing ? 'Refreshing...' : 'Refresh Sync'}
             </button>
             <button
               type="button"
               onClick={() => setReportOpen(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-background/90 hover:bg-accent dark:bg-slate-800/90 dark:hover:bg-slate-700/80 border border-border dark:border-white/10 text-foreground dark:text-white text-xs font-semibold transition-all shadow-sm"
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-xs font-semibold transition-all shadow-sm backdrop-blur-sm"
             >
-              <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <FileText className="w-3.5 h-3.5 text-emerald-300" />
               Accreditation Dossier
             </button>
             <Link
               to="/students"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold transition-all shadow-md shadow-primary/20"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-sky-50 text-[#0f1d45] text-xs font-extrabold transition-all shadow-lg shadow-black/25"
             >
-              <Users className="w-3.5 h-3.5" />
+              <Users className="w-3.5 h-3.5 text-[#2046ea]" />
               Student Directory
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 text-[#2046ea]" />
             </Link>
           </div>
         </div>
@@ -480,7 +489,7 @@ export default function OverviewPage() {
             onClick={() => navigate(href)}
             className={cn('stat-card flex flex-col justify-between gap-4 group text-left w-full', theme.card)}
           >
-            <div className={cn('absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r opacity-70 group-hover:opacity-100 transition-opacity', theme.bar)} />
+            <div className={cn('absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r opacity-90 group-hover:opacity-100 transition-opacity', theme.bar)} />
             <div className="flex items-start justify-between gap-3 w-full">
               <div className="space-y-1">
                 <span className={cn('text-[11px] font-bold uppercase tracking-wider font-mono block', theme.title)}>
@@ -862,7 +871,7 @@ export default function OverviewPage() {
                   className={cn(
                     'px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all border',
                     leaderboardScope === tab.id
-                      ? 'bg-primary/12 text-primary border-primary/35 shadow-sm'
+                      ? 'bg-primary/15 text-primary border-primary/35 shadow-sm'
                       : 'bg-muted/40 text-muted-foreground border-border/70 hover:text-foreground hover:bg-muted/70'
                   )}
                 >

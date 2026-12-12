@@ -45,10 +45,10 @@ export function ConfirmDialog({
 
   const iconTone =
     variant === 'danger'
-      ? 'bg-rose-500/12 border-rose-500/25 text-rose-600 dark:text-rose-400'
+      ? 'bg-rose-500/15 border-rose-500/25 text-rose-600 dark:text-rose-400'
       : variant === 'warning'
-      ? 'bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-amber-400'
-      : 'bg-primary/12 border-primary/25 text-primary';
+      ? 'bg-amber-500/15 border-amber-500/25 text-amber-600 dark:text-amber-400'
+      : 'bg-primary/15 border-primary/25 text-primary';
 
   const confirmBtnTone =
     variant === 'danger'

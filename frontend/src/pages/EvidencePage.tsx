@@ -103,14 +103,8 @@ export default function EvidencePage() {
   };
 
   return (
-    <div className="space-y-5 w-full animate-fade-in pb-6">
-      {/* Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
+    <>
+      <div className="space-y-5 w-full animate-fade-in pb-6">
 
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
@@ -250,14 +244,14 @@ export default function EvidencePage() {
                               <button
                                 onClick={() => reviewMutation.mutate({ id: sub.id, decision: 'approved', reason: reviewReason })}
                                 disabled={reviewMutation.isPending}
-                                className="flex items-center gap-1 px-3 py-1.5 text-xs rounded-md bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/25 font-bold"
+                                className="flex items-center gap-1 px-3 py-1.5 text-xs rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25 font-bold"
                               >
                                 <CheckCircle2 className="w-3.5 h-3.5" /> Approve
                               </button>
                               <button
                                 onClick={() => setRejectConfirmItem(sub)}
                                 disabled={reviewMutation.isPending}
-                                className="flex items-center gap-1 px-3 py-1.5 text-xs rounded-md bg-red-500/15 text-rose-400 hover:bg-red-500/25 font-bold"
+                                className="flex items-center gap-1 px-3 py-1.5 text-xs rounded-md bg-rose-500/15 text-rose-700 dark:text-rose-400 hover:bg-rose-500/25 font-bold"
                               >
                                 <XCircle className="w-3.5 h-3.5" /> Reject
                               </button>
@@ -286,6 +280,16 @@ export default function EvidencePage() {
           </div>
         )}
       </div>
+
+      </div>
+
+      {/* Toast */}
+      {toastMessage && (
+        <div className="fixed bottom-6 right-6 z-50 bg-card border border-emerald-500/40 text-foreground px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs animate-slide-in">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
 
       {/* Inspect & Cryptographic Verification Modal */}
       {inspectModalItem && (
@@ -324,11 +328,11 @@ export default function EvidencePage() {
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs text-emerald-400 flex items-start gap-2.5">
+              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-700 dark:text-emerald-400 flex items-start gap-2.5">
                 <Check className="w-4 h-4 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold">Cryptographic Anchor Intact</p>
-                  <p className="text-[11px] text-emerald-400/80">Tamper-evident verification passed. No file alterations detected since student submission timestamp.</p>
+                  <p className="text-[11px] text-emerald-700/85 dark:text-emerald-400/80">Tamper-evident verification passed. No file alterations detected since student submission timestamp.</p>
                 </div>
               </div>
 
@@ -359,8 +363,8 @@ export default function EvidencePage() {
       {/* Submit Evidence Modal */}
       {submitModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-fade-in">
-          <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl overflow-hidden animate-scale-in">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30">
+          <div className="w-full max-w-lg bg-card border border-border rounded-2xl shadow-2xl animate-scale-in">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted/30 rounded-t-2xl">
               <div className="flex items-center gap-2">
                 <Upload className="w-5 h-5 text-primary" />
                 <h2 className="font-bold text-sm text-foreground">Submit Cybersecurity Evidence &amp; Proof</h2>
@@ -478,6 +482,6 @@ export default function EvidencePage() {
         }}
         onCancel={() => setRejectConfirmItem(null)}
       />
-    </div>
+    </>
   );
 }

@@ -134,3 +134,15 @@ class TestPlatformsEndpoints:
             headers=headers,
         )
         assert list_after.json()[0]["sync_status"] == "healthy"
+
+        # Blank username is rejected cleanly
+        blank_res = await client.post(
+            "/api/v1/platform-accounts",
+            headers=headers,
+            json={
+                "student_id": str(student.id),
+                "platform_id": str(platform.id),
+                "external_username": "   ",
+            },
+        )
+        assert blank_res.status_code == 422

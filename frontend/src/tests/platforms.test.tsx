@@ -147,10 +147,18 @@ describe('PlatformsPage', () => {
     });
     expect(await screen.findByText(/Synced 1 account for Cisco Networking Academy/i)).toBeInTheDocument();
 
-    // Open Link modal and submit
+    // Open Link modal and verify full-viewport backdrop, platform-aware placeholder, and submit
     await user.click(screen.getByRole('button', { name: /Link Student Account/i }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toBeInTheDocument();
+    expect(dialog.parentElement?.className).not.toContain('space-y-');
+
     await user.click(screen.getByRole('button', { name: /Target Platform/i }));
     await user.click(screen.getByRole('option', { name: /Cisco Networking Academy/i }));
+    expect(screen.getByLabelText(/Public Profile URL/i)).toHaveAttribute(
+      'placeholder',
+      'https://www.netacad.com/profile'
+    );
 
     await user.click(screen.getByRole('button', { name: /Enrolled Student/i }));
     await user.click(screen.getByRole('option', { name: /731622CSR021 — Dharun Kumar S/i }));
@@ -165,6 +173,14 @@ describe('PlatformsPage', () => {
         external_username: 'dharun_netacad',
         profile_url: null,
       });
+    });
+
+    // Re-open and verify Escape closes the modal
+    await user.click(screen.getByRole('button', { name: /Link Student Account/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
   });
 });
