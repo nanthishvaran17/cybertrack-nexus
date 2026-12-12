@@ -251,13 +251,13 @@ export default function LoginPage() {
 
           {/* Centered Sign-In Card + Copyright */}
           <div className="flex-1 flex flex-col items-center justify-center px-4 py-6 -mt-6 lg:mt-0 sm:px-8 lg:px-10 relative z-20">
-            <section className="w-full max-w-[490px] space-y-5 animate-fade-in">
-              <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_20px_50px_-14px_rgba(15,23,42,0.12),0_4px_16px_-4px_rgba(15,23,42,0.05)] overflow-hidden">
+            <section className="w-full max-w-[472px] space-y-5 animate-fade-in">
+              <div className="bg-white border border-slate-200/80 rounded-3xl shadow-[0_24px_48px_-12px_rgba(15,23,42,0.10),0_0_0_1px_rgba(15,23,42,0.03)] focus-within:shadow-[0_28px_60px_-14px_rgba(49,84,245,0.14),0_0_0_1px_rgba(49,84,245,0.12)] transition-shadow duration-300 overflow-hidden">
                 <div className="p-6 sm:p-8 lg:p-9 space-y-6">
                   {/* Card Brand Mark & Heading */}
                   <div className="space-y-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#3154f5] text-white shadow-md shadow-[#3154f5]/20 flex items-center justify-center shrink-0">
+                      <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#3154f5] to-[#2545d8] text-white shadow-[0_6px_16px_-4px_rgba(49,84,245,0.45),inset_0_1px_0_rgba(255,255,255,0.25)] flex items-center justify-center shrink-0">
                         <ShieldCheck className="w-5 h-5" />
                       </div>
                       <div>
@@ -271,11 +271,11 @@ export default function LoginPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <h1 className="text-2xl sm:text-[28px] font-bold tracking-tight text-slate-950">
+                      <h1 className="text-[26px] sm:text-[28px] font-bold tracking-[-0.025em] text-slate-950 leading-tight">
                         Sign in to your account
                       </h1>
                       <p className="text-sm text-slate-700">
-                        Enter your institutional email and password to open the dashboard.
+                        Enter your college credentials to continue.
                       </p>
                     </div>
                   </div>
@@ -297,12 +297,12 @@ export default function LoginPage() {
                     <div className="space-y-1.5">
                       <label
                         htmlFor="email"
-                        className="block text-sm font-semibold text-slate-800"
+                        className="block text-[13px] font-semibold text-slate-800"
                       >
                         Institutional email
                       </label>
                       <div className="relative group">
-                        <Mail className="w-4 h-4 text-slate-500 group-focus-within:text-[#3154f5] transition-colors absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Mail className="w-4 h-4 text-slate-500 group-focus-within:text-[#3154f5] group-focus-within:scale-105 transition-all duration-200 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           id="email"
                           type="email"
@@ -311,12 +311,12 @@ export default function LoginPage() {
                           {...register('email')}
                           aria-invalid={!!errors.email}
                           className={cn(
-                            'w-full h-12 pl-10 pr-4 rounded-xl border text-base sm:text-sm transition-all',
-                            'bg-slate-50/60 focus:bg-white text-slate-950 placeholder:text-slate-500',
-                            'focus:outline-none focus:ring-4',
+                            'w-full h-12 pl-10 pr-4 rounded-xl border text-base sm:text-sm transition-all duration-200',
+                            'bg-slate-50/80 hover:bg-white focus:bg-white text-slate-950 placeholder:text-slate-500',
+                            'shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] focus:outline-none focus:ring-[3px]',
                             errors.email
                               ? 'border-red-500 focus:border-red-500 focus:ring-red-500/15'
-                              : 'border-slate-300 hover:border-slate-400 focus:border-[#3154f5] focus:ring-[#3154f5]/15'
+                              : 'border-slate-200/90 hover:border-slate-300 focus:border-[#3154f5] focus:ring-[#3154f5]/15'
                           )}
                           placeholder="name@nandhaengg.edu.in"
                         />
@@ -332,12 +332,12 @@ export default function LoginPage() {
                     <div className="space-y-1.5">
                       <label
                         htmlFor="password"
-                        className="block text-sm font-semibold text-slate-800"
+                        className="block text-[13px] font-semibold text-slate-800"
                       >
                         Password
                       </label>
                       <div className="relative group">
-                        <Lock className="w-4 h-4 text-slate-500 group-focus-within:text-[#3154f5] transition-colors absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <Lock className="w-4 h-4 text-slate-500 group-focus-within:text-[#3154f5] group-focus-within:scale-105 transition-all duration-200 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                         <input
                           id="password"
                           type={showPw ? 'text' : 'password'}
@@ -345,12 +345,12 @@ export default function LoginPage() {
                           {...register('password')}
                           aria-invalid={!!errors.password}
                           className={cn(
-                            'w-full h-12 pl-10 pr-12 rounded-xl border text-base sm:text-sm transition-all',
-                            'bg-slate-50/60 focus:bg-white text-slate-950 placeholder:text-slate-500',
-                            'focus:outline-none focus:ring-4',
+                            'w-full h-12 pl-10 pr-12 rounded-xl border text-base sm:text-sm transition-all duration-200',
+                            'bg-slate-50/80 hover:bg-white focus:bg-white text-slate-950 placeholder:text-slate-500',
+                            'shadow-[inset_0_1px_2px_rgba(15,23,42,0.03)] focus:outline-none focus:ring-[3px]',
                             errors.password
                               ? 'border-red-500 focus:border-red-500 focus:ring-red-500/15'
-                              : 'border-slate-300 hover:border-slate-400 focus:border-[#3154f5] focus:ring-[#3154f5]/15'
+                              : 'border-slate-200/90 hover:border-slate-300 focus:border-[#3154f5] focus:ring-[#3154f5]/15'
                           )}
                           placeholder="Enter your password"
                         />
@@ -358,7 +358,7 @@ export default function LoginPage() {
                           type="button"
                           aria-label={showPw ? 'Hide password' : 'Show password'}
                           onClick={() => setShowPw((v) => !v)}
-                          className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-950 hover:bg-slate-100 transition-colors"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:text-slate-950 hover:bg-slate-100 active:scale-95 transition-all"
                         >
                           {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -376,9 +376,9 @@ export default function LoginPage() {
                       disabled={isSubmitting}
                       className={cn(
                         'group w-full h-12 mt-2 flex items-center justify-center gap-2 px-4 rounded-xl',
-                        'bg-[#3154f5] hover:bg-[#2545d8] active:bg-[#1e3bc2] text-white',
-                        'text-sm font-semibold shadow-[0_10px_22px_-6px_rgba(49,84,245,0.45)] transition-all',
-                        'disabled:opacity-90 disabled:cursor-wait'
+                        'bg-gradient-to-b from-[#3b5cf7] to-[#2b4ae2] hover:from-[#3154f5] hover:to-[#2240d0] active:translate-y-0 active:scale-[0.99] text-white',
+                        'text-sm font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_10px_22px_-6px_rgba(49,84,245,0.48)] hover:-translate-y-0.5 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_14px_26px_-6px_rgba(49,84,245,0.55)] transition-all duration-200',
+                        'disabled:opacity-90 disabled:cursor-wait disabled:hover:translate-y-0'
                       )}
                     >
                       {isSubmitting ? (
@@ -389,7 +389,7 @@ export default function LoginPage() {
                       ) : (
                         <>
                           <span>Sign in</span>
-                          <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                          <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
                         </>
                       )}
                     </button>
@@ -397,7 +397,7 @@ export default function LoginPage() {
                 </div>
 
                 {/* Recessed Card Footer Band */}
-                <div className="px-6 sm:px-8 lg:px-9 py-4 bg-slate-50/90 border-t border-slate-200/80 flex items-center justify-between gap-2 text-xs text-slate-700">
+                <div className="px-6 sm:px-8 lg:px-9 py-3.5 bg-slate-50/85 border-t border-slate-200/70 flex items-center justify-between gap-2 text-xs text-slate-700">
                   <span className="inline-flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-[#3154f5] shrink-0" />
                     <span>
