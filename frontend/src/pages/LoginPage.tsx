@@ -13,11 +13,6 @@ import {
   Lock,
   Mail,
   ArrowRight,
-  Users,
-  BarChart3,
-  CheckCircle2,
-  FileCheck2,
-  Globe,
 } from 'lucide-react';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useSEO } from '@/hooks/useSEO';
@@ -36,29 +31,78 @@ const CONNECTED_PLATFORMS = [
   { name: 'Cisco NetAcad', dot: 'bg-sky-400' },
 ] as const;
 
-const CAPABILITY_ROWS = [
-  {
-    icon: Globe,
-    label: 'Automated Platform Sync',
-    detail: 'Track TryHackMe, Hack The Box, PortSwigger & Cisco NetAcad progress together.',
-    tag: '4 Platforms',
-    tagColor: 'text-emerald-300 bg-emerald-500/10 border-emerald-500/20',
-  },
-  {
-    icon: FileCheck2,
-    label: 'Certificate & Evidence Review',
-    detail: 'Structured faculty mentor verification queue with clear approval history.',
-    tag: 'Mentor Audit',
-    tagColor: 'text-sky-300 bg-sky-500/10 border-sky-500/20',
-  },
-  {
-    icon: BarChart3,
-    label: 'Department & Batch Analytics',
-    detail: 'Cohort skill summaries and placement readiness tracking for HOD oversight.',
-    tag: 'HOD View',
-    tagColor: 'text-indigo-300 bg-indigo-500/10 border-indigo-500/20',
-  },
-] as const;
+function AnimatedSecurityHub({ compact = false }: { compact?: boolean }) {
+  if (compact) {
+    return (
+      <div className="relative w-11 h-11 flex items-center justify-center shrink-0">
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-full border border-dashed border-sky-400/50 animate-orbit-slow"
+        />
+        <div className="relative w-9 h-9 rounded-xl bg-[#3154f5] shadow-md shadow-[#3154f5]/30 flex items-center justify-center">
+          <ShieldCheck className="w-5 h-5 text-white" />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative w-60 h-60 xl:w-64 xl:h-64 mx-auto flex items-center justify-center select-none">
+      {/* Soft radial core ambient glow */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-8 rounded-full bg-[#3154f5]/25 blur-3xl animate-pulse"
+      />
+
+      {/* Expanding concentric pulse rings */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-8 rounded-full border border-sky-400/35 animate-pulse-ring"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute inset-8 rounded-full border border-[#3154f5]/40 animate-pulse-ring"
+        style={{ animationDelay: '1.7s' }}
+      />
+
+      {/* Outer slow-orbiting track with glowing satellite nodes */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-1 rounded-full border border-dashed border-slate-600/70 animate-orbit-slow"
+      >
+        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-sky-400 shadow-[0_0_12px_rgba(56,189,248,0.9)]" />
+        <span className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,0.9)]" />
+        <span className="absolute top-1/2 -left-1.5 -translate-y-1/2 w-2 h-2 rounded-full bg-rose-400 shadow-[0_0_10px_rgba(251,113,133,0.9)]" />
+        <span className="absolute top-1/2 -right-1.5 -translate-y-1/2 w-2 h-2 rounded-full bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.9)]" />
+      </div>
+
+      {/* Inner reverse-rotating arc */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-9 rounded-full border border-white/10 border-t-sky-400/80 border-r-[#3154f5]/80 animate-orbit-reverse"
+      />
+
+      {/* Subtle radar sweep */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-11 rounded-full overflow-hidden opacity-35 animate-radar-sweep"
+      >
+        <div
+          className="w-full h-full"
+          style={{
+            background:
+              'conic-gradient(from 0deg, rgba(56, 189, 248, 0.5) 0deg, transparent 75deg, transparent 360deg)',
+          }}
+        />
+      </div>
+
+      {/* Floating Center Shield Core */}
+      <div className="relative z-10 w-24 h-24 rounded-3xl bg-gradient-to-br from-[#3154f5] via-[#2b49d8] to-[#1e3a8a] border border-white/25 shadow-[0_20px_50px_rgba(49,84,245,0.45)] flex items-center justify-center animate-float-gentle">
+        <ShieldCheck className="w-11 h-11 text-white drop-shadow-sm" />
+      </div>
+    </div>
+  );
+}
 
 export default function LoginPage() {
   useSEO({
@@ -94,9 +138,9 @@ export default function LoginPage() {
   return (
     <div className="login-surface h-[100dvh] w-full overflow-y-auto overflow-x-hidden bg-[#eef2f7] text-slate-900">
       <div className="min-h-full lg:grid lg:grid-cols-12">
-        {/* ── Left Brand & Product Preview Column (Desktop) ─────────────────── */}
+        {/* ── Left Animated Visual Showcase (Desktop) ───────────────────────── */}
         <aside className="hidden lg:flex lg:col-span-6 relative flex-col justify-between bg-[#071021] text-slate-100 p-10 xl:p-14 overflow-hidden">
-          {/* Architectural Background Grid & Subtle Ambient Glow */}
+          {/* Clean Architectural Grid & Soft Ambient Depth */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-25"
@@ -108,18 +152,12 @@ export default function LoginPage() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-28 -left-24 w-[460px] h-[460px] rounded-full bg-[#3154f5]/20 blur-[130px]"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-32 right-0 w-[400px] h-[400px] rounded-full bg-sky-500/10 blur-[130px]"
+            className="pointer-events-none absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-[#3154f5]/15 blur-[130px]"
           />
 
           {/* Top Institutional Lockup */}
           <div className="relative z-10 flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#3154f5] shadow-lg shadow-[#3154f5]/30 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5 text-white" />
-            </div>
+            <AnimatedSecurityHub compact />
             <div>
               <div className="text-base font-bold tracking-tight text-white">
                 CyberTrack Nexus
@@ -130,100 +168,27 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Center Product Showcase */}
-          <div className="relative z-10 my-auto py-8 max-w-xl space-y-7">
+          {/* Center Clutter-Free Animated Stage */}
+          <div className="relative z-10 my-auto py-8 max-w-lg mx-auto text-center space-y-8 animate-fade-in">
+            <AnimatedSecurityHub />
+
             <div className="space-y-3">
-              <h2 className="text-3xl xl:text-[34px] font-bold tracking-tight text-white leading-[1.18]">
-                Track student cyber readiness in one unified portal.
+              <h2 className="text-3xl xl:text-4xl font-bold tracking-tight text-white leading-tight">
+                Student Cyber Growth, Verified.
               </h2>
-              <p className="text-sm xl:text-[15px] text-slate-300 leading-relaxed">
-                Centralize hands-on lab activity, faculty certificate approvals, and batch
-                analytics across semesters without manual spreadsheets.
+              <p className="text-sm xl:text-base text-slate-300 leading-relaxed max-w-md mx-auto">
+                Unified lab tracking and faculty certificate review built for HODs and mentors.
               </p>
             </div>
 
-            {/* Clean Visual Capabilities Frame (No Fake Numbers) */}
-            <div className="rounded-2xl bg-[#0d172c]/90 border border-white/10 shadow-2xl overflow-hidden">
-              {/* Frame Header */}
-              <div className="px-5 py-3.5 bg-white/[0.03] border-b border-white/10 flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400" />
-                  <span className="text-xs font-semibold text-white">
-                    Department Platform Capabilities
-                  </span>
-                </div>
-                <span className="text-[11px] font-medium text-slate-300">
-                  HOD &amp; Faculty
-                </span>
-              </div>
-
-              {/* Capability Rows */}
-              <div className="divide-y divide-white/10">
-                {CAPABILITY_ROWS.map(({ icon: Icon, label, detail, tag, tagColor }) => (
-                  <div
-                    key={label}
-                    className="px-5 py-4 flex items-start justify-between gap-4"
-                  >
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      <div className="w-9 h-9 rounded-xl bg-white/[0.05] border border-white/10 flex items-center justify-center shrink-0 mt-0.5">
-                        <Icon className="w-4 h-4 text-sky-400" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-white">
-                          {label}
-                        </div>
-                        <div className="text-xs text-slate-300 mt-1 leading-relaxed">
-                          {detail}
-                        </div>
-                      </div>
-                    </div>
-                    <span
-                      className={cn(
-                        'text-[11px] font-medium px-2.5 py-0.5 rounded-md border shrink-0 mt-0.5',
-                        tagColor
-                      )}
-                    >
-                      {tag}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Role Summary Band */}
-              <div className="grid grid-cols-2 divide-x divide-white/10 border-t border-white/10 bg-white/[0.02]">
-                <div className="px-5 py-3.5 flex items-center gap-3">
-                  <BarChart3 className="w-4 h-4 text-sky-400 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-white truncate">
-                      Head of Department
-                    </div>
-                    <div className="text-[11px] text-slate-300 truncate">
-                      Cohort oversight &amp; reports
-                    </div>
-                  </div>
-                </div>
-                <div className="px-5 py-3.5 flex items-center gap-3">
-                  <Users className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-white truncate">
-                      Faculty Mentors
-                    </div>
-                    <div className="text-[11px] text-slate-300 truncate">
-                      Student progress &amp; reviews
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Single-Line Platform Bar */}
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Clean Single-Row Platform Chips */}
+            <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
               {CONNECTED_PLATFORMS.map((platform) => (
                 <span
                   key={platform.name}
-                  className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/[0.05] border border-white/10 text-xs font-medium text-slate-200"
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] border border-white/10 text-xs font-medium text-slate-200 backdrop-blur-sm"
                 >
-                  <span className={cn('w-1.5 h-1.5 rounded-full', platform.dot)} />
+                  <span className={cn('w-2 h-2 rounded-full animate-pulse', platform.dot)} />
                   {platform.name}
                 </span>
               ))}
@@ -246,7 +211,7 @@ export default function LoginPage() {
             }}
           />
 
-          {/* Mobile Header Banner (Below lg) */}
+          {/* Mobile Animated Header Banner (Below lg) */}
           <div className="lg:hidden relative bg-[#071021] text-white px-5 pt-6 pb-11 overflow-hidden">
             <div
               aria-hidden="true"
@@ -259,9 +224,7 @@ export default function LoginPage() {
             />
             <div className="relative z-10 max-w-[490px] mx-auto space-y-4">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#3154f5] shadow-md flex items-center justify-center shrink-0">
-                  <ShieldCheck className="w-5 h-5 text-white" />
-                </div>
+                <AnimatedSecurityHub compact />
                 <div className="min-w-0">
                   <div className="text-base font-bold tracking-tight text-white truncate">
                     CyberTrack Nexus
@@ -276,9 +239,9 @@ export default function LoginPage() {
                 {CONNECTED_PLATFORMS.map((platform) => (
                   <span
                     key={platform.name}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-white/[0.06] border border-white/10 text-[11px] text-slate-200"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] text-slate-200"
                   >
-                    <span className={cn('w-1.5 h-1.5 rounded-full', platform.dot)} />
+                    <span className={cn('w-1.5 h-1.5 rounded-full animate-pulse', platform.dot)} />
                     {platform.name}
                   </span>
                 ))}
@@ -288,7 +251,7 @@ export default function LoginPage() {
 
           {/* Centered Sign-In Card + Copyright */}
           <div className="flex-1 flex flex-col items-center justify-center px-4 py-6 -mt-6 lg:mt-0 sm:px-8 lg:px-10 relative z-20">
-            <section className="w-full max-w-[490px] space-y-5">
+            <section className="w-full max-w-[490px] space-y-5 animate-fade-in">
               <div className="bg-white border border-slate-200/90 rounded-2xl shadow-[0_20px_50px_-14px_rgba(15,23,42,0.12),0_4px_16px_-4px_rgba(15,23,42,0.05)] overflow-hidden">
                 <div className="p-6 sm:p-8 lg:p-9 space-y-6">
                   {/* Card Brand Mark & Heading */}
