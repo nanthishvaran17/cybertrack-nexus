@@ -1,0 +1,63 @@
+name: Mobile checks
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', 'frontend/**', 'downloads/**', '.github/workflows/mobile.yml']
+  pull_request:
+    paths: ['android/**', 'frontend/**', 'downloads/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check packaged APK and install build dependencies
+        run: |
+          sha256sum -c downloads/SHA256SUMS
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose downloads/CyberTrack-Nexus-v1.2.apk
+          npm ci --prefix frontend
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+      - name: Check native role boundaries
+        run: |
+          mkdir -p android/build/tests
+          curl -fsSL https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o "$RUNNER_TEMP/json.jar"
+          javac -cp "$RUNNER_TEMP/json.jar" -d android/build/tests android/Access.java android/AccessTest.java
+          java -cp "android/build/tests:$RUNNER_TEMP/json.jar" org.nandhaengg.cybertrack.hod.AccessTest
+      - name: Build with an ephemeral test key
+        run: |
+          export KEYSTORE="$RUNNER_TEMP/ci.p12"
+          export KEYSTORE_PASSWORD_FILE="$RUNNER_TEMP/ci-pass"
+          openssl rand -hex 24 > "$KEYSTORE_PASSWORD_FILE"
+          keytool -genkeypair -keystore "$KEYSTORE" -storepass:file "$KEYSTORE_PASSWORD_FILE" -alias test -dname "CN=CI Test" -keyalg RSA -validity 2
+          bash android/build.sh
+      - name: Test the UI bundled in the new build
+        run: |
+          unzip -qo android/build/CyberTrack-Nexus-v1.2.apk 'assets/*' -d android/build
+          python -m http.server 8099 --bind 127.0.0.1 -d android/build/assets &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8099/ >/dev/null
+          for suite in roles progress platforms ui screens scale; do
+            python "android/$suite.py"
+          done
