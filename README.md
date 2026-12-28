@@ -1,666 +1,151 @@
 <div align="center">
-
-![CyberTrack Nexus](docs/assets/banner.jpg)
-
-<br/>
-
-<p>
-  <a href="https://python.org"><img src="https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python"/></a>
-  <a href="https://fastapi.tiangolo.com"><img src="https://img.shields.io/badge/FastAPI-Async-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI"/></a>
-  <a href="https://postgresql.org"><img src="https://img.shields.io/badge/PostgreSQL-16+-336791?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL"/></a>
-  <a href="https://react.dev"><img src="https://img.shields.io/badge/React-18+-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React"/></a>
-  <a href="https://vitejs.dev"><img src="https://img.shields.io/badge/Vite-5+-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite"/></a>
-  <img src="https://img.shields.io/badge/License-MIT-F7DF1E?style=for-the-badge" alt="MIT"/>
-  <img src="https://img.shields.io/badge/Status-Active_Development-00E676?style=for-the-badge" alt="Active"/>
-</p>
-
-<h1>🛡️ CyberTrack Nexus</h1>
-
-<h3>Cybersecurity Education Intelligence Platform</h3>
-<p><b>Nandha Engineering College — Dept. of Computer Science &amp; Engineering (Cyber Security)</b></p>
-<p><i>Production-grade · Role-aware · Real-time · Built for educators, by engineers.</i></p>
-<br/>
-
-> Tracks every student's cybersecurity journey across **TryHackMe, Hack The Box, PortSwigger, and Cisco NetAcad** — with mentor workflows, evidence verification, and live analytics — all behind a hardened JWT API.
-
-<br/>
-
-| [📖 API Reference](#-api-reference) | [🚀 Quick Start](#-quick-start) | [🏗️ Architecture](#️-architecture) | [🗄️ Data Model](#️-data-model) | [🔐 Security](#-security-model) | [🤝 Contributing](#-contributing) |
-|:---:|:---:|:---:|:---:|:---:|:---:|
-
+  <img src="docs/assets/nexus.svg" width="100%" alt="CyberTrack Nexus — Nandha Engineering College"/>
+  <p><strong>One place to see who is practising, what they completed and what still needs review.</strong></p>
+  <p>
+    <a href="https://github.com/nanthishvaran17/cybertrack-nexus/raw/refs/heads/main/downloads/CyberTrack-Nexus-v1.2.apk"><img alt="Download Android APK v1.2" src="https://img.shields.io/badge/Download_APK-v1.2-08796c?style=for-the-badge&amp;logo=android&amp;logoColor=white"/></a>
+    <a href="android/README.md"><img alt="Android setup guide" src="https://img.shields.io/badge/Android-Setup_guide-17395d?style=for-the-badge"/></a>
+  </p>
+  <p><a href="#app-tour">App tour</a> · <a href="#review-workflow">Review workflow</a> · <a href="#access">Access</a> · <a href="#developer-setup">Developer setup</a> · <a href="#checks">Checks</a></p>
 </div>
 
----
+## Start with the HOD dashboard
 
-## Android companion
+<img src="docs/assets/overview.png" align="right" width="225" alt="Android overview with synthetic data for 120 students, six pending reviews and 48 verified certificates"/>
 
-[Android setup, permissions, CSV formats and tests](android/README.md) · The mobile workspace tracks four learning platforms through local entries and CSV imports. It runs independently of the web API.
+CyberTrack Nexus helps the **CSE (Cyber Security)** department at Nandha Engineering College, Erode, review student progress across four learning platforms.
 
-## ✨ Platform Overview
+**For a weekly review**, tap a year on the dashboard, choose a section and mentor, then select a platform. Filter by **Missing** to find students without a recorded account. Use **Pending** to review submitted work or **Stale** to find accounts with no update in 30 days.
 
-**CyberTrack Nexus** is an institutional intelligence system for cybersecurity education departments. It aggregates student learning activity from leading platforms, manages evidence submissions through a structured review pipeline, orchestrates mentor–student workflows, and delivers live analytics — all from a single, secured dashboard.
+| Platform | Cumulative measure |
+| --- | --- |
+| TryHackMe | Rooms completed |
+| Hack The Box | Machines completed |
+| PortSwigger | Labs completed |
+| Cisco NetAcad | Courses completed |
 
-<br/>
+**Android v1.2** stores one workspace on the device. Progress comes from manual entries and CSV imports. Opening a platform launches the external browser. Automatic progress collection and synchronization with the web database are unavailable.
 
-## 🎯 Feature Matrix
+<br clear="right"/>
 
-| Module | Status | Description |
-|---|:---:|---|
-| 🎓 **Student Registry** | ✅ Live | Bulk CSV import · paginated search · department isolation · section/year filters |
-| 🔗 **Platform Linking** | ✅ Live | Link TryHackMe, HTB, PortSwigger, Cisco NetAcad accounts with verification lifecycle |
-| 📄 **Evidence Management** | ✅ Live | Students upload PDF/PNG/JPG; staff review via Approve · Reject · Needs Revision |
-| 🧑‍🏫 **Mentor Workspace** | ✅ Live | HOD assigns mentors; staff see only assigned students — IDOR-enforced at SQL level |
-| 📊 **Analytics Dashboard** | ✅ Live | Live metrics: active students, platform adoption, sync health, verified certs |
-| 🔒 **4-Tier RBAC** | ✅ Live | Admin → HOD → Staff → Student — every endpoint independently role-guarded |
-| 🪵 **Audit Trail** | ✅ Live | Immutable `audit_logs` — every mutation, review, and import captured |
-| 🔔 **Notifications** | ✅ Live | In-app alerts: reviews, sync failures, mentor notes, intervention flags |
-| ⚙️ **Sync Engine** | 🔄 In Progress | Background workers for platform API polling with health/stale/failed states |
-| 🌐 **Integration Health** | 🔄 In Progress | Sync job history, error diagnostics, retry management |
-| 📜 **Certifications** | 🔄 In Progress | Certificate verification tracking across all platforms |
-| ⚙️ **Settings & Admin** | 🔄 In Progress | Department config, platform management, user administration |
+## App tour
 
----
+The screens below use fictional students and sample counts. Select an animation to view it at full size.
 
-## 🏗️ Architecture
+| 01 · Filter a cohort | 02 · Monitor accounts | 03 · Review evidence |
+| :---: | :---: | :---: |
+| [![Select a year, section and platform, then open a profile](docs/assets/cohort-filter.gif)](docs/assets/cohort-filter.gif) | [![Switch between the four platforms and compare recorded progress](docs/assets/platform-tour.gif)](docs/assets/platform-tour.gif) | [![Filter pending records and verify a certificate](docs/assets/progress-review.gif)](docs/assets/progress-review.gif) |
+| Narrow the register by year, section, mentor or certificate. | Check account coverage and verified totals for each platform. | Inspect the submission, update its status and save the review. |
 
-### System Layout
+## Install on Android
 
-```
-cybertrack-nexus/
-│
-├── backend/                           # ⚡ FastAPI async Python API (Port 8000)
-│   └── app/
-│       ├── main.py                    # App factory · CORS · Rate limiter · Routers
-│       ├── api/v1/endpoints/
-│       │   ├── auth.py                # 🔑 Login · Logout · /me
-│       │   ├── students.py            # 👥 List · Get · Patch · Import preview/commit
-│       │   ├── platforms.py           # 🖥️  Registry · Account link/unlink
-│       │   ├── evidence.py            # 📄 Upload · List · Review (approve/reject)
-│       │   └── analytics.py           # 📊 Overview metrics · Platform breakdown
-│       ├── models/models.py           # 🗄️  Complete SQLAlchemy ORM schema
-│       ├── core/
-│       │   ├── config.py              # ⚙️  Pydantic settings (fully env-driven)
-│       │   └── dependencies.py        # 🔐 JWT auth + typed RBAC dependency guards
-│       ├── db/
-│       │   ├── database.py            # 🐘 Async SQLAlchemy engine + session factory
-│       │   └── seed.py                # 🌱 Bootstrap: dept + HOD + all 4 platforms
-│       ├── security/jwt.py            # 🔑 Token creation · verification · bcrypt
-│       ├── workers/                   # ⚙️  Async background sync task workers
-│       ├── integrations/              # 🌐 Platform API adapter layer
-│       ├── analytics/                 # 📈 Metric computation engines
-│       ├── repositories/              # 🗃️  Complex query / data access patterns
-│       ├── services/                  # 💼 Business logic layer
-│       └── tests/                     # 🧪 Test suite
-│
-├── frontend/                          # ⚛️  React 18 + Vite + TypeScript (Port 5173)
-│   └── src/
-│       ├── App.tsx                    # Router + auth guards + QueryClient
-│       ├── pages/
-│       │   ├── LoginPage.tsx          # Public — JWT login form
-│       │   ├── OverviewPage.tsx       # Dashboard home (/)
-│       │   ├── StudentsPage.tsx       # Student list + import (/students)
-│       │   ├── PlatformsPage.tsx      # Platform accounts (/platforms)
-│       │   ├── EvidencePage.tsx       # Evidence upload + review (/evidence)
-│       │   └── AnalyticsPage.tsx      # Analytics charts (/analytics)
-│       ├── features/auth/             # AuthContext + useAuth hook
-│       ├── components/layout/         # AppShell · Sidebar · TopBar
-│       └── lib/                       # API client · utilities · TypeScript types
-│
-├── docs/assets/                       # 📖 Banner image + architecture diagrams
-├── infra/                             # 🐳 Docker / K8s / Infrastructure-as-Code
-└── .github/                           # 🤖 CI/CD GitHub Actions workflows
-```
+1. [Download the signed APK](https://github.com/nanthishvaran17/cybertrack-nexus/raw/refs/heads/main/downloads/CyberTrack-Nexus-v1.2.apk) for Android 8.0 or newer. Use a current Android System WebView. The [SHA-256 checksum](downloads/SHA256SUMS) identifies this build.
+2. If upgrading, back up the workspace first. Install over the existing version to keep the local data.
+3. Choose **HOD → Unlock with phone**. Anyone with the device credential can access the HOD workspace. Keep it private and sign out before handing over the phone.
+4. Open **More → Mentors** to add faculty. Under **Import & backup**, download the student template and import the roster. Assign mentors from **Edit student**.
+5. Open **More → Access** to create separate local accounts. Link staff to mentors and students to their own profiles.
 
-### Request Lifecycle
+> [!IMPORTANT]
+> Export a backup before changing phones. CSV and JSON files contain readable student data. Store them privately. Restoring a backup replaces the workspace and clears local logins.
 
-```mermaid
-flowchart LR
-    C([Browser / API Client])
-
-    subgraph MW["Middleware Stack"]
-        direction TB
-        A[CORS Middleware] --> B[Request-ID Injector]
-        B --> R[Rate Limiter slowapi]
-    end
-
-    subgraph AUTH["Auth & RBAC"]
-        direction TB
-        J[JWT Bearer Decode] --> RG[Role Guard
-Admin · HOD · Staff · Student]
-    end
-
-    subgraph APP["Application Layer"]
-        direction TB
-        E[Endpoint Handler] --> DB[(PostgreSQL
-async session)]
-        DB --> P[Pydantic
-Response Model]
-    end
-
-    C --> MW --> AUTH --> APP
-    APP --> RESP([JSON Response
-+ X-Request-ID header])
-```
-
----
-
-## 🗄️ Data Model
-
-### Entity Relationship Diagram
-
-```mermaid
-erDiagram
-    users {
-        uuid id PK
-        string identity_provider
-        string email UK
-        string hashed_password
-        bool is_active
-    }
-    user_roles {
-        uuid id PK
-        uuid user_id FK
-        enum role
-        uuid granted_by FK
-        datetime revoked_at
-    }
-    departments {
-        uuid id PK
-        string code UK
-        string name
-        bool is_active
-    }
-    students {
-        uuid id PK
-        uuid user_id FK
-        string register_number
-        string full_name
-        string institutional_email UK
-        int academic_year
-        string section
-        uuid department_id FK
-        bool is_active
-    }
-    mentor_assignments {
-        uuid id PK
-        uuid student_id FK
-        uuid mentor_user_id FK
-        uuid assigned_by FK
-        bool is_active
-        text notes
-    }
-    platforms {
-        uuid id PK
-        string slug UK
-        string display_name
-        bool enabled
-        jsonb supported_capabilities
-        string website_url
-    }
-    platform_accounts {
-        uuid id PK
-        uuid student_id FK
-        uuid platform_id FK
-        string external_username
-        enum verification_status
-        enum sync_status
-        datetime last_successful_sync_at
-    }
-    sync_jobs {
-        uuid id PK
-        uuid platform_account_id FK
-        string status
-        datetime started_at
-        datetime completed_at
-        text error_detail
-    }
-    evidence_submissions {
-        uuid id PK
-        uuid student_id FK
-        uuid platform_id FK
-        enum evidence_type
-        string object_storage_key
-        string original_filename
-        int file_size_bytes
-        enum submission_status
-    }
-    verification_reviews {
-        uuid id PK
-        uuid evidence_submission_id FK
-        uuid reviewer_user_id FK
-        enum decision
-        text reason
-    }
-    certificates {
-        uuid id PK
-        uuid student_id FK
-        uuid platform_id FK
-        enum verification_status
-    }
-    audit_logs {
-        uuid id PK
-        uuid actor_user_id FK
-        string action
-        string entity_type
-        string entity_id
-        jsonb permitted_context
-    }
-    notifications {
-        uuid id PK
-        uuid recipient_user_id FK
-        enum notification_type
-        bool is_read
-    }
-
-    users ||--o{ user_roles : "has roles"
-    users ||--o{ mentor_assignments : "mentors"
-    users ||--o{ audit_logs : "actor"
-    users ||--o{ notifications : "receives"
-    departments ||--o{ students : "contains"
-    students ||--o{ mentor_assignments : "assigned to"
-    students ||--o{ platform_accounts : "linked to"
-    students ||--o{ evidence_submissions : "submits"
-    students ||--o{ certificates : "earns"
-    platforms ||--o{ platform_accounts : "used by"
-    platforms ||--o{ certificates : "issues"
-    platform_accounts ||--o{ sync_jobs : "synced via"
-    evidence_submissions ||--o{ verification_reviews : "reviewed by"
-```
-
-### Core Entities at a Glance
-
-| Model | Key Fields |
-|---|---|
-| `User` | `email`, `identity_provider`, `hashed_password`, `is_active` |
-| `UserRole_` | `role` (ADMIN/HOD/STAFF/STUDENT), `granted_by`, `revoked_at` |
-| `Department` | `code` (CSE-CS), `name`, `is_active` |
-| `Student` | `register_number`, `full_name`, `institutional_email`, `academic_year`, `section` |
-| `MentorAssignment` | `mentor_user_id`, `assigned_by`, `is_active`, `notes` |
-| `Platform` | `slug`, `display_name`, `supported_capabilities` (JSONB), `enabled` |
-| `PlatformAccount` | `verification_status`, `sync_status`, `last_successful_sync_at` |
-| `SyncJob` | `status`, `started_at`, `completed_at`, `error_detail` |
-| `EvidenceSubmission` | `evidence_type`, `object_storage_key`, `submission_status` |
-| `VerificationReview` | `decision` (APPROVED/REJECTED/NEEDS_REVISION), `reason` |
-| `AuditLog` | `actor_user_id`, `action`, `entity_type`, `entity_id` |
-
----
-
-## 🔐 Security Model
-
-### Role Hierarchy
+## Review workflow
 
 ```mermaid
 flowchart TD
-    A["🔴 ADMIN
-Full system access · User management"]
-    B["🟠 HOD
-Department-wide · Mentor assignment · Import"]
-    C["🟡 STAFF
-Only assigned students · Evidence review · Analytics"]
-    D["🟢 STUDENT
-Own profile · Own submissions · Own platform links"]
-
-    A --> B --> C --> D
+    A["Student entry or CSV update"] --> B["Pending review"]
+    B --> C{"Reviewer decision"}
+    C -->|Accept| D["Verified"]
+    C -->|Request changes| E["Needs revision"]
+    E --> F["Submit corrected work"]
+    F --> B
+    C -->|Decline| G["Rejected"]
+    D --> H["Include eligible progress in totals"]
 ```
 
-### RBAC Dependency Guards
+The platform monitor uses the **latest account record for each student and platform**. Only verified latest records count toward the displayed progress. Editing an earlier record updates its timestamp. A new pending entry can therefore change the verified total until a reviewer checks it.
 
-| Guard | Permitted Roles | Applied On |
-|---|---|---|
-| `CurrentUser` | Any authenticated user | All protected endpoints |
-| `RequireAdminOrHOD` | ADMIN, HOD | Student PATCH · Bulk Import · Platform unlink |
-| `RequireStaffOrAbove` | ADMIN, HOD, STAFF | Analytics · Evidence review |
-| `RequireHOD` | HOD only | HOD-exclusive administrative actions |
+<details>
+<summary><strong>CSV examples and import rules</strong></summary>
 
-### Security Hardening
+Create the students first. Use the template header even if an optional email is empty.
 
-| Control | Implementation |
-|---|---|
-| ✅ JWT HS256 | Short-lived access tokens with `use` claim; `python-jose` |
-| ✅ IDOR Prevention | Staff/Student rows filtered at SQL `WHERE` level — never post-fetch |
-| ✅ Rate Limiting | `slowapi` per-IP throttling on every route |
-| ✅ Zero Leakage | Global `@exception_handler` returns generic `500` — no stack traces |
-| ✅ Strict CORS | Allowlist-only origins; per-environment configurable |
-| ✅ Secure Uploads | Extension allowlist (`.pdf .png .jpg .jpeg`) · size cap · UUID storage keys |
-| ✅ Production Guard | `DEV_AUTH_ENABLED=false` disables local login entirely |
-| ✅ Audit Trail | Every review, import, and mutation writes to `audit_logs` |
-| ✅ Request Tracing | `X-Request-ID` injected on every response for distributed tracing |
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-
-| Tool | Version | Link |
-|---|---|---|
-| Python | 3.11+ | [python.org](https://python.org) |
-| PostgreSQL | 14+ | [postgresql.org](https://postgresql.org) |
-| Node.js | 18+ | [nodejs.org](https://nodejs.org) |
-
-### Step 1 — Clone
-
-```bash
-git clone https://github.com/nanthishvaran17/cybertrack-nexus.git
-cd cybertrack-nexus
+```csv
+register_number,full_name,institutional_email,academic_year,section
+DEMO001,Demo Student,demo@example.org,3,A
 ```
 
-### Step 2 — Backend
+Then select **Import progress CSV**. Use cumulative counts, so a student who goes from 10 to 12 rooms enters 12.
+
+```csv
+register_number,platform,account,progress
+DEMO001,TryHackMe,demo_learner,12
+DEMO001,Hack The Box,123456,4
+DEMO001,PortSwigger,demo_learner,8
+DEMO001,Cisco NetAcad,demo@example.org,2
+```
+
+Unknown register numbers, invalid platforms, duplicate student/platform pairs within one file and invalid counts stop the import. Successful updates enter the pending queue.
+
+</details>
+
+## Access
+
+| Android role | Visible records | Actions |
+| --- | --- | --- |
+| HOD | Whole department | Manage data, grant and revoke local access, restore backups |
+| Admin | Whole department | Manage records, assign mentors, import and export data |
+| Staff | Assigned students | Add records, write mentor notes and review submissions |
+| Student | Own work, excluding mentor notes | Submit progress for review and view decisions |
+
+Android permissions are enforced in [Access.java](android/Access.java). The web application uses its own [API dependencies](backend/app/core/dependencies.py) and accounts.
+
+## Developer setup
+
+| Component | Implementation | Entry point |
+| --- | --- | --- |
+| Android app | Java, WebView and a bundled React interface | [Build and sign](android/README.md) · [Mobile UI](frontend/mobile/) |
+| Web dashboard | React, TypeScript, Vite and TanStack Query | [Routes](frontend/src/App.tsx) · [API client](frontend/src/lib/api.ts) |
+| API | FastAPI, SQLAlchemy and PostgreSQL | [Endpoints](backend/app/api/v1/endpoints/) · [Data model](backend/app/models/models.py) |
+
+<details>
+<summary><strong>Run the web application locally</strong></summary>
+
+Use Python 3.12+, PostgreSQL and Node.js 22. Run these commands from the repository root in a Bash terminal.
 
 ```bash
 cd backend
-
-# Create and activate virtual environment
 python -m venv .venv
-.venv\Scripts\activate        # Windows
-# source .venv/bin/activate    # Linux / macOS
-
-# Install all dependencies
-pip install -e ".[dev]"
-
-# Configure environment
-cp .env.example .env
-# ✏️  Edit .env — fill in DATABASE_URL and SECRET_KEY
-
-# Run database migrations
-alembic upgrade head
-
-# Seed initial data (department + HOD user + 4 platforms)
-python -m app.db.seed
-
-# Launch API (hot-reload)
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+cp ../.env.example .env
 ```
 
-| URL | Description |
-|---|---|
-| `http://127.0.0.1:8000/health/live` | ✅ Liveness probe |
-| `http://127.0.0.1:8000/health/ready` | ✅ Readiness + DB check |
-| `http://127.0.0.1:8000/api/docs` | 📖 Swagger UI (dev only) |
-| `http://127.0.0.1:8000/api/redoc` | 📖 ReDoc (dev only) |
+Set a private development database URL, a random JWT secret, a seed email and a new seed password in the local environment file. Use the variable names in [.env.example](.env.example). Keep local development authentication disabled in production.
 
-> **Default HOD login after seed:**  
-> Email: `hod@nandhaengg.edu.in` · Password: `ChangeMe@123` *(change immediately)*
+```bash
+alembic upgrade head
+python -m app.db.seed
+python run_server.py
+```
 
-### Step 3 — Frontend
+In a second terminal at the repository root, start the web interface.
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
-# → http://localhost:5173
 ```
 
-### Frontend Pages
+Open [localhost:5174](http://localhost:5174). Vite forwards API requests to port 8002. The web platform sync handler updates local tracking metadata. A completed job does not confirm progress was fetched from a provider.
 
-| Route | Page | Access |
-|---|---|---|
-| `/login` | Login Form | 🌐 Public |
-| `/` | Overview Dashboard | 🔒 All roles |
-| `/students` | Student Registry + Import | 🔒 All roles |
-| `/platforms` | Platform Account Manager | 🔒 All roles |
-| `/evidence` | Evidence Upload + Review | 🔒 All roles |
-| `/analytics` | Analytics Dashboard | 🛡️ Staff+ |
-| `/mentor` | Mentor Workspace | 🛡️ Staff+ |
-| `/certifications` | Certificate Tracker | 🔒 All roles |
-| `/integrations` | Platform Sync Health | 🛡️ Admin/HOD |
-| `/audit` | Audit Log Viewer | 🛡️ HOD only |
-| `/settings` | System Settings | 🛡️ Admin/HOD |
-
----
-
-## 📡 API Reference
-
-**Base URL:** `http://localhost:8000/api/v1`
-
-<details>
-<summary><b>🔑 Authentication — <code>/auth</code></b></summary>
-<br/>
-
-| Method | Endpoint | Auth | Description |
-|---|---|:---:|---|
-| `POST` | `/auth/login` | 🌐 Public | Email + password → JWT bearer token |
-| `POST` | `/auth/logout` | 🔒 Bearer | Logout (stateless; client discards token) |
-| `GET` | `/auth/me` | 🔒 Bearer | Authenticated user profile + active roles |
-
-**Login example:**
-```json
-POST /api/v1/auth/login
-{
-  "email": "hod@nandhaengg.edu.in",
-  "password": "ChangeMe@123"
-}
-```
 </details>
 
-<details>
-<summary><b>👥 Students — <code>/students</code></b></summary>
-<br/>
+## Checks
 
-| Method | Endpoint | Auth | Description |
-|---|---|:---:|---|
-| `GET` | `/students` | 🔒 Bearer | Paginated list · full-text search · year/section/active filters |
-| `GET` | `/students/{id}` | 🔒 Bearer | Get student by ID (IDOR-guarded per role) |
-| `PATCH` | `/students/{id}` | 🛡️ Admin/HOD | Update name, year, section, active status |
-| `POST` | `/students/import/preview` | 🛡️ Admin/HOD | Dry-run CSV rows — surface all conflicts |
-| `POST` | `/students/import/commit` | 🛡️ Admin/HOD | Transactional bulk insert (all-or-nothing) |
+The v1.2 test suite covers four platform workflows, permission boundaries, CSV validation, backup and restore, and a synthetic roster of 652 students. Layout checks include portrait, landscape and tablet browser sizes. The [test guide](android/README.md#verification) explains how to repeat them.
 
-**Query params for `GET /students`:**  
-`page` · `page_size` · `search` · `academic_year` · `section` · `is_active`
-</details>
-
-<details>
-<summary><b>🖥️ Platforms — <code>/platforms</code> &amp; <code>/platform-accounts</code></b></summary>
-<br/>
-
-| Method | Endpoint | Auth | Description |
-|---|---|:---:|---|
-| `GET` | `/platforms` | 🔒 Bearer | List all enabled platforms with capabilities |
-| `GET` | `/platforms/{id}/capabilities` | 🔒 Bearer | JSONB capability manifest for a platform |
-| `POST` | `/platform-accounts` | 🔒 Bearer | Link a student to a platform account |
-| `GET` | `/platform-accounts` | 🔒 Bearer | List linked accounts (filterable by `student_id`) |
-| `DELETE` | `/platform-accounts/{id}` | 🛡️ Admin/HOD | Soft-delete (deactivate) a platform link |
-
-**Seeded Platforms:**
-
-| Platform | Slug | API Sync | Manual Upload |
-|---|---|:---:|:---:|
-| Cisco Networking Academy | `cisco_netacad` | ❌ | ✅ |
-| TryHackMe | `tryhackme` | ✅ | ✅ |
-| Hack The Box | `hackthebox` | ❌ | ✅ |
-| PortSwigger Web Security Academy | `portswigger` | ❌ | ✅ |
-</details>
-
-<details>
-<summary><b>📄 Evidence — <code>/evidence</code></b></summary>
-<br/>
-
-| Method | Endpoint | Auth | Description |
-|---|---|:---:|---|
-| `POST` | `/evidence` | 🔒 Bearer | Upload evidence file (PDF · PNG · JPG · JPEG, max `MAX_UPLOAD_SIZE_MB`) |
-| `GET` | `/evidence` | 🔒 Bearer | List submissions (filter by `student_id`, `submission_status`) |
-| `POST` | `/evidence/{id}/review` | 🛡️ Staff+ | Review decision + reason; writes audit log entry |
-
-**Evidence types:** `certificate` · `lab_completion` · `course_completion` · `achievement` · `other`  
-**Review decisions:** `approved` → `VERIFIED` · `rejected` → `REJECTED` · `needs_revision`
-</details>
-
-<details>
-<summary><b>📊 Analytics — <code>/analytics</code></b></summary>
-<br/>
-
-| Method | Endpoint | Auth | Description |
-|---|---|:---:|---|
-| `GET` | `/analytics/overview` | 🛡️ Staff+ | Active students · verified certs · sync success rate · platform adoption |
-| `GET` | `/analytics/platforms` | 🛡️ Staff+ | Per-platform linked account counts |
-
-**Overview response fields:**  
-`total_active_students` · `students_with_linked_platforms` · `verified_certificates` · `pending_evidence` · `sync_success_rate` · `platform_adoption[]`
-</details>
-
-<details>
-<summary><b>🏥 Health Checks</b></summary>
-<br/>
-
-| Method | Endpoint | Response |
-|---|---|---|
-| `GET` | `/health/live` | `{"status":"ok","version":"0.1.0"}` |
-| `GET` | `/health/ready` | `{"status":"ready","db":"ok"}` or `503` if DB unavailable |
-</details>
+Physical Android checks are still needed for the device credential prompt, system file picker, background lock and external browser handoff.
 
 ---
 
-## ⚙️ Environment Configuration
-
-```env
-# ── Application ────────────────────────────────────────────────────
-APP_NAME=CyberTrack Nexus
-APP_VERSION=0.1.0
-ENVIRONMENT=development           # development | staging | production
-
-# ── Database ───────────────────────────────────────────────────────
-DATABASE_URL=postgresql+asyncpg://user:pass@localhost:5432/cybertrack
-
-# ── Security ───────────────────────────────────────────────────────
-SECRET_KEY=change-me-to-32-random-chars   # python -c "import secrets; print(secrets.token_hex(32))"
-ACCESS_TOKEN_EXPIRE_MINUTES=60
-DEV_AUTH_ENABLED=true             # ⚠️  MUST be false in production
-
-# ── CORS ───────────────────────────────────────────────────────────
-ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
-
-# ── API ────────────────────────────────────────────────────────────
-API_V1_PREFIX=/api/v1
-
-# ── Storage ────────────────────────────────────────────────────────
-STORAGE_BACKEND=local             # local | s3
-LOCAL_STORAGE_PATH=./uploads
-MAX_UPLOAD_SIZE_MB=10
-
-# ── Seed (optional) ────────────────────────────────────────────────
-SEED_HOD_EMAIL=hod@nandhaengg.edu.in
-SEED_HOD_PASSWORD=ChangeMe@123
-```
-
-> Generate a secure key: `python -c "import secrets; print(secrets.token_hex(32))"`
-
----
-
-## 🛠️ Tech Stack
-
-### Backend
-
-| Layer | Technology | Version | Purpose |
-|---|---|---|---|
-| API Framework | **FastAPI** | 0.100+ | Async REST · auto OpenAPI docs |
-| ORM | **SQLAlchemy** | 2.x async | Type-safe queries · composable filters |
-| Database | **PostgreSQL + asyncpg** | 16+ | JSONB · constraints · UUID primary keys |
-| Migrations | **Alembic** | Latest | Version-controlled schema evolution |
-| Auth | **python-jose + passlib** | Latest | JWT HS256 · bcrypt password hashing |
-| Validation | **Pydantic** | v2 | Request/response schema enforcement |
-| Rate Limiting | **slowapi** | Latest | Per-IP request throttling |
-| Logging | **structlog** | Latest | Structured JSON log events |
-| ASGI Server | **Uvicorn** | Latest | Production async server |
-
-### Frontend
-
-| Layer | Technology | Purpose |
-|---|---|---|
-| Framework | **React 18** | Component UI with hooks |
-| Build Tool | **Vite 5** | Fast dev server + HMR |
-| Language | **TypeScript** | Type-safe client code |
-| Routing | **React Router v6** | Client-side navigation |
-| Data Fetching | **TanStack Query** | Server state management + caching |
-| Styling | **Tailwind CSS** | Utility-first CSS with dark mode |
-
----
-
-## 🌐 Supported Cyber Platforms
-
-| Platform | Slug | API Sync | Manual Upload | Notes |
-|---|---|:---:|:---:|---|
-| 🔵 **Cisco Networking Academy** | `cisco_netacad` | ❌ | ✅ | No public API — manual cert upload |
-| 🔴 **TryHackMe** | `tryhackme` | ✅ | ✅ | Public API: profile, room completions, XP, points |
-| ⬛ **Hack The Box** | `hackthebox` | ❌ | ✅ | Org-level API required; manual until confirmed |
-| 🟠 **PortSwigger Web Security** | `portswigger` | ❌ | ✅ | No public API — lab completion evidence upload |
-
-> More platforms can be added via the platform registry without code changes.
-
----
-
-## 🤝 Contributing
-
-We welcome contributions from faculty, students, and the open-source community!
-
-```bash
-# 1. Fork and clone
-git clone https://github.com/<your-username>/cybertrack-nexus.git
-
-# 2. Create a feature branch
-git checkout -b feature/your-feature-name
-
-# 3. Make your changes and write tests
-
-# 4. Commit using conventional commits
-git commit -m "feat: describe your change clearly"
-
-# 5. Push and open a Pull Request
-git push origin feature/your-feature-name
-```
-
-### Commit Convention
-
-| Prefix | Usage |
-|---|---|
-| `feat:` | New feature |
-| `fix:` | Bug fix |
-| `docs:` | Documentation update |
-| `refactor:` | Code restructure (no feature/fix) |
-| `test:` | New or updated tests |
-| `chore:` | Build tooling / dependencies |
-| `security:` | Security fix or hardening |
-
-### Good First Issues
-
-- Add pagination to `/evidence` endpoint
-- Implement token denylist for logout (Redis or DB)
-- Write `pytest` test coverage for auth endpoints
-- Add TryHackMe API sync integration
-- Build mentor assignment endpoint
-
----
-
-## 🏫 About
-
-<div align="center">
-
-**Nandha Engineering College**  
-Department of Computer Science & Engineering (Cyber Security)  
-Erode, Tamil Nadu, India  
-*Affiliated to Anna University · Approved by AICTE*
-
-</div>
-
----
-
-## 📄 License
-
-Licensed under the **MIT License** — see [LICENSE](LICENSE) for full text.
-
----
-
-<div align="center">
-
-**Built with ❤️ for cybersecurity education**
-
-*Empowering every student at Nandha Engineering College to track, prove, and grow their skills.*
-
-<br/>
-
-[![GitHub Stars](https://img.shields.io/github/stars/nanthishvaran17/cybertrack-nexus?style=social)](https://github.com/nanthishvaran17/cybertrack-nexus/stargazers)
-[![GitHub Forks](https://img.shields.io/github/forks/nanthishvaran17/cybertrack-nexus?style=social)](https://github.com/nanthishvaran17/cybertrack-nexus/fork)
-[![GitHub Issues](https://img.shields.io/github/issues/nanthishvaran17/cybertrack-nexus?style=social)](https://github.com/nanthishvaran17/cybertrack-nexus/issues)
-
-⭐ **Star this repo** if CyberTrack Nexus inspires your institution!
-
-</div>
+**Project maintainer** · [Nanthish S](https://github.com/nanthishvaran17)<br/>
+Department of CSE (Cyber Security) · Nandha Engineering College · Erode

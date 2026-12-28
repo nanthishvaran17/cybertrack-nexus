@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="1200" height="320" role="img" aria-labelledby="heading">
+<title id="heading">CyberTrack Nexus • Cyber Security at Nandha Engineering College</title>
+<defs>
+ <linearGradient id="bg" x2="1" y2=".65"><stop stop-color="#07172f"/><stop offset=".64" stop-color="#102f52"/><stop offset="1" stop-color="#064c5b"/></linearGradient>
+ <linearGradient id="a" x2=".7" y2="1"><stop stop-color="#defffa"/><stop offset=".48" stop-color="#4ef5d7"/><stop offset="1" stop-color="#019db3"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#39fadd" stop-opacity=".36"/><stop offset="1" stop-color="#17c8b8" stop-opacity="0"/></radialGradient>
+ <pattern id="dot" width="19" height="19" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.1" fill="#a0fbf6" opacity=".19"/></pattern>
+ <path id="plate" d="M765 202L938 130Q950 125 962 130L1135 202Q1147 207 1135 212L962 284Q950 289 938 284L765 212Q753 207 765 202Z"/>
+ <path id="wire" d="M600 247H698L762 183H885M640 76H723L792 145H885M1010 157H1092L1157 92H1200M1010 191H1092L1157 256H1200"/>
+</defs>
+<rect width="1200" height="320" rx="26" fill="url(#bg)"/>
+<rect x="598" width="600" height="320" rx="26" fill="url(#dot)"/>
+<g font-family="DejaVu Sans,Arial,sans-serif">
+ <text x="61" y="68" fill="#76efda" font-size="16" font-weight="bold" letter-spacing="3">NANDHA ENGINEERING COLLEGE</text>
+ <text x="55" y="158" font-size="76" letter-spacing="-4" font-weight="bold" fill="white">CyberTrack <tspan fill="#66ebd4">Nexus</tspan></text>
+ <text x="61" y="210" font-size="25" fill="#d7e7f9">Cybersecurity learning and progress reviews</text>
+ <text x="62" y="269" font-size="15" fill="#a7cbde" font-weight="bold" letter-spacing="2">ANDROID 1.2   •   WEB   •   FOUR PLATFORMS</text>
+</g>
+<g xmlns:xlink="http://www.w3.org/1999/xlink">
+ <use xlink:href="#wire" stroke="#3ea7b4" stroke-width="2" fill="none" opacity=".6"/>
+ <use xlink:href="#wire" stroke="#72ffed" stroke-width="3" fill="none" stroke-dasharray="8 235"><animate attributeName="stroke-dashoffset" from="243" to="0" dur="3s" repeatCount="indefinite"/></use>
+ <ellipse cx="950" cy="162" rx="248" ry="155" fill="url(#glow)"/>
+ <g fill="#0c2640" stroke="#48cbcc" stroke-width="1.6">
+ <use xlink:href="#plate" transform="translate(0 16)" opacity=".62"/>
+ <use xlink:href="#plate"/>
+ <use xlink:href="#plate" transform="translate(0 -17)" fill="#154967" stroke="#75eede"/>
+ </g>
+ <ellipse cx="950" cy="197" rx="118" ry="40" fill="url(#glow)"/>
+ <g><animateTransform attributeName="transform" type="translate" values="0 0;0 -7;0 0" dur="4s" repeatCount="indefinite"/>
+ <path d="M950 37L1030 68V115Q1030 177 950 219Q870 177 870 115V68Z" fill="url(#a)" stroke="#c9fffa" stroke-width="2"/>
+ <path d="M950 53L1015 79V115Q1015 167 950 202Q885 167 885 115V79Z" fill="url(#bg)"/>
+ <path d="M917 124L941 148 986 100" stroke="#74ffdc" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+</g></svg>
