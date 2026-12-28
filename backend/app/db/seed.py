@@ -99,11 +99,12 @@ async def seed() -> None:
 
         # ── HOD user ──────────────────────────────────────────────────────
         hod_email = os.getenv("SEED_HOD_EMAIL", "hod@nandhaengg.edu.in")
-        hod_pw = os.getenv("SEED_HOD_PASSWORD", "ChangeMe@123")
-
         user_res = await db.execute(select(User).where(User.email == hod_email))
         hod = user_res.scalar_one_or_none()
         if not hod:
+            hod_pw = os.environ["SEED_HOD_PASSWORD"]
+            if not hod_pw.strip():
+                raise ValueError("Set SEED_HOD_PASSWORD before creating the HOD account")
             hod = User(
                 identity_provider="dev_local",
                 provider_subject=hod_email,
@@ -117,7 +118,7 @@ async def seed() -> None:
 
             role = UserRole_(user_id=hod.id, role=UserRole.HOD, granted_by=hod.id)
             db.add(role)
-            print(f"[+] Created HOD user: {hod_email} (password: {hod_pw})")
+            print(f"[+] Created HOD user: {hod_email}")
         else:
             print(f"  HOD user already exists: {hod_email}")
 
