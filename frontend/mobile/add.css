@@ -1,0 +1,255 @@
+.signin {
+  padding-top: min(6vh, 46px);
+}
+.signin > i {
+  background: #112e51;
+  color: #69f9dc;
+  width: 59px;
+  height: 59px;
+  margin-bottom: 20px;
+}
+.signin h1 {
+  font-size: 26px;
+}
+.signin section,
+.panel {
+  padding: 17px;
+  margin: 17px 0;
+}
+.signin section h2:first-child {
+  margin-top: 0;
+}
+.signin small {
+  margin: 10px 0 22px;
+}
+.hod {
+  width: auto;
+  min-width: 44px;
+  padding: 0 9px;
+  border-radius: 15px;
+}
+header > div {
+  min-width: 0;
+}
+nav button {
+  font-size: 10.5px;
+}
+nav button.active svg {
+  width: 46px;
+}
+.tracklink {
+  display: flex;
+  width: 100%;
+  text-align: left;
+  background: linear-gradient(110deg, #102944, #164f68);
+  color: white;
+  border-radius: 18px;
+  padding: 14px;
+  margin-top: 14px;
+  gap: 12px;
+}
+.tracklink span,
+.advanced summary svg:last-child {
+  margin-right: auto;
+}
+.tracklink small {
+  color: #d0e6ef;
+  font-size: 11px;
+}
+.tracklink i {
+  background: #ffffff18;
+  color: #65ecd6;
+}
+.advanced {
+  background: white;
+  border: 1px solid #dfe6f0;
+  border-radius: 15px;
+  margin: 12px 0;
+}
+.advanced summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 14px;
+  cursor: pointer;
+  font-size: 13px;
+}
+.advanced summary svg:last-child {
+  margin: 0 0 0 auto;
+}
+.advanced[open] summary svg:last-child {
+  transform: rotate(90deg);
+}
+.advanced > button {
+  margin: auto;
+  color: #00756d;
+}
+.filtergrid,
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.filtergrid {
+  padding: 8px 12px 0;
+}
+.filtergrid label {
+  margin: 0;
+  font-size: 12px;
+}
+.filtergrid select {
+  font-size: 13px;
+  font-weight: 650;
+  min-height: 44px;
+  height: 44px;
+  padding: 6px;
+}
+.platform {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  background: white;
+  flex-direction: column;
+  border-radius: 19px;
+  padding: 14px;
+  border: 1px solid #dce5ef;
+  text-align: left;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.platform i {
+  border-radius: 10px;
+  margin-bottom: 5px;
+  font-size: 13px;
+  width: 33px;
+  height: 33px;
+  color: var(--ink);
+  background: var(--tint);
+}
+.p0 {
+  --ink: #ae365c;
+  --tint: #ffe6ee;
+}
+.p1 {
+  --ink: #356e2d;
+  --tint: #e0f7d5;
+}
+.p2 {
+  --ink: #b54b0c;
+  --tint: #ffecd9;
+}
+.p3 {
+  --ink: #116599;
+  --tint: #d8f1ff;
+}
+.platform small {
+  margin: 0;
+  font-size: 11.5px;
+}
+.platform progress {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 6px;
+  margin-top: 3px;
+  overflow: hidden;
+}
+.platform progress::-webkit-progress-bar {
+  background: #dfe6ee;
+}
+.platform progress::-webkit-progress-value {
+  background: var(--ink);
+}
+.chosen {
+  background: #102c4c;
+  color: white;
+  border-color: #102c4c;
+}
+.chosen small {
+  color: #d3e8f6;
+}
+.chosen progress::-webkit-progress-value {
+  background: #5af4da;
+}
+.chosen:after {
+  content: "✓";
+  position: absolute;
+  right: 16px;
+  top: 18px;
+  color: #7dfbe2;
+}
+.limits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.limits button {
+  border: 1px solid #dfe6ef;
+  background: white;
+  border-radius: 12px;
+  min-height: 43px;
+  font-size: 12px;
+  padding: 4px;
+}
+.limits .selected {
+  background: #0d655e;
+  color: white;
+}
+.launch {
+  color: #006e68;
+  font-size: 13px;
+  text-align: left;
+}
+.studentName {
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 30px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.entry .pair {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.entry button {
+  font-size: 13px;
+  padding: 4px 6px;
+  border-radius: 8px;
+}
+.entry .studentName {
+  font-size: 15px;
+  padding: 0;
+}
+.sheet .launch {
+  margin: -7px 0 8px;
+}
+@media (max-width: 360px) {
+  .filtergrid {
+    grid-template-columns: 1fr;
+  }
+  .limits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .platform {
+    padding: 12px;
+    font-size: 13px;
+  }
+  nav button {
+    font-size: 10px;
+  }
+  .hod {
+    font-size: 10px;
+  }
+  .signin section {
+    padding: 13px;
+  }
+}
+@media (min-width: 621px) {
+  header {
+    padding: 14px 25px;
+  }
+}

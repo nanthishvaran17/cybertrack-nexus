@@ -32,6 +32,10 @@
 
 ---
 
+## Android companion
+
+[Android setup, permissions, CSV formats and tests](android/README.md) · The mobile workspace tracks four learning platforms through local entries and CSV imports. It runs independently of the web API.
+
 ## ✨ Platform Overview
 
 **CyberTrack Nexus** is an institutional intelligence system for cybersecurity education departments. It aggregates student learning activity from leading platforms, manages evidence submissions through a structured review pipeline, orchestrates mentor–student workflows, and delivers live analytics — all from a single, secured dashboard.
