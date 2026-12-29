@@ -744,3 +744,107 @@ select {
     display: none !important;
   }
 }
+body {
+  overscroll-behavior-y: contain;
+}
+.menuKey {
+  width: 43px;
+  min-height: 43px;
+  background: #241f54;
+  color: #9bffe2;
+  border-radius: 15px;
+  flex: none;
+  box-shadow: 0 5px 10px #29226120;
+}
+.pull {
+  position: fixed;
+  z-index: 45;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+  padding: 11px 16px;
+  background: #201d4e;
+  color: white;
+  box-shadow: 0 6px 22px #21165540;
+  border-radius: 25px;
+}
+.studentReport {
+  padding: 16px;
+  margin: 14px 0 20px;
+  border: 1px solid #dcdaf7;
+  background: linear-gradient(125deg, #fff 42%, #f2f0ff);
+  overflow-wrap: anywhere;
+}
+.reportCaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 850;
+  font-size: 17px;
+}
+.reportCaption b {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #006550;
+  padding: 4px 8px;
+  background: #d6f9ec;
+  border-radius: 8px;
+}
+.reportButtons {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1fr;
+  gap: 7px;
+  margin: 12px 0 9px;
+}
+.reportButtons button {
+  border-radius: 13px;
+  background: #ebe8ff;
+  color: #4130a8;
+  font-size: 12px;
+  min-height: 61px;
+  flex-direction: column;
+}
+.reportButtons button:first-child {
+  background: #503cc3;
+  color: white;
+}
+.reportButtons button:disabled {
+  opacity: 0.5;
+}
+.reportSearch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 8px;
+  background: white;
+  border: 1px solid #d9daea;
+  border-radius: 12px;
+  padding-left: 10px;
+}
+.reportSearch input {
+  border: none;
+  background: transparent;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.profileTools {
+  display: flex;
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+.profile .profileTools button.primary {
+  flex: 1;
+  width: auto;
+  margin: 0;
+}
+.profileTools .removeNow {
+  margin: 0;
+  width: 47px;
+  background: #ffebef;
+  color: #ae284b;
+  border-radius: 12px;
+}

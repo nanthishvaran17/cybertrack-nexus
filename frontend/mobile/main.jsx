@@ -1,3 +1,4 @@
+import { Gestures, StudentReport } from "./Phone";
 import {
   Accounts,
   Login,
@@ -352,6 +353,43 @@ function App({ initial }) {
     }
   }, [page]);
   window.goBack = back;
+  const menu = () => (phone.menu ? phone.menu(page) : go("More"));
+  function refresh() {
+    if (modal) return;
+    try {
+      const fresh = validate(
+        JSON.parse(
+          phone.read() || (window.Phone ? "null" : JSON.stringify(blank)),
+        ),
+      );
+      set(fresh);
+      if (page === "Profile" && !fresh.students.some((s) => s.id === who))
+        go("Students");
+      T("Refreshed from this device");
+    } catch {
+      T("Refresh failed. Current view kept.");
+    }
+    clearTimeout(window.timer);
+    window.timer = setTimeout(() => T(""), 2000);
+  }
+  window.navigatePhone = (target) => {
+    if (modal) return;
+    if (target === "Refresh") return refresh();
+    if (
+      [
+        "Home",
+        "Reports",
+        "Students",
+        "Records",
+        "Platforms",
+        "More",
+        ...(manager ? ["Mentors", "Data", "History"] : []),
+        ...(owner ? ["Access"] : []),
+      ].includes(target)
+    )
+      go(target);
+  };
+
   function commit(changes, action, after) {
     try {
       let d = validate({
@@ -682,7 +720,7 @@ function App({ initial }) {
   const addRecord = () =>
     S.length
       ? open("records", { student: who || (student ? S[0].id : "") })
-      : open("First student");
+      : open(manager ? "First student" : "No assigned students");
   const add = () =>
     page === "Mentors"
       ? open("mentors")
@@ -782,10 +820,15 @@ function App({ initial }) {
   );
   return (
     <>
+      <Gestures disabled={!!modal} menu={menu} refresh={refresh} />
       <header>
-        <i>
-          <ShieldCheck size={25} />
-        </i>
+        <button
+          className="menuKey"
+          aria-label="Open navigation drawer"
+          onClick={menu}
+        >
+          <Menu size={23} />
+        </button>
         <div>
           CyberTrack <em>Nexus</em>
           <small>Nandha Engineering College</small>
@@ -1002,15 +1045,27 @@ function App({ initial }) {
                 )}
               </div>
               {manager && (
-                <button
-                  className="primary"
-                  onClick={() => open("students", selected)}
-                >
-                  <Pencil size={17} />
-                  Edit student
-                </button>
+                <div className="profileTools">
+                  <button
+                    className="primary"
+                    onClick={() => open("students", selected)}
+                  >
+                    <Pencil size={17} />
+                    Edit student
+                  </button>
+                  <button
+                    className="removeNow"
+                    aria-label="Remove student"
+                    onClick={() =>
+                      open("Confirm deletion", selected, { list: "students" })
+                    }
+                  >
+                    <Trash2 size={19} />
+                  </button>
+                </div>
               )}
             </section>
+            <StudentReport students={[selected]} profile />
             <StudentTracking
               s={selected}
               {...{ accounts, targets, open, inspect }}
@@ -1165,7 +1220,11 @@ function App({ initial }) {
                 Sign out
               </button>
             )}
-            <p>CyberTrack Nexus · {role} · v2.0</p>
+            <p>
+              Pull down at the top to refresh local data. Swipe right from the
+              left edge or tap the menu to open navigation.
+            </p>
+            <p>CyberTrack Nexus · {role} · v2.1</p>
             <p>
               This workspace is private to this device. Records are entered
               manually. Back up before uninstalling or changing phones.
@@ -1186,10 +1245,17 @@ function App({ initial }) {
         )}
         {page === "Reports" && (
           <>
+            <StudentReport students={S} />
             <Insights
               {...{ S, R, accounts, targets, open, manager, csv, view, go }}
             />
-            <h2>Department totals · All years</h2>
+            <h2>
+              {student
+                ? "My totals"
+                : manager
+                  ? "Department totals · All years"
+                  : "Assigned students · All years"}
+            </h2>
             <section>
               {[...years, ...tracked].map((a) => {
                 let n = years.includes(a)
@@ -1607,11 +1673,11 @@ function App({ initial }) {
                 <p>
                   Delete {o.full_name || o.title}?{" "}
                   {modal.list === "students"
-                    ? "This also removes " +
+                    ? "This also removes linked logins and " +
                       R.filter((r) => r.student === o.id).length +
                       " learning records."
                     : modal.list === "mentors"
-                      ? "Assigned students will become unassigned."
+                      ? "Assigned students will become unassigned and linked staff logins will be removed."
                       : ""}{" "}
                   This cannot be undone.
                 </p>
@@ -1620,6 +1686,7 @@ function App({ initial }) {
                 </button>
               </>
             )}
+            {mode === "No assigned students" && <p>Ask the HOD or Admin to assign a student to your account before adding records.</p>}
             {mode === "First student" && (
               <>
                 <p>Create a student before adding a learning record.</p>

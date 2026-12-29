@@ -1,6 +1,16 @@
-# CyberTrack Nexus for Android · 2.0
+# CyberTrack Nexus for Android · 2.1
 
 This offline Android companion keeps a single department workspace on one phone. Use the HOD device's screen lock to sign in as owner. Anyone who knows that credential can open the HOD workspace. Sign out before passing the phone to another person. The app has no network permission. Platform shortcuts launch the system browser.
+
+## Android controls and student reports
+
+Tap the menu or swipe right from the left edge to open the Android drawer. Pull down at the top of a page to reload the current device records. Forms ignore these gestures while open. The dashboard and forms run inside a bundled WebView.
+
+Open a student profile or go to **Reports**, search by name or register number and select the student. **Save PDF** and **CSV** open Android’s file picker. **Share PDF** opens the Android share sheet. Check the recipient before sharing. A saved or shared copy can leave the phone. The temporary share link expires after one hour.
+
+HOD and Admin can report on any student. Staff can report on their current assignments. Students can export only their own report. Java checks the current assignment before generating the file. Individual reports omit notes and show all submitted totals separately from verified progress.
+
+To remove a student, use the trash button on their profile. Review the affected record count before confirming. Deletion also revokes linked student logins. Back up the workspace first.
 
 ## Weekly review
 
@@ -43,18 +53,18 @@ export KEYSTORE_PASSWORD_FILE=/private/path/to/password-file
 bash android/build.sh
 ```
 
-The output is android/build/CyberTrack-Nexus-v2.0.apk. A different key cannot update a previous installation directly.
+The output is android/build/CyberTrack-Nexus-v2.1.apk. A different key cannot update a previous installation directly.
 
 ## Verification
 
 With Python Playwright installed, set CHROMIUM to the Chromium executable or install the browser through Playwright. Run the following in the repository root. Browser tests use synthetic data and the production assets extracted from the signed APK. The browser fallback is a local HOD test workspace. The roles test supplies a mock native bridge. Do not deploy the standalone mobile HTML as an authenticated website.
 
 ```bash
-unzip -qo android/build/CyberTrack-Nexus-v2.0.apk 'assets/*' -d android/build
+unzip -qo android/build/CyberTrack-Nexus-v2.1.apk 'assets/*' -d android/build
 python -m http.server 8099 --bind 127.0.0.1 -d android/build/assets &
 server=$!
 trap 'kill "$server"' EXIT
-for suite in scale ui platforms progress roles screens tracking; do
+for suite in scale ui platforms progress roles screens tracking phone; do
   python "android/$suite.py" || exit 1
 done
 ```
@@ -63,8 +73,9 @@ The Java permission test uses org.json 20240303. Set JSON_JAR to its local jar p
 
 ```bash
 mkdir -p android/build/tests
-javac -cp "$JSON_JAR" -d android/build/tests android/Access.java android/AccessTest.java
+javac -cp "$JSON_JAR" -d android/build/tests android/Access.java android/AccessTest.java android/Report.java android/ReportTest.java
 java -cp "android/build/tests:$JSON_JAR" org.nandhaengg.cybertrack.hod.AccessTest
+java -cp "android/build/tests:$JSON_JAR" org.nandhaengg.cybertrack.hod.ReportTest
 ```
 
 Check the device credential prompt, file picker, background lock and external browser on an Android handset before operational rollout. Automated browser and JVM checks do not cover those Android interactions.

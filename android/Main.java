@@ -11,10 +11,10 @@ import android.widget.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 public class Main extends Activity {
- WebView w; long paused; volatile Access session; String export; ValueCallback<Uri[]> picker;
+ WebView w; long paused; volatile Access session; byte[] export; ValueCallback<Uri[]> picker;
  static final String BASE="https://appassets.androidplatform.net/";
  public void onCreate(Bundle b){
-  super.onCreate(b);
+  super.onCreate(b);ReportProvider.purge(this);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
   getWindow().setStatusBarColor(0xff201D4E);getWindow().setNavigationBarColor(0xff201D4E);
   FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(0xff201D4E);
@@ -54,6 +54,50 @@ public class Main extends Activity {
  }
  protected void onStop(){super.onStop();paused=SystemClock.elapsedRealtime();}
  protected void onStart(){super.onStart();if(session!=null && paused>0 && SystemClock.elapsedRealtime()-paused>60000){session=null;w.reload();}paused=0;}
+ int dp(int v){return Math.round(v*getResources().getDisplayMetrics().density);}
+ void drawer(Access a,String current){
+  if(a==null||a!=session)return;
+  Dialog d=new Dialog(this,android.R.style.Theme_Material_Light_NoActionBar);
+  Window win=d.getWindow();
+  win.addFlags(WindowManager.LayoutParams.FLAG_SECURE|WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+  win.setDimAmount(.43f);win.setGravity(Gravity.START);
+  win.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xfff7f8fe));
+  ScrollView scroll=new ScrollView(this);
+  LinearLayout col=new LinearLayout(this);col.setOrientation(LinearLayout.VERTICAL);
+  scroll.addView(col);
+  TextView title=new TextView(this);title.setText("CyberTrack Nexus\n"+a.role+"  ·  On this device");title.setTextSize(17);title.setTextColor(0xffffffff);
+  title.setPadding(dp(22),dp(42),dp(12),dp(26));title.setBackgroundColor(0xff201d4e);
+  col.addView(title);
+  ArrayList<String> pages=new ArrayList<>(Arrays.asList("Home","Students","Records","Platforms","Reports"));
+  if(a.manages())pages.addAll(Arrays.asList("Mentors","Data","History"));
+  if(a.owner())pages.add("Access");
+  pages.add("More");pages.add("Refresh");pages.add("Close");
+  for(String p:pages){
+   TextView t=new TextView(this);t.setText("Data".equals(p)?"Import & backup":"Refresh".equals(p)?"Refresh local data":p);
+   t.setTextSize(16);t.setGravity(Gravity.CENTER_VERTICAL);t.setPadding(dp(23),0,dp(10),0);
+   t.setTextColor(p.equals(current)?0xff5341cd:0xff201d4e);
+   if(p.equals(current))t.setBackgroundColor(0xffebe8ff);
+   col.addView(t,new LinearLayout.LayoutParams(-1,dp(51)));
+   t.setOnClickListener(v->{d.dismiss();if(session==a&&!"Close".equals(p))w.evaluateJavascript("window.navigatePhone("+JSONObject.quote(p)+")",null);});
+  }
+  d.setContentView(scroll);d.setCanceledOnTouchOutside(true);
+  d.show();win.setLayout(Math.min(dp(320),getResources().getDisplayMetrics().widthPixels*83/100),-1);
+ }
+ Access exporting;
+ void saveFile(Access a,byte[] bytes,String name,String mime){
+  if(a!=session||a==null)return;
+  if(export!=null){msg("Finish the previous export first");return;}
+  export=bytes;exporting=a;
+  try{startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(mime).addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,name),3);}
+  catch(Exception e){export=null;exporting=null;msg("Cannot open file manager");}
+ }
+ void sendPdf(Access a,Uri uri){
+  if(session!=a)return;
+  Intent send=new Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM,uri);
+  send.setClipData(ClipData.newUri(getContentResolver(),"Student report",uri));
+  send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+  try{startActivity(Intent.createChooser(send,"Share student report"));}catch(Exception e){msg("No app available to share this PDF");}
+ }
  public final class Store {
   private SharedPreferences prefs(){return getPreferences(0);}
   private JSONObject db() throws Exception {
@@ -133,17 +177,45 @@ public class Main extends Activity {
    if(!"https".equals(u.getScheme())||!Arrays.asList("tryhackme.com","app.hackthebox.com","portswigger.net","www.netacad.com").contains(u.getEncodedAuthority()))return;
    runOnUiThread(()->{try{startActivity(new Intent(Intent.ACTION_VIEW,u));}catch(Exception e){msg("No browser available");}});
   }
-  @JavascriptInterface public void write(String data,String name){Access a=session;if(a==null||!a.manages())return;runOnUiThread(()->{
-   export=data;try{startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(name.endsWith(".csv")?"text/csv":"application/json").addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,name),3);}catch(Exception e){msg("Cannot open file manager");}
-  });}
+  @JavascriptInterface public void menu(String page){
+   Access a=session;runOnUiThread(()->drawer(a,page));
+  }
+  @JavascriptInterface public void report(String id,String action){
+   Access a=session;
+   if(a==null||!Arrays.asList("csv","pdf","share").contains(action))return;
+   new Thread(()->{
+    try{
+     Report r=new Report(a,db(),id);
+     boolean csv="csv".equals(action);
+     byte[] bytes=csv?r.csv().getBytes(StandardCharsets.UTF_8):new ReportPdf(r).render();
+     if(session!=a)return;
+     if("share".equals(action)){
+      Uri uri=ReportProvider.create(Main.this,bytes);
+      runOnUiThread(()->sendPdf(a,uri));
+     }else{
+      String file="CyberTrack-"+r.reg.replaceAll("[^a-zA-Z0-9_-]","_")+(csv?".csv":".pdf");
+      runOnUiThread(()->saveFile(a,bytes,file,csv?"text/csv":"application/pdf"));
+     }
+    }catch(Exception e){msg("Cannot create report. Check access and storage.");}
+   }).start();
+  }
+  @JavascriptInterface public void write(String data,String name){
+   Access a=session;if(a==null||!a.manages())return;
+   byte[] bytes=data.getBytes(StandardCharsets.UTF_8);
+   runOnUiThread(()->saveFile(a,bytes,name,name.endsWith(".csv")?"text/csv":"application/json"));
+  }
+
  }
  protected void onActivityResult(int n,int c,Intent i){
   super.onActivityResult(n,c,i);
   if(n==1&&c==RESULT_OK){session=new Access(Access.OWNER,"","Device owner");w.reload();}
   if(n==2 && picker!=null){picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(c,i));picker=null;}
-  if(n==3 && c==RESULT_OK && i!=null && export!=null){
-   String data=export;export=null;new Thread(()->{
-    try(OutputStream out=getContentResolver().openOutputStream(i.getData(),"wt")){out.write(data.getBytes(StandardCharsets.UTF_8));out.flush();}
+  if(n==3){
+   byte[] data=export;Access a=exporting;export=null;exporting=null;
+   if(c!=RESULT_OK||i==null||data==null)return;
+   if(session==null||session!=a){msg("Session expired. Sign in and export again.");return;}
+   new Thread(()->{
+    try(OutputStream out=getContentResolver().openOutputStream(i.getData(),"wt")){out.write(data);out.flush();}
     catch(Exception e){msg("Export failed. Check storage.");return;}msg("File saved");
    }).start();
   }

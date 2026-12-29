@@ -2,7 +2,7 @@
   <img src="docs/assets/nexus.svg" width="100%" alt="CyberTrack Nexus — Nandha Engineering College"/>
   <p><strong>One place to see who is practising, what they completed and what still needs review.</strong></p>
   <p>
-    <a href="https://github.com/nanthishvaran17/cybertrack-nexus/raw/refs/heads/main/downloads/CyberTrack-Nexus-v2.0.apk"><img alt="Download Android APK v2.0" src="https://img.shields.io/badge/Download_APK-v2.0-08796c?style=for-the-badge&amp;logo=android&amp;logoColor=white"/></a>
+    <a href="https://github.com/nanthishvaran17/cybertrack-nexus/raw/refs/heads/main/downloads/CyberTrack-Nexus-v2.1.apk"><img alt="Download Android APK v2.1" src="https://img.shields.io/badge/Download_APK-v2.1-08796c?style=for-the-badge&amp;logo=android&amp;logoColor=white"/></a>
     <a href="android/README.md"><img alt="Android setup guide" src="https://img.shields.io/badge/Android-Setup_guide-17395d?style=for-the-badge"/></a>
   </p>
   <p><a href="#app-tour">App tour</a> · <a href="#review-workflow">Review workflow</a> · <a href="#access">Access</a> · <a href="#developer-setup">Developer setup</a> · <a href="#checks">Checks</a></p>
@@ -23,13 +23,23 @@ CyberTrack Nexus helps the **CSE (Cyber Security)** department at Nandha Enginee
 | PortSwigger | Labs completed |
 | Cisco NetAcad | Courses completed |
 
-**Android v2.0** stores one workspace on the device. Progress comes from manual entries and CSV imports. Opening a platform launches the external browser. Automatic progress collection and synchronization with the web database are unavailable.
+**Android v2.1** stores one workspace on the device. Progress comes from manual entries and CSV imports. Opening a platform launches the external browser. Automatic progress collection and synchronization with the web database are unavailable.
 
 <br clear="right"/>
 
+## Android controls and student reports
+
+Tap the menu or swipe right from the left edge to open the Android drawer. Pull down at the top of a page to reload the current device records. Forms ignore these gestures while open. The dashboard and forms run inside a bundled WebView.
+
+Open a student profile or go to **Reports**, search by name or register number and select the student. **Save PDF** and **CSV** open Android’s file picker. **Share PDF** opens the Android share sheet. Check the recipient before sharing. A saved or shared copy can leave the phone. The temporary share link expires after one hour.
+
+HOD and Admin can report on any student. Staff can report on their current assignments. Students can export only their own report. Java checks the current assignment before generating the file. Individual reports omit notes and show all submitted totals separately from verified progress.
+
+To remove a student, use the trash button on their profile. Review the affected record count before confirming. Deletion also revokes linked student logins. Back up the workspace first.
+
 ## App tour
 
-These v1.2 walkthroughs use fictional students. The v2.0 dashboard and profile have a new layout. Select an animation to view it at full size.
+These v1.2 walkthroughs use fictional students. The v2.1 dashboard and profile have a new layout. Select an animation to view it at full size.
 
 | 01 · Filter a cohort | 02 · Monitor accounts | 03 · Review evidence |
 | :---: | :---: | :---: |
@@ -38,7 +48,7 @@ These v1.2 walkthroughs use fictional students. The v2.0 dashboard and profile h
 
 ## Install on Android
 
-1. [Download the signed APK](https://github.com/nanthishvaran17/cybertrack-nexus/raw/refs/heads/main/downloads/CyberTrack-Nexus-v2.0.apk) for Android 8.0 or newer. Use a current Android System WebView. The [SHA-256 checksum](downloads/SHA256SUMS) identifies this build.
+1. [Download the signed APK](https://github.com/nanthishvaran17/cybertrack-nexus/raw/refs/heads/main/downloads/CyberTrack-Nexus-v2.1.apk) for Android 8.0 or newer. Use a current Android System WebView. The [SHA-256 checksum](downloads/SHA256SUMS) identifies this build.
 2. If upgrading, back up the workspace first. Install over the existing version to keep the local data.
 3. Choose **HOD → Unlock with phone**. Anyone with the device credential can access the HOD workspace. Keep it private and sign out before handing over the phone.
 4. Open **More → Mentors** to add faculty. Under **Import & backup**, download the student template and import the roster. Assign mentors from **Edit student**.
@@ -189,6 +199,8 @@ Open [localhost:5174](http://localhost:5174) and sign in with the seeded HOD ema
 | Test area | What the checks cover |
 | --- | --- |
 | [Android roles](android/AccessTest.java) | Linked profiles, staff assignments, private mentor notes and restrictions on self-approval |
+| [Student reports](android/ReportTest.java) | Assignment checks, individual totals, CSV escaping and note exclusion |
+| [Touch navigation](android/phone.py) | Pull to refresh, menu requests and student export requests using a simulated Android bridge |
 | [Platform monitor](android/platforms.py) | All four platforms, review decisions, progress totals, filters and CSV export |
 | [Progress tracking](android/tracking.py) | Goal persistence, year filters, progress changes, four-platform export, consecutive reviews and launch animation |
 | [Roster and backups](android/scale.py) | A synthetic 652-student register, duplicate rejection, editing, deletion and restore |
