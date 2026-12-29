@@ -10,7 +10,48 @@
     <title>CyberTrack Nexus</title>
   </head>
   <body>
-    <div id="root">Opening CyberTrack Nexus…</div>
+    <div
+      id="intro"
+      aria-hidden="true"
+      style="
+        position: fixed;
+        inset: 0;
+        background: #201d4e;
+        z-index: 999;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        color: white;
+      "
+    >
+      <div>
+        <svg viewBox="0 0 120 120" width="124" height="124">
+          <circle
+            cx="60"
+            cy="60"
+            r="54"
+            fill="none"
+            stroke="#635acf"
+            stroke-width="2"
+            stroke-dasharray="22 8"
+          />
+          <path
+            d="M60 17L95 31V55Q95 83 60 103Q25 83 25 55V31Z"
+            fill="#88f5dc"
+          />
+          <path
+            d="M44 72V46L76 75V46"
+            fill="none"
+            stroke="#201d4e"
+            stroke-width="8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        <div>CyberTrack <em>Nexus</em></div>
+      </div>
+    </div>
+    <div id="root"></div>
     <script type="module" src="/main.jsx"></script>
   </body>
 </html>

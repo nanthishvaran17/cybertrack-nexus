@@ -45,7 +45,7 @@ export function Launch({ platform, name }) {
     </button>
   );
 }
-export function Login() {
+export function Login({ logo }) {
   const [msg, set] = useState("");
   function login(e) {
     e.preventDefault();
@@ -59,11 +59,16 @@ export function Login() {
   }
   return (
     <main className="signin">
-      <i>
-        <ShieldCheck size={37} />
-      </i>
-      <h1>CyberTrack Nexus</h1>
-      <p>Nandha Engineering College · Cyber Security</p>
+      <div className="welcome">
+        {logo}
+        <span>CYBER SECURITY</span>
+        <h1>
+          CyberTrack
+          <br />
+          Nexus
+        </h1>
+        <small>Nandha Engineering College</small>
+      </div>
       <section>
         <h2>Open workspace</h2>
         <button className="primary wide" onClick={() => native.ownerLogin()}>
@@ -354,11 +359,16 @@ export function Monitor({
   profile,
   exportRows,
   student,
+  preset = {},
+  targets,
 }) {
-  const [site, choose] = useState(0),
-    [q, Q] = useState(""),
-    [status, F] = useState("All"),
-    [values, V] = useState({});
+  const [site, choose] = useState(preset.i || 0),
+    [q, Q] = useState(preset.q || ""),
+    [status, F] = useState(preset.status || "All"),
+    [values, V] = useState(
+      preset.values ||
+        (preset.yr && preset.yr !== "All" ? { year: preset.yr } : {}),
+    );
   const [platform, , unit] = sites[site];
   const cohort = S.filter(
     (s) =>
@@ -386,6 +396,11 @@ export function Monitor({
     "Follow-up": (r) => r && ["Rejected", "Needs revision"].includes(r.status),
     Stale: (r) => r && !fresh(r, 30),
   };
+  if (targets[site]) {
+    stats["On target"] = (r) =>
+      r?.status === "Verified" && Number(r.progress || 0) >= targets[site];
+    stats["Below target"] = (r) => !stats["On target"](r);
+  }
   const selected = rows.filter(({ r }) => stats[status](r));
   const progress = rows.reduce(
     (a, { r }) => a + (r?.status === "Verified" ? Number(r.progress || 0) : 0),
@@ -422,6 +437,12 @@ export function Monitor({
           {progress} {unit} verified
         </strong>
         <small>Latest account per student · Manual progress</small>
+        {targets[site] > 0 && (
+          <small>
+            {rows.filter(({ r }) => stats["On target"](r)).length} of{" "}
+            {rows.length} at goal · {targets[site]} {unit} per student
+          </small>
+        )}
         <Launch platform={platform} />
       </section>
       <div className="search">
@@ -458,7 +479,10 @@ export function Monitor({
       <section>
         {selected.map(({ s, r }) => (
           <div className="entry" key={s.id}>
-            <button className="studentName" onClick={() => profile(s.id)}>
+            <button
+              className="studentName"
+              onClick={() => profile(s.id, { i: site, status, values, q })}
+            >
               {s.full_name}
               <ChevronRight size={16} />
             </button>
@@ -478,6 +502,20 @@ export function Monitor({
                 <div className="pair">
                   <button onClick={() => inspect(r)}>
                     {student ? "View" : "Review"}
+                  </button>
+                  <button
+                    onClick={() =>
+                      open("records", {
+                        student: s.id,
+                        platform,
+                        kind: "Platform account",
+                        title: r.title,
+                        progress: r.progress || "",
+                        status: "Pending",
+                      })
+                    }
+                  >
+                    Log progress
                   </button>
                   <Launch name={r.title} platform={platform} />
                 </div>

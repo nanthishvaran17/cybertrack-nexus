@@ -46,6 +46,14 @@ import {
 import "@fontsource-variable/manrope/index.css";
 import "./style.css";
 import "./add.css";
+import "./nexus.css";
+import {
+  Overview,
+  StudentTracking,
+  Goals,
+  Insights,
+  indexAccounts,
+} from "./Tracking";
 const phone = window.Phone || {
   read: () => localStorage.nexus,
   save: (s) => {
@@ -95,6 +103,13 @@ const need = (ok, msg) => {
 };
 function validate(d) {
   need(d.version === 1 && Array.isArray(d.log), "Choose a Nexus backup");
+  need(
+    d.targets == null ||
+      (Array.isArray(d.targets) &&
+        d.targets.length === 4 &&
+        d.targets.every((x) => Number.isInteger(x) && x >= 0 && x <= 1000000)),
+    "Invalid platform targets",
+  );
   const ids = new Set(),
     regs = new Set(),
     emails = new Set();
@@ -269,6 +284,13 @@ function App({ initial }) {
     [toast, T] = state(""),
     [type, K] = state("All");
   const { students: S, mentors: M, records: R } = db;
+  const accounts = React.useMemo(() => indexAccounts(R), [R]);
+  const targets = db.targets || [0, 0, 0, 0];
+  const [preset, Preset] = state({});
+  function view(i, status = "All", yr = "All") {
+    go("Platforms");
+    Preset({ i, status, yr });
+  }
   const people = new Map(S.map((s) => [s.id, s])),
     faculty = new Map(M.map((m) => [m.id, m])),
     person = (id) => people.get(id),
@@ -281,6 +303,7 @@ function App({ initial }) {
   const go = (p, f = "All", id = "") => {
     A({});
     T("");
+    if (p === "Platforms") Preset({});
     route(p);
     F(f);
     Q("");
@@ -305,7 +328,10 @@ function App({ initial }) {
   const back = () => {
     if (modal) close();
     else if (page === "Profile" && from) {
-      go("Students", from.filter);
+      if (from.monitor) {
+        view(from.monitor.i, from.monitor.status, from.monitor.yr);
+        Preset(from.monitor);
+      } else go("Students", from.filter);
       Q(from.query);
       A(from.adv);
       scroll.current = from.y;
@@ -317,7 +343,10 @@ function App({ initial }) {
     return true;
   };
   React.useLayoutEffect(() => {
-    if (page === "Students" && scroll.current != null) {
+    if (
+      (page === "Students" || page === "Platforms") &&
+      scroll.current != null
+    ) {
       window.scrollTo(0, scroll.current);
       scroll.current = null;
     }
@@ -349,7 +378,7 @@ function App({ initial }) {
       after?.();
       T(action);
       clearTimeout(window.timer);
-      window.timer = setTimeout(() => T(""), 2300);
+      window.timer = setTimeout(() => T(""), 1600);
     } catch (e) {
       E(e.message);
     }
@@ -384,6 +413,13 @@ function App({ initial }) {
         " · " +
         (item.full_name || item.title),
       () => {
+        if (e.nativeEvent.submitter?.value === "next") {
+          const n = pending.find((x) => x.id !== o.id);
+          if (n) {
+            open("records", n);
+            return;
+          }
+        }
         if (!o.id && mode === "students") {
           remember(null);
           go("Profile", "All", item.id);
@@ -413,8 +449,12 @@ function App({ initial }) {
       need(f.size < 12000000, "File exceeds 12 MB");
       let raw = (await f.text()).replace(/^\uFEFF/, "");
       if (restore) {
-        const { version, students, mentors, records, log } = JSON.parse(raw);
-        open("Restore", validate({ version, students, mentors, records, log }));
+        const { version, students, mentors, records, log, targets } =
+          JSON.parse(raw);
+        open(
+          "Restore",
+          validate({ version, students, mentors, records, log, targets }),
+        );
         return;
       }
       let p = Papa.parse(raw, {
@@ -700,6 +740,46 @@ function App({ initial }) {
       )}
     </div>
   );
+  const setup = manager && !S.length;
+  const quickActions = (
+    <>
+      <h2>{setup ? "Start your roster" : "Quick actions"}</h2>
+      <div
+        className="actions"
+        style={setup ? { gridTemplateColumns: "1fr 1fr" } : undefined}
+      >
+        {manager ? (
+          <>
+            <button onClick={() => open("students")}>
+              <UserPlus />
+              Add student
+            </button>
+            <button onClick={() => go("Data")}>
+              <Upload />
+              Import CSV
+            </button>
+          </>
+        ) : (
+          <>
+            <button onClick={() => go("Students")}>
+              <Users />
+              Directory
+            </button>
+            <button onClick={() => go("Records")}>
+              <Files />
+              Records
+            </button>
+          </>
+        )}
+        {!setup && (
+          <button onClick={addRecord}>
+            <FileCheck2 />
+            Add record
+          </button>
+        )}
+      </div>
+    </>
+  );
   return (
     <>
       <header>
@@ -746,31 +826,18 @@ function App({ initial }) {
         </div>
         {page === "Home" && (
           <>
-            <section className="hero">
-              <Crest />
-              <button className="enrol" onClick={() => go("Students")}>
-                <div className="eyebrow">CSE • CYBER SECURITY</div>
-                <div className="num">{S.length}</div>
-                <span>
-                  {student
-                    ? "My profile"
-                    : manager
-                      ? "Students enrolled"
-                      : "Assigned students"}{" "}
-                  <ChevronRight size={15} />
-                </span>
-              </button>
-              <footer>
-                {years.map((y) => (
-                  <button key={y} onClick={() => go("Students", y)}>
-                    Year {y}
-                    <strong>
-                      {S.filter((s) => s.academic_year === y).length}
-                    </strong>
-                  </button>
-                ))}
-              </footer>
-            </section>
+            <div className="dateLine">
+              {new Date().toLocaleDateString("en-IN", {
+                weekday: "long",
+                day: "numeric",
+                month: "long",
+              })}{" "}
+              · On device
+            </div>
+            {setup && quickActions}
+            <Overview
+              {...{ S, accounts, go, student, manager, years, targets, view }}
+            />
             <div className="stats">
               {[
                 [
@@ -801,46 +868,7 @@ function App({ initial }) {
                 </button>
               ))}
             </div>
-            <h2>Quick actions</h2>
-            <div className="actions">
-              {manager ? (
-                <>
-                  <button onClick={() => open("students")}>
-                    <UserPlus />
-                    Add student
-                  </button>
-                  <button onClick={() => go("Data")}>
-                    <Upload />
-                    Import CSV
-                  </button>
-                </>
-              ) : (
-                <>
-                  <button onClick={() => go("Students")}>
-                    <Users />
-                    Directory
-                  </button>
-                  <button onClick={() => go("Records")}>
-                    <Files />
-                    Records
-                  </button>
-                </>
-              )}
-              <button onClick={addRecord}>
-                <FileCheck2 />
-                Add record
-              </button>
-            </div>
-            <button className="tracklink" onClick={() => go("Platforms")}>
-              <i>
-                <BookOpen />
-              </i>
-              <span>
-                Platform monitor
-                <small>Accounts and progress across 4 platforms</small>
-              </span>
-              <ChevronRight />
-            </button>
+            {!setup && quickActions}
             <h2>
               {student ? "My submissions" : "Review queue"}
               <button onClick={() => go("Records", "Pending")}>
@@ -913,6 +941,19 @@ function App({ initial }) {
                   <Row
                     key={s.id}
                     title={s.full_name}
+                    extra={
+                      <span
+                        className="miniScore"
+                        aria-label="Verified platforms"
+                      >
+                        {
+                          tracked.filter(
+                            (p) => accounts(s.id, p)[0]?.status === "Verified",
+                          ).length
+                        }
+                        /4
+                      </span>
+                    }
                     sub={
                       s.register_number +
                       " · Year " +
@@ -970,6 +1011,10 @@ function App({ initial }) {
                 </button>
               )}
             </section>
+            <StudentTracking
+              s={selected}
+              {...{ accounts, targets, open, inspect }}
+            />
             <h2>Learning records</h2>
             {R.some((r) => r.student === who) ? (
               <section>
@@ -1063,14 +1108,16 @@ function App({ initial }) {
         )}
         {page === "Platforms" && (
           <Monitor
+            preset={preset}
+            targets={targets}
             S={S}
             M={M}
             R={R}
             student={student}
             open={open}
             inspect={inspect}
-            profile={(id) => {
-              remember(null);
+            profile={(id, monitor) => {
+              remember({ monitor, query: "", adv: {}, y: window.scrollY });
               go("Profile", "All", id);
             }}
             exportRows={manager ? exportRows : null}
@@ -1118,7 +1165,7 @@ function App({ initial }) {
                 Sign out
               </button>
             )}
-            <p>CyberTrack Nexus · {role} · v1.2</p>
+            <p>CyberTrack Nexus · {role} · v2.0</p>
             <p>
               This workspace is private to this device. Records are entered
               manually. Back up before uninstalling or changing phones.
@@ -1139,7 +1186,10 @@ function App({ initial }) {
         )}
         {page === "Reports" && (
           <>
-            <h2>Enrolment by year</h2>
+            <Insights
+              {...{ S, R, accounts, targets, open, manager, csv, view, go }}
+            />
+            <h2>Department totals · All years</h2>
             <section>
               {[...years, ...tracked].map((a) => {
                 let n = years.includes(a)
@@ -1328,7 +1378,7 @@ function App({ initial }) {
         ))}
       </nav>
       {modal && (
-        <div className="overlay">
+        <div className="overlay" key={o.id || mode}>
           <div className="sheet" role="dialog" aria-modal="true" key={mode}>
             <h2>
               <i>
@@ -1349,8 +1399,23 @@ function App({ initial }) {
                 <X size={21} />
               </button>
             </h2>
+            {mode === "Learning goals" && (
+              <Goals
+                targets={targets}
+                save={(t) => commit({ targets: t }, "Learning goals saved")}
+              />
+            )}
             {label && (
               <form onSubmit={save}>
+                {mode === "records" && o.id && (
+                  <div className="reviewInfo">
+                    {person(o.student)?.full_name} ·{" "}
+                    {person(o.student)?.register_number}
+                    <small>
+                      {o.platform} · {o.status}
+                    </small>
+                  </div>
+                )}
                 {mode !== "records" && (
                   <>
                     {field("full_name", "Full name")}
@@ -1479,6 +1544,18 @@ function App({ initial }) {
                 )}
                 <div className="savebar">
                   {error && <p className="error">{error}</p>}
+                  {mode === "records" &&
+                    o.status === "Pending" &&
+                    !student &&
+                    pending.length > 1 && (
+                      <button
+                        className="wide secondary"
+                        type="submit"
+                        value="next"
+                      >
+                        Save &amp; review next
+                      </button>
+                    )}
                   <button className="primary wide">
                     <Check size={19} />
                     Save {label}
@@ -1633,9 +1710,15 @@ function App({ initial }) {
   );
 }
 try {
+  if (role || sessionStorage.getItem("intro"))
+    document.querySelector("#intro")?.remove();
+  else {
+    sessionStorage.setItem("intro", "1");
+    setTimeout(() => document.querySelector("#intro")?.remove(), 1450);
+  }
   createRoot(document.querySelector("#root")).render(
     !role ? (
-      <Login />
+      <Login logo={<Crest />} />
     ) : (
       <App
         initial={validate(JSON.parse(phone.read() || JSON.stringify(blank)))}

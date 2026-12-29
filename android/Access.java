@@ -76,7 +76,7 @@ final class Access {
             if(mentor!=null)mentors.put(mentor);
         }
         return new JSONObject().put("version",1).put("students",students).put("records",records)
-            .put("mentors",mentors).put("log",new JSONArray());
+            .put("mentors",mentors).put("targets",data.optJSONArray("targets")).put("log",new JSONArray());
     }
     // Restricted users never replace a dataset. Staff can review assigned work and students can submit pending work.
     JSONObject submit(JSONObject data,JSONObject input) throws Exception {

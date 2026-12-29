@@ -14,6 +14,10 @@ public class AccessTest {
         Access admin=new Access("Admin","","admin");
         Access staff=new Access("Staff","m1","staff");
         Access student=new Access("Student","s1","learner");
+        check(!student.scope(db).has("targets"));
+        db.put("targets",new JSONArray("[12,13,14,15]"));
+        for(Access a:new Access[]{student,staff,admin,hod})
+            check(a.scope(db).getJSONArray("targets").toString().equals("[12,13,14,15]"));
         check(hod.owner()&&hod.manages()&&admin.manages()&&!admin.owner());
         check(!student.manages()&&!staff.manages());
         for(Access a:new Access[]{admin,staff,student}){

@@ -22,7 +22,7 @@ fi
 "$tools/aapt2" link -I "$platform" -A "$work/assets" --manifest AndroidManifest.xml -o "$work/base.apk" "$work/res.zip"
 (cd "$work" && zip -q -0 base.apk classes.dex)
 "$tools/zipalign" -f 4 "$work/base.apk" "$work/aligned.apk"
-apk="$out/CyberTrack-Nexus-v1.2.apk"
+apk="$out/CyberTrack-Nexus-v2.0.apk"
 "$tools/apksigner" sign --ks "${KEYSTORE:?Set KEYSTORE}" --ks-pass "file:${KEYSTORE_PASSWORD_FILE:?Set KEYSTORE_PASSWORD_FILE}" --out "$apk" "$work/aligned.apk"
 "$tools/apksigner" verify --verbose "$apk"
 "$tools/zipalign" -c 4 "$apk"

@@ -16,10 +16,10 @@ public class Main extends Activity {
  public void onCreate(Bundle b){
   super.onCreate(b);
   getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-  getWindow().setStatusBarColor(0xff112641);getWindow().setNavigationBarColor(0xff112641);
-  FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(0xff112641);
+  getWindow().setStatusBarColor(0xff201D4E);getWindow().setNavigationBarColor(0xff201D4E);
+  FrameLayout frame=new FrameLayout(this);frame.setBackgroundColor(0xff201D4E);
   frame.setOnApplyWindowInsetsListener((v,i)->{v.setPadding(i.getSystemWindowInsetLeft(),i.getSystemWindowInsetTop(),i.getSystemWindowInsetRight(),i.getSystemWindowInsetBottom());return i.consumeSystemWindowInsets();});
-  w=new WebView(this);frame.addView(w);setContentView(frame);
+  w=new WebView(this);w.setBackgroundColor(0xff201D4E);frame.addView(w);setContentView(frame);
   WebSettings s=w.getSettings();s.setJavaScriptEnabled(true);s.setAllowFileAccess(false);s.setAllowContentAccess(false);s.setDomStorageEnabled(true);
   w.setWebViewClient(new WebViewClient(){
    public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return true;}

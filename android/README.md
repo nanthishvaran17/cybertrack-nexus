@@ -1,6 +1,10 @@
-# CyberTrack Nexus for Android · 1.2
+# CyberTrack Nexus for Android · 2.0
 
 This offline Android companion keeps a single department workspace on one phone. Use the HOD device's screen lock to sign in as owner. Anyone who knows that credential can open the HOD workspace. Sign out before passing the phone to another person. The app has no network permission. Platform shortcuts launch the system browser.
+
+## Weekly review
+
+From **Reports → Set goals**, HOD or Admin can set cumulative completion targets. Zero leaves a goal disabled. Choose a year and a 7-day or 30-day window to see activity by last update date. Editing a record moves its activity to the new date. Use **Update** on a student profile to preserve the earlier entry and compare verified results. Use **Save & review next** to move through the queue.
 
 ## Start here
 
@@ -39,18 +43,18 @@ export KEYSTORE_PASSWORD_FILE=/private/path/to/password-file
 bash android/build.sh
 ```
 
-The output is android/build/CyberTrack-Nexus-v1.2.apk. A different key cannot update a previous installation directly.
+The output is android/build/CyberTrack-Nexus-v2.0.apk. A different key cannot update a previous installation directly.
 
 ## Verification
 
 With Python Playwright installed, set CHROMIUM to the Chromium executable or install the browser through Playwright. Run the following in the repository root. Browser tests use synthetic data and the production assets extracted from the signed APK. The browser fallback is a local HOD test workspace. The roles test supplies a mock native bridge. Do not deploy the standalone mobile HTML as an authenticated website.
 
 ```bash
-unzip -qo android/build/CyberTrack-Nexus-v1.2.apk 'assets/*' -d android/build
+unzip -qo android/build/CyberTrack-Nexus-v2.0.apk 'assets/*' -d android/build
 python -m http.server 8099 --bind 127.0.0.1 -d android/build/assets &
 server=$!
 trap 'kill "$server"' EXIT
-for suite in scale ui platforms progress roles screens; do
+for suite in scale ui platforms progress roles screens tracking; do
   python "android/$suite.py" || exit 1
 done
 ```

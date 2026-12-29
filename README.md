@@ -2,7 +2,7 @@
   <img src="docs/assets/nexus.svg" width="100%" alt="CyberTrack Nexus — Nandha Engineering College"/>
   <p><strong>One place to see who is practising, what they completed and what still needs review.</strong></p>
   <p>
-    <a href="https://github.com/nanthishvaran17/cybertrack-nexus/raw/refs/heads/main/downloads/CyberTrack-Nexus-v1.2.apk"><img alt="Download Android APK v1.2" src="https://img.shields.io/badge/Download_APK-v1.2-08796c?style=for-the-badge&amp;logo=android&amp;logoColor=white"/></a>
+    <a href="https://github.com/nanthishvaran17/cybertrack-nexus/raw/refs/heads/main/downloads/CyberTrack-Nexus-v2.0.apk"><img alt="Download Android APK v2.0" src="https://img.shields.io/badge/Download_APK-v2.0-08796c?style=for-the-badge&amp;logo=android&amp;logoColor=white"/></a>
     <a href="android/README.md"><img alt="Android setup guide" src="https://img.shields.io/badge/Android-Setup_guide-17395d?style=for-the-badge"/></a>
   </p>
   <p><a href="#app-tour">App tour</a> · <a href="#review-workflow">Review workflow</a> · <a href="#access">Access</a> · <a href="#developer-setup">Developer setup</a> · <a href="#checks">Checks</a></p>
@@ -10,7 +10,7 @@
 
 ## Start with the HOD dashboard
 
-<img src="docs/assets/overview.png" align="right" width="225" alt="Android overview with synthetic data for 120 students, six pending reviews and 48 verified certificates"/>
+<img src="docs/assets/overview.png" align="right" width="225" alt="Android overview with synthetic data for 120 students, five pending reviews and 311 verified accounts"/>
 
 CyberTrack Nexus helps the **CSE (Cyber Security)** department at Nandha Engineering College, Erode, review student progress across four learning platforms.
 
@@ -23,13 +23,13 @@ CyberTrack Nexus helps the **CSE (Cyber Security)** department at Nandha Enginee
 | PortSwigger | Labs completed |
 | Cisco NetAcad | Courses completed |
 
-**Android v1.2** stores one workspace on the device. Progress comes from manual entries and CSV imports. Opening a platform launches the external browser. Automatic progress collection and synchronization with the web database are unavailable.
+**Android v2.0** stores one workspace on the device. Progress comes from manual entries and CSV imports. Opening a platform launches the external browser. Automatic progress collection and synchronization with the web database are unavailable.
 
 <br clear="right"/>
 
 ## App tour
 
-The screens below use fictional students and sample counts. Select an animation to view it at full size.
+These v1.2 walkthroughs use fictional students. The v2.0 dashboard and profile have a new layout. Select an animation to view it at full size.
 
 | 01 · Filter a cohort | 02 · Monitor accounts | 03 · Review evidence |
 | :---: | :---: | :---: |
@@ -38,7 +38,7 @@ The screens below use fictional students and sample counts. Select an animation 
 
 ## Install on Android
 
-1. [Download the signed APK](https://github.com/nanthishvaran17/cybertrack-nexus/raw/refs/heads/main/downloads/CyberTrack-Nexus-v1.2.apk) for Android 8.0 or newer. Use a current Android System WebView. The [SHA-256 checksum](downloads/SHA256SUMS) identifies this build.
+1. [Download the signed APK](https://github.com/nanthishvaran17/cybertrack-nexus/raw/refs/heads/main/downloads/CyberTrack-Nexus-v2.0.apk) for Android 8.0 or newer. Use a current Android System WebView. The [SHA-256 checksum](downloads/SHA256SUMS) identifies this build.
 2. If upgrading, back up the workspace first. Install over the existing version to keep the local data.
 3. Choose **HOD → Unlock with phone**. Anyone with the device credential can access the HOD workspace. Keep it private and sign out before handing over the phone.
 4. Open **More → Mentors** to add faculty. Under **Import & backup**, download the student template and import the roster. Assign mentors from **Edit student**.
@@ -190,6 +190,7 @@ Open [localhost:5174](http://localhost:5174) and sign in with the seeded HOD ema
 | --- | --- |
 | [Android roles](android/AccessTest.java) | Linked profiles, staff assignments, private mentor notes and restrictions on self-approval |
 | [Platform monitor](android/platforms.py) | All four platforms, review decisions, progress totals, filters and CSV export |
+| [Progress tracking](android/tracking.py) | Goal persistence, year filters, progress changes, four-platform export, consecutive reviews and launch animation |
 | [Roster and backups](android/scale.py) | A synthetic 652-student register, duplicate rejection, editing, deletion and restore |
 | [Mobile layouts](android/screens.py) | Forms and administration pages in portrait and landscape, alongside [tablet and navigation checks](android/ui.py) |
 | [Web dashboard](frontend/src/tests/) | Production build and 18 tests covering login, settings, platform screens and analytics |
