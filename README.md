@@ -89,37 +89,67 @@ Unknown register numbers, invalid platforms, duplicate student/platform pairs wi
 
 ## Access
 
-| Android role | Visible records | Actions |
-| --- | --- | --- |
-| HOD | Whole department | Manage data, grant and revoke local access, restore backups |
-| Admin | Whole department | Manage records, assign mentors, import and export data |
-| Staff | Assigned students | Add records, write mentor notes and review submissions |
-| Student | Own work, excluding mentor notes | Submit progress for review and view decisions |
+**Who can see a student's work?** On Android, the HOD and Admin see the department register. A staff member sees only their assigned students. A student sees their own submissions and decisions. Mentor notes stay private from students.
 
-Android permissions are enforced in [Access.java](android/Access.java). The web application uses its own [API dependencies](backend/app/core/dependencies.py) and accounts.
+| Android action | HOD | Admin | Staff | Student |
+| --- | :---: | :---: | :---: | :---: |
+| View learning records | All | All | Assigned | Own |
+| Add learning records | Yes | Yes | Assigned | Pending only |
+| Verify, reject or request revisions | Yes | Yes | Assigned | No |
+| Read and write mentor notes | Yes | Yes | Assigned | No |
+| Delete records or assign mentors | Yes | Yes | No | No |
+| Import CSV, export reports or save a backup | Yes | Yes | No | No |
+| Create or revoke logins and restore backups | Yes | No | No | No |
+
+**Set up a staff account** by adding a mentor, assigning students under **Edit student**, then choosing **More → Access → Staff** and linking the mentor. An empty staff register usually means no students are assigned to that mentor.
+
+**Set up a student account** under **More → Access → Student**. Link the correct register number. When a student submits a correction, the app creates a new pending entry and keeps the earlier decision.
+
+<details>
+<summary><strong>Where permissions are checked</strong></summary>
+
+- [Access.java](android/Access.java) filters the local roster, hides mentor notes from students and checks submissions.
+- [Main.java](android/Main.java) checks the active role before granting access, saving data, restoring backups or exporting files.
+- [FastAPI dependencies](backend/app/core/dependencies.py) and [endpoint handlers](backend/app/api/v1/endpoints/) govern web requests. Creating an account on the phone does not create a web login.
+
+</details>
 
 ## Developer setup
 
-| Component | Implementation | Entry point |
+Choose the part you want to run. The **Android app works offline**. The **web dashboard requires the API and PostgreSQL**.
+
+| Component | Start here | Main files |
 | --- | --- | --- |
-| Android app | Java, WebView and a bundled React interface | [Build and sign](android/README.md) · [Mobile UI](frontend/mobile/) |
-| Web dashboard | React, TypeScript, Vite and TanStack Query | [Routes](frontend/src/App.tsx) · [API client](frontend/src/lib/api.ts) |
-| API | FastAPI, SQLAlchemy and PostgreSQL | [Endpoints](backend/app/api/v1/endpoints/) · [Data model](backend/app/models/models.py) |
+| Android · Java, WebView, React | [Build and sign an APK](android/README.md#build) | [Android entry point](android/Main.java) · [Mobile UI](frontend/mobile/main.jsx) · [Platform monitor](frontend/mobile/Workspace.jsx) |
+| Dashboard · React, TypeScript, Vite, TanStack Query | [Start the web app](#run-the-web-application-locally) | [Routes](frontend/src/App.tsx) · [API client](frontend/src/lib/api.ts) · [Vite proxy](frontend/vite.config.ts) |
+| API · FastAPI, SQLAlchemy, PostgreSQL | [Environment template](.env.example) | [Application](backend/app/main.py) · [Endpoints](backend/app/api/v1/endpoints/) · [Models](backend/app/models/models.py) |
 
-<details>
-<summary><strong>Run the web application locally</strong></summary>
+### Run the web application locally
 
-Use Python 3.12+, PostgreSQL and Node.js 22. Run these commands from the repository root in a Bash terminal.
+Use Python 3.12, Node.js 22 and a fresh PostgreSQL 16 database. Start both terminals in the repository root. The commands below use Bash.
+
+**1. Prepare the API in terminal 1**
 
 ```bash
 cd backend
 python -m venv .venv
 source .venv/bin/activate
 python -m pip install -e ".[dev]"
-cp ../.env.example .env
+cp -n ../.env.example .env
 ```
 
-Set a private development database URL, a random JWT secret, a seed email and a new seed password in the local environment file. Use the variable names in [.env.example](.env.example). Keep local development authentication disabled in production.
+Edit `backend/.env` before starting the API. Keep the file private.
+
+| Variable | Local value |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL connection URL for an empty development database |
+| `JWT_SECRET_KEY` | A private random value generated with `openssl rand -hex 32` |
+| `SEED_HOD_EMAIL` | The email address for the first web HOD login |
+| `SEED_HOD_PASSWORD` | A new password for that account |
+| `ALLOWED_ORIGINS` | `["http://localhost:5174"]` |
+| `DEV_AUTH_ENABLED` | `true` for local development only. Disable in production. |
+
+**2. Create the schema, seed the department and start the API**
 
 ```bash
 alembic upgrade head
@@ -127,23 +157,60 @@ python -m app.db.seed
 python run_server.py
 ```
 
-In a second terminal at the repository root, start the web interface.
+Open [the readiness endpoint](http://127.0.0.1:8002/health/ready). A working database returns `{"status":"ready","db":"ok"}`. The [interactive API docs](http://127.0.0.1:8002/api/docs) are available in development.
+
+**3. Start the dashboard in terminal 2**
 
 ```bash
 cd frontend
 npm ci
-npm run dev
+npm run dev -- --strictPort
 ```
 
-Open [localhost:5174](http://localhost:5174). Vite forwards API requests to port 8002. The web platform sync handler updates local tracking metadata. A completed job does not confirm progress was fetched from a provider.
+Open [localhost:5174](http://localhost:5174) and sign in with the seeded HOD email and password. Vite forwards requests under `/api` to port 8002.
+
+<details>
+<summary><strong>Troubleshoot the first sign-in</strong></summary>
+
+| Symptom | What to check |
+| --- | --- |
+| The API reports a degraded database | Verify the database URL and confirm PostgreSQL is running. Run migrations from the backend directory. |
+| The dashboard cannot reach the API | Start the API on port 8002 and check the readiness endpoint before restarting Vite. |
+| The HOD login fails after changing the seed password | The seed command creates a missing account. Running it again leaves an existing password unchanged. |
+| A platform sync job completed but progress did not change | The web sync handler updates local metadata. It does not confirm that the provider supplied progress. |
 
 </details>
 
 ## Checks
 
-The v1.2 test suite covers four platform workflows, permission boundaries, CSV validation, backup and restore, and a synthetic roster of 652 students. Layout checks include portrait, landscape and tablet browser sizes. The [test guide](android/README.md#verification) explains how to repeat them.
+[![Mobile checks](https://github.com/nanthishvaran17/cybertrack-nexus/actions/workflows/mobile.yml/badge.svg?branch=main)](https://github.com/nanthishvaran17/cybertrack-nexus/actions/workflows/mobile.yml)
+[![Web checks](https://github.com/nanthishvaran17/cybertrack-nexus/actions/workflows/web.yml/badge.svg?branch=main)](https://github.com/nanthishvaran17/cybertrack-nexus/actions/workflows/web.yml)
 
-Physical Android checks are still needed for the device credential prompt, system file picker, background lock and external browser handoff.
+| Test area | What the checks cover |
+| --- | --- |
+| [Android roles](android/AccessTest.java) | Linked profiles, staff assignments, private mentor notes and restrictions on self-approval |
+| [Platform monitor](android/platforms.py) | All four platforms, review decisions, progress totals, filters and CSV export |
+| [Roster and backups](android/scale.py) | A synthetic 652-student register, duplicate rejection, editing, deletion and restore |
+| [Mobile layouts](android/screens.py) | Forms and administration pages in portrait and landscape, alongside [tablet and navigation checks](android/ui.py) |
+| [Web dashboard](frontend/src/tests/) | Production build and 18 tests covering login, settings, platform screens and analytics |
+| [Backend API](backend/app/tests/) | Database migrations, a seeded HOD sign-in, four platform entries and 25 API tests |
+
+<details>
+<summary><strong>Repeat the checks locally</strong></summary>
+
+Run these commands from the repository root after completing setup. Use a separate test database for the API suite.
+
+```bash
+(cd frontend && npm run build && npm test -- --maxWorkers=2)
+(cd backend && .venv/bin/python -m pytest -q)
+sha256sum -c downloads/SHA256SUMS
+```
+
+The [Android test guide](android/README.md#verification) includes the Java permission tests and browser tests for assets extracted from the APK.
+
+</details>
+
+**Before handing the phone to faculty**, test device unlock, file selection, background locking and browser handoff on the target handset. Browser and JVM tests cannot verify those Android interactions.
 
 ---
 
